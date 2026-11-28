@@ -1,4 +1,5 @@
 import { json, fail, now, cleanExpired, shipping } from "../_lib.js";
+import { calculateBundleOffer } from "../_bundle_offer.js";
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.DB) return fail("Database not configured", 503);
@@ -65,8 +66,9 @@ export async function onRequestPost({ request, env }) {
       if (!p || p.stock < qty) return fail("Insufficient stock for " + id, 409);
       chosen.push({ ...p, qty });
     }
-    const subtotal = chosen.reduce((s, p) => s + p.price_cents * p.qty, 0),
-      ship = shipping(country, env);
+    const offer = calculateBundleOffer(chosen);
+    const subtotal = chosen.reduce((s, p) => s + p.price_cents * p.qty, 0) - offer.discount_cents;
+    const ship = shipping(country, env);
     if (!Number.isInteger(ship) || ship < 0)
       return fail("Shipping is not configured", 503);
     const id = "PR-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
@@ -106,6 +108,21 @@ export async function onRequestPost({ request, env }) {
           "INSERT INTO order_items(order_id,product_id,product_name,qty,price_cents) SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM orders WHERE id=?)",
         ).bind(id, p.id, p.name, p.qty, p.price_cents, id),
       ),
+      // Record the promotional saving for bookkeeping; it has no product inventory.
+      ...(offer.quantity > 0
+        ? [
+            env.DB.prepare(
+              "INSERT INTO order_items(order_id,product_id,product_name,qty,price_cents) SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM orders WHERE id=?)",
+            ).bind(
+              id,
+              "promo:device-accessory-bundle",
+              "R36S + accessories bundle savings",
+              offer.quantity,
+              -500,
+              id,
+            ),
+          ]
+        : []),
     ];
     const results = await env.DB.batch(stmts);
     if (results[0].meta.changes !== 1)
