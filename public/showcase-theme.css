@@ -1,0 +1,124 @@
+/* Pocket Retro: dark navy gradient continuity layer.
+   Load after style.css, experience.css, bundle-offer.css and gallery styles.
+   No backend changes or product-price overrides. */
+:root{
+  color-scheme:dark;
+  --pr-ink:#eff5ff;
+  --pr-muted:#a6b9d5;
+  --pr-blue:#67adff;
+  --pr-blue-dark:#3687ed;
+  --pr-soft:#0d1729;
+  --pr-line:rgba(152,194,245,.16);
+  --pr-card:#101e34;
+  --pr-shadow:0 23px 70px rgba(0,0,0,.28);
+}
+body{
+  background:radial-gradient(ellipse 1100px 750px at 78% -5%,rgba(35,83,150,.50),transparent 68%),
+             radial-gradient(ellipse 800px 900px at 1% 63%,rgba(20,60,118,.24),transparent 72%),
+             linear-gradient(175deg,#080f1d 0%,#0d1b31 45%,#070d19 100%)!important;
+  background-attachment:fixed!important;
+  color:#edf5ff;
+}
+header{
+  background:rgba(9,17,32,.92)!important;
+  border-bottom:1px solid rgba(148,191,245,.16)!important;
+  box-shadow:0 8px 30px rgba(0,0,0,.12)!important;
+}
+header .brand,header .brand em{color:#f3f7ff}
+header .brand em{color:#8dcaff}
+header nav a{color:#d0ddf2}
+header nav a:hover,header nav a:focus-visible{background:#193354;color:#fff}
+header nav a[href="#checkout"]{background:rgba(42,113,206,.25);color:#c3e3ff}
+.hero{background:radial-gradient(circle at 80% 20%,rgba(40,121,247,.37),transparent 48%),linear-gradient(130deg,#091a30,#102e56 60%,#091a33)!important;border:1px solid rgba(123,182,250,.20)}
+.hero h1,.hero h2,.hero h3{color:#f8fbff!important}
+.hero .pr-hero-label{background:rgba(14,28,49,.93);border:1px solid #487ab660;color:#eef6ff}
+.hero .pr-hero-label small{color:#a9c5e5}
+.pr-gallery h2,.pr-bundle-head h2,.sectionhead h2,#shop h2,.pr-colours h2,.pr-config-info h2,#checkout h2,#reviews h2,#shipping h2{color:#f4f8ff!important}
+.sectionhead p,.pr-bundle-head p,.pr-config-info>p{color:#a8bdd9}
+.pr-highlight{
+  background:linear-gradient(145deg,rgba(24,44,72,.93),rgba(13,28,49,.97))!important;
+  border:1px solid var(--pr-line)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.12)
+}
+.pr-highlight .pr-highlight-icon{background:#183b68;color:#a5d2ff}
+.pr-highlight strong{color:#f2f7ff}
+.pr-highlight p{color:#afc1d8}
+.pr-configurator{
+  background:linear-gradient(143deg,rgba(22,40,66,.95),rgba(12,27,48,.98))!important;
+  border:1px solid var(--pr-line)!important;
+  box-shadow:var(--pr-shadow)
+}
+.pr-preview-visual{
+  background:radial-gradient(circle at 52% 41%,#294c7a 0%,#183251 44%,#0d203a 100%)!important
+}
+.pr-preview-watermark{color:#b6cbe5}
+.pr-preview-fallback{color:#afc7e4}
+.pr-config-info h2{color:#f3f8ff!important}
+.pr-kicker,.pr-bundle-eyebrow,.pr-gallery-eyebrow{color:#7db9ff!important}
+.pr-divider{background:var(--pr-line)}
+.pr-option-label{color:#e8f2ff}
+.pr-option-label span,.pr-swatch-name,.pr-config-help{color:#a9bdd7}
+.pr-swatch{border-color:#13243e;box-shadow:0 0 0 1px #788ca4}
+.pr-swatch[aria-pressed="true"]{box-shadow:0 0 0 3px #6db2ff,0 0 0 6px #2f6ba33d}
+.pr-config-price{color:#f2f8ff}
+.pr-config-stock{background:#123d35;color:#91edbc}
+.pr-config-stock[data-sold="true"]{background:#4d2532;color:#ffc0ca}
+.pr-config-actions a{color:#c3e1ff;border-color:#34577c}
+.pr-config-actions a:hover{background:#1c3a60}
+#products>*{
+  background:linear-gradient(150deg,rgba(22,42,69,.97),rgba(12,26,46,.97))!important;
+  border:1px solid var(--pr-line)!important;
+  box-shadow:0 12px 35px rgba(0,0,0,.13)
+}
+#products>*:hover{box-shadow:0 25px 54px rgba(0,0,0,.35)!important;border-color:rgba(126,182,252,.5)!important}
+#products h3{color:#f0f7ff}
+#products p{color:#abbfd9}
+#products .price{color:#f8fbff}
+#products .stock{color:#83e2b6}
+#products .stock.sold{color:#ffc1c8}
+#checkout>div,#checkout form{
+  background:linear-gradient(145deg,#142640,#0e1b30)!important;
+  border:1px solid var(--pr-line)!important;
+  box-shadow:0 14px 42px #030a1470
+}
+#checkout h2,#checkout label{color:#e6f1ff!important}
+#checkout .cartrow{color:#e5f3ff;border-color:var(--pr-line)}
+#checkout .cartrow button{color:#eaf3ff;border-color:#4e6e98}
+#checkout .muted,#checkout #feedback{color:#aec8e5}
+#checkout input,#checkout select{
+  background:#0a172b;color:#f1f7ff;border-color:#395374
+}
+#checkout input:focus,#checkout select:focus{border-color:#75b7ff;box-shadow:0 0 0 3px #386fad50}
+#checkout input::placeholder{color:#8299b7}
+#reviews,#shipping{color:#edf5ff}
+#reviews .pr-review,#reviews .pr-review-card,#reviews article,#shipping article,#shipping .pr-shipping-card,#shipping .shipping-card{
+  background:linear-gradient(140deg,#182c48,#10213a)!important;
+  border-color:var(--pr-line)!important;
+  color:#edf5ff!important;
+}
+#reviews p,#shipping p{color:#aec0da}
+footer{border-top:1px solid var(--pr-line);color:#a1b5cf}
+footer a{color:#9dccff}
+.pr-menu-toggle{background:#183352;border:1px solid #3a5d86}
+.pr-menu-toggle span{background:#cfe5ff}
+/* Bundle */
+.pr-bundle-layout{
+  background:linear-gradient(145deg,#162b47,#0e1b2e)!important;
+  border:1px solid var(--pr-line)!important;
+  box-shadow:var(--pr-shadow)
+}
+.pr-bundle-visual{background:radial-gradient(circle at 45% 40%,#2b5184,#183454 57%,#0b1c32 100%)!important}
+.pr-bundle-mini-title,.pr-bundle-current{color:#e7f4ff}
+.pr-bundle-chip{background:#12233a;color:#dceaff;border-color:#385574}
+.pr-bundle-chip:hover{background:#1b395d;border-color:#79b7ff}
+.pr-bundle-chip[data-selected="true"]{background:#224b78;color:#fff;border-color:#78b7ff;box-shadow:0 0 0 2px #3a8fe333}
+.pr-bundle-includes{border-color:var(--pr-line)}
+.pr-bundle-included{color:#bacee7}
+.pr-bundle-check{background:#183f38;color:#92f0bb}
+.pr-bundle-regular{color:#a1b3cb}
+.pr-bundle-sale{color:#f2f8ff}
+.pr-bundle-saved{background:#194939;color:#92e9b4}
+.pr-bundle-stock,.pr-bundle-fineprint{color:#b2c7df}
+.pr-bundle-cart-savings,.pr-bundle-cart-savings strong{color:#8eedb7}
+@media(max-width:760px){header nav{background:#0e2037!important;border-color:#315273!important;box-shadow:0 15px 35px #020912cc}}
+@media(prefers-reduced-motion:reduce){body{background-attachment:scroll!important}}
