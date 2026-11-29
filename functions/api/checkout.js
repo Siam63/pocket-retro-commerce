@@ -1,5 +1,6 @@
 import { json, fail, now, cleanExpired, shipping } from "../_lib.js";
 import { calculateBundleOffer } from "../_bundle_offer.js";
+import { ensureEditionsV3 } from "../_editions_v3.js";
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.DB) return fail("Database not configured", 503);
@@ -55,6 +56,7 @@ export async function onRequestPost({ request, env }) {
     }
     if (grouped.size > 10 || [...grouped.values()].some((q) => q > 10))
       return fail("Too many items");
+    await ensureEditionsV3(env.DB);
     await cleanExpired(env.DB);
     const chosen = [];
     for (const [id, qty] of grouped) {

@@ -1,7 +1,9 @@
 import { json, fail, requireAdmin } from "../../_lib.js";
+import { ensureEditionsV3 } from "../../_editions_v3.js";
 export async function onRequestGet({ request, env }) {
   try {
     await requireAdmin(request, env);
+    await ensureEditionsV3(env.DB);
     return json({
       products: (
         await env.DB.prepare("SELECT * FROM products ORDER BY sort_order").all()
@@ -14,6 +16,7 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPatch({ request, env }) {
   try {
     await requireAdmin(request, env);
+    await ensureEditionsV3(env.DB);
     const p = await request.json();
     if (
       typeof p.id !== "string" ||

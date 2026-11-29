@@ -1,0 +1,17 @@
+/* Pocket Retro · dual-RAM board reference and responsive gallery refinements */
+.pr-dual-explainer{display:block;max-width:100%;background:linear-gradient(135deg,#132d4b,#07172c)!important;border:1px solid rgba(120,184,248,.25);border-radius:20px;padding:clamp(18px,3vw,30px)!important;box-shadow:0 20px 40px #01051033}
+.pr-dual-explainer[hidden]{display:none!important}
+.pr-dual-explainer__head{margin-bottom:17px}
+.pr-dual-explainer__head>span{display:block;font-size:11px;letter-spacing:.18em;color:#8acaff;font-weight:800}
+.pr-dual-explainer__head h3{font-size:clamp(24px,3vw,36px);color:#f7fbff;margin:8px 0}
+.pr-dual-explainer__head p{font-size:14px;color:#b7cfe7;max-width:740px;line-height:1.6}
+.pr-dual-explainer__grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:15px}
+.pr-dual-explainer__grid figure{display:flex;flex-direction:column;overflow:hidden;border:1px solid #749ac35e;background:#081d35;border-radius:16px;margin:0}
+.pr-dual-explainer__grid img{display:block;width:100%;height:320px;object-fit:contain;background:#071527}
+.pr-dual-explainer__grid figcaption{display:flex;flex-direction:column;gap:5px;padding:13px 15px;color:#b9d4ec;font-size:12px;line-height:1.5}
+.pr-dual-explainer__grid figcaption strong{color:#fff;font-size:14px}
+.pr-dual-explainer__note{color:#9fbdd9;font-size:12px;line-height:1.6;margin:15px 0 0}
+.pr-gallery-stage[data-kind="lifestyle"] .pr-gallery-photo{object-position:center center}
+.pr-gallery-layout[data-photo-only="false"] .pr-gallery-info{display:flex}
+@media(max-width:700px){.pr-dual-explainer__grid{grid-template-columns:1fr}.pr-dual-explainer__grid img{height:250px}}
+@media(max-width:420px){.pr-dual-explainer__grid img{height:220px}}

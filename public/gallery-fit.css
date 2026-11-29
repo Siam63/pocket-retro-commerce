@@ -1,0 +1,23 @@
+/* Pocket Retro carousel: show complete portrait lifestyle photos, never crop. */
+.pr-gallery-stage[data-kind="lifestyle"] .pr-gallery-photo {
+  object-fit: contain !important;
+  object-position: center center !important;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  background: radial-gradient(circle at 50% 45%, #24476d, #0b1b31 78%);
+}
+.pr-gallery-thumb:has(img[src*="in-hand"]) img,
+.pr-gallery-thumb:has(img[src*="on-desk"]) img {
+  object-fit: contain !important;
+  object-position: center !important;
+}
+/* Lake Blue uses the supplied official 64GB photo with white controls. */
+#products .product img[src*="r36s-lake-blue"],
+.pr-ed-photo img[src*="r36s-lake-blue"] {
+  object-fit: contain !important;
+  object-position: center !important;
+}
+@media (max-width: 480px) {
+  .pr-gallery-stage[data-kind="lifestyle"] .pr-gallery-photo {object-fit: contain !important;}
+}

@@ -8,25 +8,29 @@
   window.__pocketRetroShowcaseInstalled = true;
 
   const $ = (selector, root = document) => root.querySelector(selector);
-  const COLOURS = ['purple','white','blue','green','black','red','orange','yellow'];
+  const COLOURS = ['purple','white','blue','green','black','red','lake-blue','orange','yellow'];
   const EXCLUDE = /\b(case|accessor(?:y|ies)|protector|charger|screen guard|bundle|pouch)\b/i;
   const LIVE_IMAGES = [
-    {colour:'purple',src:'/images/gallery/purple-in-hand.webp',label:'Purple in hand',detail:'See the transparent purple console in a hand for a sense of scale.'},
-    {colour:'black',src:'/images/gallery/black-in-hand.webp',label:'Black in hand',detail:'See the darker transparent shell against a real-world setting.'},
-    {colour:null,src:'/images/gallery/handheld-on-desk.webp',label:'Desk setup',detail:'A closer look at a retro handheld alongside a gaming setup.'}
+    {colour:'black',src:'/images/gallery/black-in-hand-v2.webp',label:'Black in Hand',detail:'See the Vanta Black console in hand.',alt:'Vanta Black R36S handheld in an adult’s hands'},
+    {colour:'red',src:'/images/gallery/red-in-hand-v2.webp',label:'Red in Hand',detail:'See the Volcanic Red console in hand.',alt:'Volcanic Red R36S handheld in an adult’s hands'},
+    {colour:'lake-blue',src:'/images/gallery/lake-blue-in-hand.webp',label:'Lake Blue in Hand',detail:'Lake Blue is offered only for the Dual RAM Edition.',alt:'Lake Blue R36S handheld in an adult’s hand'},
+    {colour:'white',src:'/images/gallery/white-in-hand.webp',label:'White in Hand',detail:'See the Frost White handheld up close.',alt:'Frost White R36S handheld in an adult’s hand'},
+    {colour:'purple',src:'/images/gallery/purple-in-hand-v2.webp',label:'Purple in Hand',detail:'See the Amethyst Purple console in hand.',alt:'Amethyst Purple R36S handheld in an adult’s hand'},
+
   ];
   const $el = (tag,className,text) => { const e=document.createElement(tag); if(className)e.className=className; if(text!==undefined)e.textContent=text; return e; };
   const safePath = value => typeof value === 'string' && /^\/(?!\/)[\w./%-]+$/.test(value) && !value.includes('..') ? value : '';
   const money = cents => new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(cents/100);
   function getColour(p) {
     const s = `${p.id||''} ${p.name||''}`.toLowerCase();
+    if(String(p.id||'').toLowerCase()==='lake-blue-dual')return 'lake-blue';
     return COLOURS.find(c=>new RegExp(`\\b${c}\\b`).test(s)) || null;
   }
   function isConsole(p) {
     if(!p || EXCLUDE.test(String(p.name||'')))return false;
     return Boolean(getColour(p)) && ( /\bR36S\b/i.test(String(p.name||'')) || ['purple','white','blue','green','black','tblack','red','orange','yellow'].includes(String(p.id||'').toLowerCase()) || /\bsolid white\b/i.test(String(p.name||'')) );
   }
-  const colourLabel = colour => colour === 'white' ? 'Solid White' : (colour||'Console').replace(/^./, x=>x.toUpperCase());
+  const colourLabel = colour => ({purple:'Amethyst Purple',white:'Frost White',blue:'Sapphire Blue',green:'Emerald Green',black:'Vanta Black',red:'Volcanic Red','lake-blue':'Lake Blue'})[colour] || (colour||'Console');
   let slides=[], current=0, interval=null, lastFetch=0, gallery=null;
   const mq = matchMedia('(prefers-reduced-motion: reduce)');
   let manualPause=false;
@@ -39,7 +43,8 @@
     const previousSource=photo.getAttribute('src');
     const path=safePath(item.src);
     photo.classList.remove('pr-photo-arrive');
-    photo.alt=item.label;
+    photo.alt=item.alt || item.label;
+    $('.pr-gallery-layout',gallery).dataset.photoOnly=String(item.kind==='lifestyle'&&!item.label);
     visual.dataset.kind=item.kind;
     if(path && path!==previousSource){photo.src=path;void photo.offsetWidth;photo.classList.add('pr-photo-arrive');}
     photo.hidden=!path;
@@ -47,7 +52,8 @@
     $('.pr-gallery-description',gallery).textContent=item.detail;
     $('.pr-gallery-count',gallery).textContent=`${current+1} / ${slides.length}`;
     const badge=$('.pr-gallery-badge',gallery);
-    badge.textContent=item.kind==='console'?'COLOUR PREVIEW':item.kind==='accessory'?'THE EXTRAS':'IN REAL LIFE';
+    badge.hidden=item.kind==='lifestyle';
+    badge.textContent=item.kind==='console'?'COLOUR PREVIEW':item.kind==='accessory'?'THE EXTRAS':'';
     const price=$('.pr-gallery-price',gallery);
     const stock=$('.pr-gallery-stock',gallery);
     if(item.product){
@@ -58,15 +64,15 @@
     const link=$('.pr-gallery-cta',gallery);
     if(item.kind==='console'){
       link.textContent=Number(item.product.stock)>0?'Choose this colour':'See all consoles';
-      link.href=$('#colours')?'#colours':'#shop';
+      link.href='#pr-edition-shop';
       link.dataset.colour=item.colour;
     } else if(item.kind==='accessory') {
-      link.textContent='Build a bundle'; link.href='#pr-bundle-offer';link.dataset.colour='';
-    } else {link.textContent='Explore the colours'; link.href=$('#colours')?'#colours':'#shop';link.dataset.colour=item.colour||'';}
+      link.textContent='Build a bundle'; link.href='#pr-edition-shop';link.dataset.colour='';
+    } else {link.textContent='Browse editions'; link.href='#pr-edition-shop';link.dataset.colour=item.colour||'';}
     gallery.querySelectorAll('.pr-gallery-thumb').forEach((button,index)=>{
       const selected=index===current;
       button.setAttribute('aria-current',String(selected));
-      button.setAttribute('aria-label',`${selected?'Currently showing: ':''}${slides[index].label}`);
+      button.setAttribute('aria-label',`${selected?'Currently showing: ':''}${slides[index].alt || slides[index].label}`);
       if(selected && user)button.scrollIntoView({behavior:mq.matches?'auto':'smooth',block:'nearest',inline:'nearest'});
     });
     if(user)restartTimer();
@@ -77,7 +83,7 @@
     for(let i=0;i<slides.length;i++){
       const item=slides[i];const btn=$el('button','pr-gallery-thumb');btn.type='button';btn.dataset.index=i;
       const image=$el('img','','');image.loading='lazy';image.decoding='async';image.src=safePath(item.src);image.alt='';
-      const tag=$el('span','',item.shortLabel);btn.append(image,tag);
+      btn.append(image);if(item.shortLabel)btn.append($el('span','',item.shortLabel));
       btn.addEventListener('click',()=>setSlide(i,true));strip.append(btn);
     }
   }
@@ -96,10 +102,8 @@
     }
     for(const photo of LIVE_IMAGES){
       if(photo.colour && !byColour.has(photo.colour))continue;
-      next.push({kind:'lifestyle',colour:photo.colour,src:photo.src,label:photo.label,shortLabel:photo.label,detail:`${photo.detail} Illustrative lifestyle image; finish and screen content may vary.`});
+      next.push({kind:'lifestyle',colour:photo.colour,src:photo.src,label:photo.label,shortLabel:photo.label,detail:photo.detail,alt:photo.alt});
     }
-    const accessory=products.find(p=>p.id==='bundle' && safePath(p.image));
-    if(accessory)next.push({kind:'accessory',src:accessory.image,label:'Carrying case + 2 screen protectors',shortLabel:'Accessories',detail:'Pair your console with a carrying case and two screen protectors. Save $5 when purchased together.'});
     return next;
   }
 
@@ -177,6 +181,7 @@
       const selected=Array.from(document.querySelectorAll('#pr-variant-list button')).find(b=>{
         const label=(b.getAttribute('aria-label')||'').toLowerCase();return label.startsWith(colourLabel(name).toLowerCase()+',');
       });
+      window.dispatchEvent(new CustomEvent('pr:select-colour',{detail:{colour:name}}));
       if(selected)selected.click();
     });
     document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh(true);restartTimer();}else window.clearInterval(interval);});
