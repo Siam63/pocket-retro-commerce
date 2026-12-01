@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>Pocket Retro | R36S Consoles</title>
+    <link href="/style.css" rel="stylesheet">
+    <script defer id="paypal-sdk"
+            src="https://www.paypal.com/sdk/js?client-id=REPLACE_ME&currency=CAD&intent=capture"></script>
+    <script defer src="/store.js"></script>
+  <link rel="stylesheet" href="/experience.css?v=1">
+  <script src="/experience.js?v=1" defer></script>
+
+  <link rel="stylesheet" href="/showcase-gallery.css?v=2">
+  <link rel="stylesheet" href="/bundle-offer.css?v=4">
+  <link rel="stylesheet" href="/showcase-theme.css?v=2">
+  <script src="/showcase-gallery.js?v=2" defer></script>
+  <script src="/bundle-offer.js?v=4" defer></script>
+  <link rel="stylesheet" href="/edition-shop.css?v=1">
+  <script src="/edition-shop.js?v=1" defer></script>
+  <link rel="stylesheet" href="/colour-refresh.css?v=1">
+  <link rel="stylesheet" href="/gallery-fit.css?v=1">
+  <link rel="stylesheet" href="/store2026.css?v=1">
+  <script defer src="/store-enhancements.js?v=2"></script>
+  <script defer src="/reviews2026.js?v=1"></script>
+  <link rel="stylesheet" href="/holiday-shop.css?v=1">
+  <script defer src="/holiday-shop.js?v=2"></script>
+  <script defer src="/pages.js?v=1"></script>
+  <link rel="stylesheet" href="/storefront-polish.css?v=1">
+  <script defer src="/storefront-polish.js?v=1"></script>
+</head>
+<body>
+<header>
+    <a class="brand brand-logo" href="/" aria-label="Pocket Retro Home">
+        <img
+                src="/images/pocket-retro-logo.png"
+                alt="Pocket Retro"
+                class="header-logo"
+        />
+    </a>
+
+    <nav>
+        <a href="#shop">Consoles</a>
+        <a href="#checkout">Checkout</a>
+        <a href="#reviews">Reviews</a>
+        <a href="/admin.html">Admin</a>
+    </nav>
+</header>
+<main>
+    <section class="hero"><span class="eyebrow">RETRO GAMING, REIMAGINED</span>
+        <h1>Play the classics.<br><span>Anywhere.</span></h1>
+        <p>R36S handheld consoles and accessories. Shop directly, with secure checkout and live availability.</p><a
+                class="primary" href="#shop">Explore consoles →</a></section>
+    <section id="shop">
+        <div class="sectionhead"><h2>Shop Pocket Retro</h2>
+            <p>Stock updates automatically as orders are reserved.</p></div>
+        <div class="grid" id="products">Loading inventory…</div>
+    </section>
+    <section class="checkout" id="checkout">
+        <div><h2>Your cart</h2>
+            <div id="cart">Your cart is empty.</div>
+            <strong id="total"></strong>
+            <p class="muted">Shipping is calculated at checkout. Prices in CAD.</p></div>
+        <form id="orderForm"><h2>Checkout</h2><label>Full name<input autocomplete="name" maxlength="180" name="name"
+                                                                     required></label><label>Email<input
+                autocomplete="email" name="email" required type="email"></label><label>Country<select name="country"
+                                                                                                      required>
+            <option value="CA">Canada</option>
+            <option value="US">United States</option>
+            <option value="GB">United Kingdom</option>
+            <option value="AU">Australia</option>
+            <option value="OTHER">Other (contact us)</option>
+        </select></label><label>Street address<input autocomplete="street-address" maxlength="180" name="address"
+                                                     required></label>
+            <div class="pair"><label>City<input maxlength="180" name="city" required></label><label>Province /
+                State<input maxlength="180" name="region" required></label></div>
+            <label>Postal / ZIP code<input maxlength="180" name="postal" required></label><label>Payment method<select
+                    id="method" name="method">
+                <option value="etransfer">Interac e-Transfer (Canada)</option>
+                <option value="paypal">PayPal (online)</option>
+            </select></label>
+            <button class="primary" id="submit" type="submit">Reserve items & continue</button>
+            <div id="feedback" role="status"></div>
+            <div id="paypal-button-container"></div>
+        </form>
+    </section>
+
+
+    <!-- CUSTOMER REVIEWS -->
+    <section class="pr-reviews" id="reviews">
+        <div class="pr-reviews__inner">
+
+            <div class="pr-reviews__heading">
+                <span class="pr-reviews__eyebrow">THE POCKET RETRO EXPERIENCE</span>
+                <h2>Good games. Great memories.</h2>
+                <p>Hear what our community has to say about Pocket Retro.</p>
+            </div>
+
+            <div class="pr-reviews__grid">
+
+                <!-- REVIEW 1: Replace sample content with a genuine review -->
+                <article class="pr-review-card">
+                    <div class="pr-review-card__stars" aria-label="5 out of 5 stars">★★★★★</div>
+                    <p class="pr-review-card__quote">
+                        "I was skeptical at first, but the console truly has over 20,000 games spanning
+                        several different types of consoles. My kids absolutely LOVE this device.
+                        Top notch customer service."
+                    </p>
+                    <div class="pr-review-card__footer">
+                        <div class="pr-review-card__avatar">N</div>
+                        <div>
+                            <strong>Nancy B.</strong>
+                            <span>Customer review</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- REVIEW 2 -->
+                <article class="pr-review-card">
+                    <div class="pr-review-card__stars" aria-label="5 out of 5 stars">★★★★★</div>
+                    <p class="pr-review-card__quote">
+                        "Very compact and lightweight, similar size to an iPhone. I take this with me
+                        whenever I travel, and it's made commutes so much better."
+                    </p>
+                    <div class="pr-review-card__footer">
+                        <div class="pr-review-card__avatar">B</div>
+                        <div>
+                            <strong>Brad C.</strong>
+                            <span>Customer review</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- REVIEW 3 -->
+                <article class="pr-review-card">
+                    <div class="pr-review-card__stars" aria-label="5 out of 5 stars">★★★★★</div>
+                    <p class="pr-review-card__quote">
+                        "Bought a dual RAM slot R36S device from Siam. Pleased to say it's a genuine R36S console. 64GB memory as advertised, has 20000 games pre installed, and the motherboard has the correct date with a wifi slot. Many devices will have a single slot for RAM so it's nice Siam offers both devices... Easy to add and remove games, came with all my favourite Pokemon games."
+                    </p>
+                    <div class="pr-review-card__footer">
+                        <div class="pr-review-card__avatar">A</div>
+                        <div>
+                            <strong>Ahmed S.</strong>
+                            <span>Customer review</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- REVIEW 4 -->
+                <article class="pr-review-card">
+                    <div class="pr-review-card__stars" aria-label="5 out of 5 stars">★★★★★</div>
+                    <p class="pr-review-card__quote">
+                        "I bought two for my kids and they absolutely LOVE it."
+                    </p>
+                    <div class="pr-review-card__footer">
+                        <div class="pr-review-card__avatar">A</div>
+                        <div>
+                            <strong>Anthony</strong>
+                            <span>Customer review</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- REVIEW 5 -->
+                <article class="pr-review-card">
+                    <div class="pr-review-card__stars" aria-label="5 out of 5 stars">★★★★★</div>
+                    <p class="pr-review-card__quote">
+                        "Bought 3! 1 for myself, and 2 to gift to friends for their birthdays,
+                        and now we can all play Pokemon together. Super happy with my purchase!!"
+                    </p>
+                    <div class="pr-review-card__footer">
+                        <div class="pr-review-card__avatar">J</div>
+                        <div>
+                            <strong>Jai</strong>
+                            <span>Customer review</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- REVIEW 6 -->
+                <article class="pr-review-card">
+                    <div class="pr-review-card__stars" aria-label="5 out of 5 stars">★★★★★</div>
+                    <p class="pr-review-card__quote">
+                        "One of the best Facebook marketplace experiences I've ever had. Thanks
+                        Siam for this incredible device. Brought back so many great memories."
+                    </p>
+                    <div class="pr-review-card__footer">
+                        <div class="pr-review-card__avatar">K</div>
+                        <div>
+                            <strong>Kent L.</strong>
+                            <span>Customer review</span>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </div>
+    </section>
+    <!-- END CUSTOMER REVIEWS -->
+
+
+    <footer>© Pocket Retro · <a href="mailto:REPLACE_SUPPORT_EMAIL">Contact support</a> · Shipping fees are displayed
+        before payment.
+    </footer>
+</main>
+</body>
+</html>
