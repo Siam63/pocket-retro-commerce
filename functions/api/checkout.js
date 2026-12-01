@@ -1,11 +1,15 @@
 import { json, fail, now, cleanExpired, shipping } from "../_lib.js";
 import { calculateBundleOffer } from "../_bundle_offer.js";
-import { ensureEditionsV3 } from "../_editions_v3.js";
+import { isStorePaused } from "../_store2026.js";
+import { ensureHoliday2026 } from "../_holiday2026.js";
+import { calculatePromotions } from "../_offers2026.js";
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.DB) return fail("Database not configured", 503);
     const data = await request.json();
-    const { customer, items, method } = data;
+    const { customer, items, method, no_box=false, voucher_code='' } = data;
+    if(no_box !== false || typeof voucher_code!=='string' || voucher_code.length>32)
+      return fail('Invalid checkout options');
     if (
       !customer ||
       !Array.isArray(items) ||
@@ -56,21 +60,29 @@ export async function onRequestPost({ request, env }) {
     }
     if (grouped.size > 10 || [...grouped.values()].some((q) => q > 10))
       return fail("Too many items");
-    await ensureEditionsV3(env.DB);
+    await ensureHoliday2026(env.DB);
     await cleanExpired(env.DB);
+    if(await isStorePaused(env.DB)) return fail('The store is temporarily sold out. Check back after our next restock.',409);
     const chosen = [];
     for (const [id, qty] of grouped) {
       const p = await env.DB.prepare(
-        "SELECT id,name,price_cents,stock FROM products WHERE id=? AND active=1",
+        "SELECT id,name,price_cents,stock,no_box FROM products WHERE id=? AND active=1",
       )
         .bind(id)
         .first();
       if (!p || p.stock < qty) return fail("Insufficient stock for " + id, 409);
       chosen.push({ ...p, qty });
     }
-    const offer = calculateBundleOffer(chosen);
-    const subtotal = chosen.reduce((s, p) => s + p.price_cents * p.qty, 0) - offer.discount_cents;
-    const ship = shipping(country, env);
+    const voucherCode=voucher_code.trim().toUpperCase();
+    if(voucherCode && !/^PR5-[A-Z0-9]{12}$/.test(voucherCode)) return fail('Invalid referral voucher',400);
+    const voucher=voucherCode ? await env.DB.prepare(
+      'SELECT code FROM referral_vouchers WHERE code=? AND redeemed_order_id IS NULL'
+    ).bind(voucherCode).first() : null;
+    if(voucherCode && !voucher) return fail('This referral voucher is unavailable or already redeemed',409);
+    const promo = calculatePromotions(chosen,{no_box,voucher:Boolean(voucher)});
+    const offer={quantity:promo.bundleQty};
+    const subtotal = promo.subtotal;
+    const ship = shipping(country, env, subtotal);
     if (!Number.isInteger(ship) || ship < 0)
       return fail("Shipping is not configured", 503);
     const id = "PR-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
@@ -81,9 +93,10 @@ export async function onRequestPost({ request, env }) {
       .map(() => "(SELECT stock FROM products WHERE id=? AND active=1)>=?")
       .join(" AND ");
     const args = chosen.flatMap((p) => [p.id, p.qty]);
+    const voucherClause=voucherCode ? ' AND EXISTS (SELECT 1 FROM referral_vouchers WHERE code=? AND redeemed_order_id IS NULL)' : '';
     const stmts = [
       env.DB.prepare(
-        `INSERT INTO orders(id,email,customer_name,country,address,city,region,postal,method,status,total_cents,shipping_cents,created_at,expires_at) SELECT ?,?,?,?,?,?,?,?,?,'pending',?,?,?,? WHERE ${predicates}`,
+        `INSERT INTO orders(id,email,customer_name,country,address,city,region,postal,method,status,total_cents,shipping_cents,created_at,expires_at) SELECT ?,?,?,?,?,?,?,?,?,'pending',?,?,?,? WHERE ${predicates}${voucherClause}`,
       ).bind(
         id,
         customer.email.trim(),
@@ -99,6 +112,7 @@ export async function onRequestPost({ request, env }) {
         t,
         expiry,
         ...args,
+        ...(voucherCode?[voucherCode]:[]),
       ),
       ...chosen.map((p) =>
         env.DB.prepare(
@@ -120,11 +134,20 @@ export async function onRequestPost({ request, env }) {
               "promo:device-accessory-bundle",
               "R36S + accessories bundle savings",
               offer.quantity,
-              -500,
+              -499,
               id,
             ),
           ]
         : []),
+      ...(promo.noBoxCents>0 ? [env.DB.prepare(
+        'INSERT INTO order_items(order_id,product_id,product_name,qty,price_cents) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM orders WHERE id=?)'
+      ).bind(id,'promo:no-box','No retail box · 10% device discount',1,-promo.noBoxCents,id)] : []),
+      ...(promo.voucherCents>0 ? [env.DB.prepare(
+        'INSERT INTO order_items(order_id,product_id,product_name,qty,price_cents) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM orders WHERE id=?)'
+      ).bind(id,'promo:referral','Referral voucher · $5 off',1,-promo.voucherCents,id)] : []),
+      ...(voucherCode ? [env.DB.prepare(
+        'UPDATE referral_vouchers SET redeemed_order_id=? WHERE code=? AND redeemed_order_id IS NULL AND EXISTS(SELECT 1 FROM orders WHERE id=?)'
+      ).bind(id,voucherCode,id)] : []),
     ];
     const results = await env.DB.batch(stmts);
     if (results[0].meta.changes !== 1)

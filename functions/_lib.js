@@ -11,9 +11,13 @@ export const fail = (msg, status = 400) => json({ error: msg }, status);
 export const now = () => Math.floor(Date.now() / 1000);
 export async function cleanExpired(db) {
   const t = now();
+  const reset = await db.prepare("SELECT value FROM pr_store_settings WHERE key='inventory_reset_at'")
+    .first().catch(() => null);
+  const voucherTable = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='referral_vouchers'")
+    .first().catch(() => null);
   const rows = await db
     .prepare(
-      "SELECT id FROM orders WHERE status='pending' AND expires_at<? LIMIT 100",
+      "SELECT id,created_at FROM orders WHERE status='pending' AND expires_at<? LIMIT 100",
     )
     .bind(t)
     .all();
@@ -22,14 +26,18 @@ export async function cleanExpired(db) {
       .prepare("SELECT product_id,qty FROM order_items WHERE order_id=?")
       .bind(row.id)
       .all();
+    const restoreStock = !reset || row.created_at > Number(reset.value);
     const stmts = [
-      ...items.results.map((x) =>
+      ...(restoreStock ? items.results : []).map((x) =>
         db
           .prepare(
             "UPDATE products SET stock=stock+? WHERE id=? AND EXISTS (SELECT 1 FROM orders WHERE id=? AND status='pending' AND expires_at<?)",
           )
           .bind(x.qty, x.product_id, row.id, t),
       ),
+      ...(voucherTable ? [db.prepare(
+        "UPDATE referral_vouchers SET redeemed_order_id=NULL WHERE redeemed_order_id=? AND EXISTS (SELECT 1 FROM orders WHERE id=? AND status='pending' AND expires_at<?)"
+      ).bind(row.id,row.id,t)] : []),
       db
         .prepare(
           "UPDATE orders SET status='expired' WHERE id=? AND status='pending' AND expires_at<?",
@@ -39,12 +47,9 @@ export async function cleanExpired(db) {
     await db.batch(stmts);
   }
 }
-export function shipping(country, env) {
-  return country === "CA"
-    ? Number(env.SHIPPING_CA_CENTS || 0)
-    : env.SHIPPING_INTL_CENTS && Number(env.SHIPPING_INTL_CENTS) > 0
-      ? Number(env.SHIPPING_INTL_CENTS)
-      : NaN;
+export function shipping(country, env, discountedSubtotal = 0) {
+  if (discountedSubtotal >= 10000) return 0;
+  return country === "CA" ? 1000 : country === "US" ? 1500 : 2200;
 }
 export async function paypalToken(env) {
   const base =

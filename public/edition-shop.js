@@ -46,7 +46,7 @@
         <p id="pr-ed-specs">Loading live inventory…</p><div class="pr-ed-select-label">Colour: <strong id="pr-ed-colour"></strong></div>
         <div id="pr-ed-swatches" class="pr-ed-swatches" role="group" aria-label="Console colour"></div>
         <p id="pr-ed-stock" role="status"></p>
-        <label class="pr-ed-bundle"><input id="pr-ed-bundle" type="checkbox"><span><b>Carrying case + 2 screen protectors</b><small>Just $10 more · Save $5</small></span></label>
+        <label class="pr-ed-bundle"><input id="pr-ed-bundle" type="checkbox"><span><b>Carrying case + 2 screen protectors</b><small>Just $10 more · Save $4.99</small></span></label>
         <div class="pr-ed-buy"><strong id="pr-ed-price">—</strong><button class="primary" id="pr-ed-add" type="button" disabled>Add to cart</button></div>
         <p id="pr-ed-message" role="status">Live stock and final prices are verified at checkout.</p></div>
       </div>
@@ -87,6 +87,7 @@
     $('#pr-ed-kicker').textContent=dual?'DUAL RAM · ARKOS 2.0':'STANDARD EDITION';
     $('#pr-ed-tag').textContent=dual?'DUAL RAM-CHIP DESIGN':'STANDARD EDITION';
     $('#pr-ed-title').textContent=(dual?'Dual RAM Edition · ':'Standard Edition · ')+label;
+    if(['purple','black'].includes(state.colour))$('#pr-ed-title').append(create('span','pr-best-seller','Best Seller!'));
     $('#pr-ed-specs').textContent=dual?'Dual RAM-chip layout · ArkOS 2.0 · 64GB':'Single RAM-chip layout · 15,000+ games · 64GB';
     const img=$('#pr-ed-image'),url=safeImage(p?.image);
     img.hidden=!url;if(url){img.src=url;img.alt=label+' '+(dual?'Dual RAM':'Standard')+' R36S';}
@@ -94,9 +95,10 @@
     const stock=Math.max(0,Number(p?.stock||0));
     $('#pr-ed-stock').textContent=stock?stock+' available':dual&&Date.now()<arrival?'Expected Dec 16 · Not yet available':'Sold out';
     $('#pr-ed-stock').dataset.available=String(Boolean(stock));
-    const bundleOk=!state.bundle||!!(a&&Number(a.price_cents)===1500&&Number(a.stock)>0);
+    const bundleOk=!state.bundle||!!(a&&Number(a.price_cents)===1499&&Number(a.stock)>0);
     $('#pr-ed-bundle').checked=state.bundle;
     $('#pr-ed-price').textContent=p?money(Number(p.price_cents)+(state.bundle?1000:0)):'—';
+    if(p)window.PRHoliday?.decorateEdition($('#pr-ed-price'),p,state.bundle?1000:0);
     const button=$('#pr-ed-add');button.disabled=!(p&&stock&&bundleOk);button.textContent=button.disabled?'Currently unavailable':'Add to cart';
     $('#pr-ed-message').textContent=state.bundle&&!bundleOk?'The accessory bundle is currently out of stock.':'Live stock and final prices are verified at checkout.';
   }

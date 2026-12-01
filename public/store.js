@@ -83,8 +83,9 @@ $("#orderForm").onsubmit = async (e) => {
       (k) => [k, f.get(k)],
     ),
   );
-  if (customer.country === "OTHER") {
-    feedback.textContent = "Please contact us for shipping to your country.";
+  if (customer.country === "OTHER") customer.country = String(f.get('other_country') || '').trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(customer.country)) {
+    feedback.textContent = 'Enter a valid two-letter country code for international shipping.';
     return;
   }
   const method = f.get("method");
@@ -96,6 +97,8 @@ $("#orderForm").onsubmit = async (e) => {
       body: JSON.stringify({
         customer,
         method,
+        no_box: false,
+        voucher_code: String(f.get('voucher_code') || '').trim().toUpperCase(),
         items: Object.entries(cart)
           .filter((x) => x[1] > 0)
           .map(([id, qty]) => ({ id, qty })),

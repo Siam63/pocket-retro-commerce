@@ -1,0 +1,41 @@
+/* Pocket Retro seasonal storefront. Original dark navy branding retained. */
+#pr-holiday-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:11px max(18px,calc((100vw - 1260px)/2));background:linear-gradient(110deg,#062b50,#0d3d67 42%,#0b2545);border-bottom:1px solid #49affc72;box-shadow:inset 0 1px 0 #a0d4ff2b}
+#pr-holiday-banner .pr-highlight-free-ship{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px;border-radius:9px;padding:9px 13px;background:#1577c9;border:1px solid #75c5ffac;box-shadow:0 0 26px #2d9cfd4f;font-weight:850;font-size:clamp(11px,1vw,14px);letter-spacing:.02em}
+#pr-holiday-banner .pr-highlight-free-ship:before{content:'✓';display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#a6e9ff;color:#063058;font-weight:900}
+#pr-holiday-banner .pr-sale-timer{display:flex;align-items:center;gap:12px;color:#f5fbff}
+.pr-sale-timer span{font-weight:800;font-size:11px;letter-spacing:.13em;color:#c5eaff}
+.pr-sale-timer strong{font-size:clamp(14px,1.4vw,19px);font-variant-numeric:tabular-nums;font-weight:850;letter-spacing:.05em}
+.pr-sale-timer[hidden]{display:none!important}
+#products .pr-holiday-card{position:relative;overflow:hidden}
+#products .pr-holiday-card>.price{min-height:58px;display:flex;align-items:center}
+.pr-holiday-price{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;line-height:1.2}
+.pr-holiday-price s{font-size:14px;color:#9cb0ca;text-decoration-color:#e58c94;text-decoration-thickness:1.5px}
+.pr-holiday-price strong{font-size:clamp(21px,2vw,29px);color:#f8fbff;letter-spacing:-.04em}
+.pr-holiday-discount{background:#b31e36;color:#fff;font-size:11px;font-weight:900;letter-spacing:.03em;padding:6px 8px;border-radius:6px;white-space:nowrap}
+.pr-best-seller{position:absolute;z-index:2;top:14px;right:13px;display:inline-block;padding:7px 11px;border-radius:9px;color:#fff;background:#d4273a;box-shadow:0 7px 18px #7b0b2480;font-weight:900;font-size:11px;letter-spacing:.02em}
+.pr-card-desc{font-size:13px;line-height:1.5}
+.pr-card-editions{display:flex;gap:7px;margin:13px 0 11px;align-items:stretch;flex-wrap:wrap}
+.pr-card-editions button{flex:1;min-width:95px;border:1px solid #497098;background:#152d4c;color:#c7d9f1;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:12px;font-weight:750;transition:background .17s,border-color .17s}
+.pr-card-editions button:hover{background:#1b497c;border-color:#6aacf1}
+.pr-card-editions button[aria-pressed=true]{color:#fff;background:linear-gradient(120deg,#175ca5,#247cca);border-color:#85c9ff;box-shadow:0 0 0 1px #a2d0ff52}
+.pr-single-choice span{font-size:12px;color:#aad8ff;padding:9px 2px;font-weight:750}
+.pr-condition-badge,.pr-no-box-tag{display:inline-block;padding:5px 8px;border:1px solid #f3c0727a;background:#6a3f0b;color:#ffda93;border-radius:7px;font-size:11px;font-weight:850;line-height:1.3}
+#products .pr-condition-badge{position:absolute;top:14px;left:12px;z-index:2}
+.pr-ed-holiday-original{font-size:12px;display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:7px;color:#cddff0}
+.pr-ed-holiday-original s{text-decoration-color:#e9959c;color:#abc1de;font-size:15px}
+.pr-ed-holiday-original>span:not(.pr-no-box-tag){color:#fff;background:#af2036;font-weight:850;border-radius:7px;padding:5px 8px}
+#pr-ed-title .pr-best-seller{position:static;vertical-align:middle;margin-left:10px;font-size:11px}
+.pr-gallery-price .pr-holiday-price strong{font-size:25px}
+.pr-gallery-price .pr-holiday-price s{font-size:14px}
+.pr-gallery-badge.pr-bestseller{background:#d1283c;border-color:#fa6878;color:#fff}
+/* Larger, balanced RAM photography without cutting off chip edges or the motherboard. */
+.pr-dual-explainer__grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)!important;align-items:stretch}
+.pr-dual-explainer__grid figure{min-width:0;background:linear-gradient(140deg,#061428,#0b2440);border-color:#6baaff6b}
+.pr-dual-explainer__grid figure img{display:block;width:100%;height:clamp(235px,29vw,370px);object-fit:contain!important;object-position:center!important;padding:6px;background:#071626}
+.pr-dual-explainer__grid figure figcaption{border-top:1px solid #517da450}
+.pr-no-box{display:none!important} /* No customer-selected shipping/packaging discount */
+@media(max-width:800px){#pr-holiday-banner{justify-content:center;text-align:center;padding:9px 12px}.pr-sale-timer{justify-content:center}.pr-dual-explainer__grid{grid-template-columns:1fr!important}.pr-dual-explainer__grid figure img{height:300px}}
+@media(max-width:500px){#pr-holiday-banner .pr-sale-timer{flex-wrap:wrap;justify-content:center;gap:7px}.pr-dual-explainer__grid figure img{height:245px}.pr-holiday-price strong{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.pr-card-editions button{transition:none}}
+
+.pr-ed-price-stack{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-width:0}

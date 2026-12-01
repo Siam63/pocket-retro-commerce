@@ -1,10 +1,10 @@
 import { json, cleanExpired } from "../_lib.js";
-import { ensureEditionsV3 } from "../_editions_v3.js";
+import { ensureHoliday2026, holidayMeta, holidayIsActive } from "../_holiday2026.js";
 export async function onRequestGet({ env }) {
-  await ensureEditionsV3(env.DB);
+  await ensureHoliday2026(env.DB);
   await cleanExpired(env.DB);
   const p = await env.DB.prepare(
-    "SELECT id,name,description,price_cents,stock,image FROM products WHERE active=1 ORDER BY sort_order",
+    "SELECT id,name,description,price_cents,CASE WHEN EXISTS (SELECT 1 FROM pr_store_settings WHERE key='store_paused' AND value='1') THEN 0 ELSE stock END AS stock,image,no_box FROM products WHERE active=1 ORDER BY sort_order",
   ).all();
-  return json({ products: p.results });
+  return json({ products: p.results.map(row=>({...row,...holidayMeta(row)})), holiday_sale_active: holidayIsActive() });
 }

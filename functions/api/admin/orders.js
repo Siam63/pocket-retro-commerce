@@ -1,11 +1,13 @@
 import { json, fail, requireAdmin, now, cleanExpired } from "../../_lib.js";
+import { ensureStore2026 } from "../../_store2026.js";
 export async function onRequestGet({ request, env }) {
   try {
     await requireAdmin(request, env);
+    await ensureStore2026(env.DB);
     await cleanExpired(env.DB);
     const orders = (
       await env.DB.prepare(
-        "SELECT * FROM orders ORDER BY created_at DESC LIMIT 200",
+        "SELECT orders.*,EXISTS(SELECT 1 FROM order_items WHERE order_items.order_id=orders.id AND product_id='promo:no-box') AS no_box FROM orders ORDER BY created_at DESC LIMIT 200",
       ).all()
     ).results;
     return json({ orders });
@@ -16,6 +18,7 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPatch({ request, env }) {
   try {
     await requireAdmin(request, env);
+    await ensureStore2026(env.DB);
     const { id, status, tracking = "" } = await request.json();
     if (
       !["paid", "shipped", "completed", "cancelled"].includes(status) ||
@@ -45,12 +48,18 @@ export async function onRequestPatch({ request, env }) {
           .bind(id)
           .all()
       ).results;
+      const reset = await env.DB.prepare("SELECT value FROM pr_store_settings WHERE key='inventory_reset_at'")
+        .first().catch(()=>null);
+      const eligibleRestore = !reset || o.created_at>Number(reset.value);
       await env.DB.batch([
-        ...items.map((x) =>
+        ...(eligibleRestore ? items : []).map((x) =>
           env.DB.prepare(
             "UPDATE products SET stock=stock+? WHERE id=? AND EXISTS (SELECT 1 FROM orders WHERE id=? AND status='pending')",
           ).bind(x.qty, x.product_id, id),
         ),
+        env.DB.prepare(
+          "UPDATE referral_vouchers SET redeemed_order_id=NULL WHERE redeemed_order_id=? AND EXISTS (SELECT 1 FROM orders WHERE id=? AND status='pending')",
+        ).bind(id,id),
         env.DB.prepare(
           "UPDATE orders SET status='cancelled' WHERE id=? AND status='pending'",
         ).bind(id),

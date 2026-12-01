@@ -1,0 +1,136 @@
+/* New Pocket Retro additions, keeping existing premium navy gradient. */
+.pr-announcements{display:flex;align-items:center;justify-content:flex-start;gap:0;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;background:linear-gradient(100deg,#061427,#122f54,#07172b);border-bottom:1px solid rgba(108,174,245,.3);min-height:45px;padding:0 12px;scrollbar-width:thin}
+.pr-announcement{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex:none;scroll-snap-align:start;color:#e3f5ff!important;font-size:12px;font-weight:750;text-decoration:none;letter-spacing:.025em;padding:12px 22px;border-right:1px solid rgba(119,186,255,.22)}
+.pr-announcement::before{content:'✦';color:#62bcff;margin-right:10px}
+.pr-announcement:hover{color:#fff!important;background:#144775}
+.pr-policy-heading{margin-bottom:22px}.pr-policy-heading span,.pr-referrals>div>span{color:#76c8ff;font-size:11px;font-weight:850;letter-spacing:.18em}
+.pr-policy-heading h2{color:#f3f9ff;font-size:clamp(29px,4vw,45px);margin:8px 0;letter-spacing:-.045em}
+.pr-policy-heading p{color:#bad2ea;line-height:1.6;font-size:15px}
+.pr-info-sections{scroll-margin-top:110px;margin-bottom:90px!important}
+.pr-shipping-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pr-shipping-grid article{display:flex;flex-direction:column;gap:7px;padding:25px;border:1px solid #7ebfff46;background:linear-gradient(146deg,#163658,#0a1d34);border-radius:19px;box-shadow:0 16px 31px #0002}
+.pr-shipping-grid span{font-size:11px;font-weight:850;letter-spacing:.15em;color:#91c8ff}
+.pr-shipping-grid strong{font-size:38px;font-weight:900;color:#f8fbff;letter-spacing:-.06em}
+.pr-shipping-grid p{margin:0;color:#b8cee6;font-size:13px}
+.pr-free-ship{padding:15px 18px;border:1px solid #66b1ff50;border-radius:13px;background:#13406a74;color:#c8e8ff;font-weight:700;margin:15px 0 24px}
+.pr-policy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.pr-policy-grid article{background:#12243dc9;border:1px solid #709ccd51;border-radius:18px;padding:24px;scroll-margin-top:110px}
+.pr-policy-grid h3{font-size:20px;color:#f7faff;margin:0 0 12px}
+.pr-policy-grid p{font-size:13px;color:#b9cce2;line-height:1.7}
+.pr-referrals{scroll-margin-top:110px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:29px 30px;border:1px solid #4b9bf65e;background:radial-gradient(circle at 95% 5%,#1c5c984f,transparent 50%),linear-gradient(140deg,#12365c,#0a1d37);border-radius:20px}
+.pr-referrals h3{font-size:clamp(23px,3vw,33px);color:white;margin:10px 0;letter-spacing:-.045em}
+.pr-referrals p{font-size:13px;line-height:1.7;color:#bed5ef;max-width:720px;margin:0}
+.pr-referrals>a{flex:none;display:inline-flex;justify-content:center;border-radius:13px;padding:15px 21px;font-weight:850;text-decoration:none;background:linear-gradient(135deg,#49a7ff,#236cdb);color:#fff}
+.pr-checkout-options{display:flex;flex-direction:column;gap:14px;padding:15px 0}
+.pr-no-box{display:flex!important;align-items:center;gap:12px;padding:15px;border:1px solid #5599de88;border-radius:12px;background:#153251bc}
+.pr-no-box input{width:20px!important;height:20px;accent-color:#60a5fa;flex:none}
+.pr-no-box span{display:flex;flex-direction:column;gap:6px}.pr-no-box strong{font-size:13px;color:white}.pr-no-box small{font-size:12px;color:#b4d3ef;line-height:1.5}
+.pr-voucher-field{display:flex;flex-direction:column;gap:9px;color:#d7e9ff}
+.pr-voucher-field small{font-size:11px;color:#a5bdda;line-height:1.55}
+.pr-shipping-preview{font-size:12px;line-height:1.6;color:#a6d3ff;margin:0}
+.pr-other-country:not([hidden]){display:flex;flex-direction:column;gap:6px}
+.pr-other-country[hidden]{display:none!important}
+.pr-reviews .pr-review-carousel{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;overflow:visible!important}
+.pr-review-controls{display:flex;align-items:center;justify-content:flex-end;gap:15px;margin:8px 0 18px}
+.pr-review-arrow{width:42px;height:42px;border-radius:12px;background:#193b60;border:1px solid #6999cb8c;color:white;font-size:27px;cursor:pointer;transition:transform .15s}
+.pr-review-arrow:hover{transform:translateY(-2px)}
+.pr-review-counter{font-size:12px;letter-spacing:.15em;font-weight:850;color:#aad3ff}
+.pr-reviews .pr-review-slide{display:flex;flex-direction:column;min-width:0;height:100%;margin:0!important;animation:pr-review-appear .25s ease both}
+.pr-reviews .pr-review-slide .pr-review-card__quote{flex:1}
+.pr-review-image-wrap{height:132px;display:flex;align-items:center;justify-content:center;position:relative;border-radius:12px;background:radial-gradient(ellipse at 50% 45%,#305681,#0c1f37 77%);margin-bottom:15px;overflow:hidden}
+.pr-review-image-wrap img{display:block;height:100%;width:100%;object-fit:contain;padding:8px;filter:drop-shadow(0 8px 10px #0008)}
+.pr-review-photo-caption{font-size:10px;position:absolute;bottom:6px;left:9px;color:#cbe3fa;background:#081a32c9;border-radius:4px;padding:2px 6px}
+.pr-review-person{display:flex;flex-direction:column;gap:5px}
+.pr-review-person span{font-size:11px;color:#9cbee6}
+@keyframes pr-review-appear{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(max-width:1100px){.pr-reviews .pr-review-carousel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.pr-shipping-grid{grid-template-columns:1fr}.pr-policy-grid{grid-template-columns:1fr}.pr-referrals{flex-direction:column;align-items:stretch}.pr-reviews .pr-review-carousel{grid-template-columns:minmax(0,1fr)}.pr-review-image-wrap{height:130px}.pr-shipping-grid strong{font-size:32px}}
+@media(prefers-reduced-motion:reduce){.pr-review-slide{animation:none!important}.pr-review-arrow{transition:none}}
+
+
+/* Pocket Retro visual refresh: hands-free announcement marquee. */
+.pr-announcements {
+  overflow:hidden!important;
+  overflow-x:hidden!important;
+  scroll-snap-type:none!important;
+  padding:0!important;
+  width:100%;
+  min-height:44px;
+  position:relative;
+}
+.pr-announcement-track {
+  display:flex;
+  align-items:stretch;
+  width:max-content;
+  min-width:max-content;
+  animation:pr-announcement-marquee 38s linear infinite;
+  will-change:transform;
+}
+.pr-announcement-group {display:flex;flex:0 0 auto;align-items:center;white-space:nowrap;gap:0}
+.pr-announcement{scroll-snap-align:none!important}
+.pr-announcements:hover .pr-announcement-track,
+.pr-announcements:focus-within .pr-announcement-track{animation-play-state:paused}
+@keyframes pr-announcement-marquee{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+
+/* Four pages of three customer reviews; no user-operated horizontal scrollbar. */
+.pr-reviews .pr-review-viewport {
+  display:block!important;
+  max-width:100%;
+  width:100%;
+  overflow:hidden!important;
+  border-radius:18px;
+}
+.pr-reviews .pr-review-track{
+  display:flex;
+  align-items:stretch;
+  width:100%;
+  transition:transform 650ms cubic-bezier(.23,1,.32,1);
+  will-change:transform;
+}
+.pr-reviews .pr-review-page{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  flex:0 0 100%;
+  box-sizing:border-box;
+  align-items:stretch;
+  min-width:0;
+  padding:4px;
+}
+.pr-review-controls{display:flex;align-items:center;gap:13px;justify-content:flex-end}
+.pr-review-dots{display:flex;align-items:center;gap:8px;margin:0 5px}
+.pr-review-dot{background:#3a597c;border:1px solid #93bff073;border-radius:50%;padding:0;width:9px;height:9px;cursor:pointer}
+.pr-review-dot[aria-current=true]{background:#70c4ff;box-shadow:0 0 0 3px #70c4ff32}
+.pr-reviews .pr-review-slide{height:100%;min-height:260px;display:flex;flex-direction:column;margin:0!important}
+.pr-reviews .pr-review-slide .pr-review-card__quote{flex:1}
+.pr-reviews .pr-review-image-wrap{
+  width:100%;height:176px;flex:none;
+  margin:0 0 15px;
+  border-radius:12px;
+  background:#0c1c30;
+  overflow:hidden;
+}
+.pr-reviews .pr-review-image-wrap .pr-review-customer-photo{
+  width:100%;height:100%;object-fit:contain;object-position:center;
+  padding:4px;border-radius:12px;filter:none;
+}
+.pr-review-image-wrap figcaption{position:absolute;bottom:6px;left:9px;background:#071728df;color:#cbdcf1;font-size:10px;padding:4px 7px;border-radius:5px}
+.pr-review-page[aria-hidden=true]{visibility:hidden}
+@media(max-width:900px){
+  .pr-reviews .pr-review-page{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pr-reviews .pr-review-slide{min-width:0;padding:15px!important}
+  .pr-reviews .pr-review-image-wrap{height:115px}
+}
+@media(max-width:700px){
+  .pr-reviews .pr-review-page{grid-template-columns:1fr;gap:9px}
+  .pr-reviews .pr-review-slide{min-height:auto;padding:16px!important}
+  .pr-reviews .pr-review-image-wrap{height:130px}
+  .pr-review-controls{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){
+  .pr-announcement-track{animation:none!important;width:100%;min-width:0}
+  .pr-announcement-group{flex-wrap:wrap;justify-content:center;white-space:normal}
+  .pr-announcement-group[aria-hidden=true]{display:none!important}
+  .pr-announcement{white-space:normal;text-align:center}
+  .pr-reviews .pr-review-track{transition:none!important}
+}

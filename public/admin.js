@@ -30,7 +30,7 @@ async function load() {
     $("#products").innerHTML = p.products
       .map(
         (x) =>
-          `<form class="panel" data-product="${safe(x.id)}"><h3>${safe(x.name)}</h3><label>Stock<input name="stock" type="number" min="0" step="1" value="${x.stock}" required></label><label>Price (CAD cents)<input name="price_cents" type="number" min="0" step="1" value="${x.price_cents}" required></label><label><input type="checkbox" name="active" ${x.active ? "checked" : ""} style="width:auto"> Listed on site</label><button class="primary">Save</button><small class="result"></small></form>`,
+          `<form class="panel" data-product="${safe(x.id)}"><h3>${safe(x.name)}</h3><label>Stock<input name="stock" type="number" min="0" step="1" value="${x.stock}" required></label><label>Price (CAD cents)<input name="price_cents" type="number" min="0" step="1" value="${x.price_cents}" required></label><label><input type="checkbox" name="active" ${x.active ? "checked" : ""} style="width:auto"> Listed on site</label><label><input type="checkbox" name="no_box" ${x.no_box ? "checked" : ""} style="width:auto"> No Box (10% off this SKU only)</label><button class="primary">Save</button><small class="result"></small></form>`,
       )
       .join("");
     document.querySelectorAll("[data-product]").forEach(
@@ -44,6 +44,7 @@ async function load() {
               stock: Number(f.elements.stock.value),
               price_cents: Number(f.elements.price_cents.value),
               active: f.elements.active.checked,
+              no_box: f.elements.no_box.checked,
             });
             el.textContent = " Saved";
           } catch (err) {
@@ -55,7 +56,7 @@ async function load() {
       ? o.orders
           .map(
             (x) =>
-              `<form class="panel" data-order="${safe(x.id)}" style="margin-bottom:12px"><h3>${safe(x.id)} · ${safe(x.status)}</h3><p>${safe(x.customer_name)} · ${safe(x.email)} · ${safe(x.method)} · $${(x.total_cents / 100).toFixed(2)} CAD</p><p>${safe([x.address, x.city, x.region, x.postal, x.country].join(", "))}</p><p>Created: ${new Date(x.created_at * 1000).toLocaleString()} · Expires: ${new Date(x.expires_at * 1000).toLocaleString()}</p><label>New status<select name="status"><option value="paid">Paid (Interac only)</option><option value="shipped">Shipped</option><option value="completed">Completed</option><option value="cancelled">Cancel pending order</option></select></label><label>Tracking<input name="tracking" value="${safe(x.tracking)}"></label><button class="primary">Update order</button><small class="result"></small></form>`,
+              `<form class="panel" data-order="${safe(x.id)}" style="margin-bottom:12px"><h3>${safe(x.id)} · ${safe(x.status)}</h3><p>${safe(x.customer_name)} · ${safe(x.email)} · ${safe(x.method)} · $${(x.total_cents / 100).toFixed(2)} CAD${x.no_box ? ' · NO BOX SKU DISCOUNT' : ''}</p><p>${safe([x.address, x.city, x.region, x.postal, x.country].join(", "))}</p><p>Created: ${new Date(x.created_at * 1000).toLocaleString()} · Expires: ${new Date(x.expires_at * 1000).toLocaleString()}</p><label>New status<select name="status"><option value="paid">Paid (Interac only)</option><option value="shipped">Shipped</option><option value="completed">Completed</option><option value="cancelled">Cancel pending order</option></select></label><label>Tracking<input name="tracking" value="${safe(x.tracking)}"></label><button class="primary">Update order</button><small class="result"></small></form>`,
           )
           .join("")
       : "No orders yet.";

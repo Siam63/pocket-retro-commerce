@@ -53,11 +53,14 @@
     $('.pr-gallery-count',gallery).textContent=`${current+1} / ${slides.length}`;
     const badge=$('.pr-gallery-badge',gallery);
     badge.hidden=item.kind==='lifestyle';
-    badge.textContent=item.kind==='console'?'COLOUR PREVIEW':item.kind==='accessory'?'THE EXTRAS':'';
+    const bestseller=item.kind==='console'&&['purple','black'].includes(item.colour);
+    badge.classList.toggle('pr-bestseller',bestseller);
+    badge.textContent=bestseller?'BEST SELLER!':item.kind==='console'?'COLOUR PREVIEW':item.kind==='accessory'?'THE EXTRAS':'';
     const price=$('.pr-gallery-price',gallery);
     const stock=$('.pr-gallery-stock',gallery);
     if(item.product){
       price.textContent=money(Number(item.product.price_cents));
+      window.PRHoliday?.decorateGallery(price,item.product);
       stock.textContent=Number(item.product.stock)>0?`${item.product.stock} available`:'Sold out';
       stock.dataset.sold=String(Number(item.product.stock)<=0);
     } else {price.textContent='';stock.textContent='';stock.dataset.sold='false';}

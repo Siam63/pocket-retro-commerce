@@ -21,7 +21,7 @@
   const state={data:[],selected:null,updated:0};
   function bundleCounts(items,counts){
     const accessory=items.find(p=>p.id==='bundle');
-    if(!accessory||Number(accessory.price_cents)!==1500)return 0;
+    if(!accessory||Number(accessory.price_cents)!==1499)return 0;
     const total=items.filter(isDevice).reduce((n,p)=>n+Number(counts[p.id]||0),0);
     return Math.min(total,Number(counts.bundle||0));
   }
@@ -31,7 +31,7 @@
     if(typeof cart==='undefined'||!Array.isArray(products))return;
     const count=bundleCounts(products,cart);
     const list=$('#cart'),total=$('#total');if(!list||!total||count<=0)return;
-    const discount=count*500;
+    const discount=count*499;
     const raw=Object.entries(cart).reduce((sum,[id,q])=>{
       const p=products.find(v=>v.id===id);
       return sum+(p?Number(p.price_cents)*Number(q):0);
@@ -52,14 +52,14 @@
     const section=element('section','pr-bundle-offer');section.id='pr-bundle-offer';
     const heading=element('div','pr-bundle-head');
     heading.append(element('span','pr-bundle-eyebrow','THE POCKET RETRO VALUE PACK'));
-    heading.append(element('h2','','Build your bundle. Save $5.'));
+    heading.append(element('h2','','Build your bundle. Save $4.99.'));
     heading.append(element('p','','Choose your R36S colour and add a carrying case plus two screen protectors for just $10 extra.'));
     const layout=element('div','pr-bundle-layout');
     const visual=element('div','pr-bundle-visual');
     const device=element('img','pr-bundle-device');device.id='pr-bundle-device';device.alt='Selected R36S console';device.decoding='async';
     const accessory=element('img','pr-bundle-case');accessory.id='pr-bundle-case';accessory.alt='Carrying case and screen protectors';accessory.decoding='async';
     const fallback=element('p','pr-bundle-image-fallback','Product images are temporarily unavailable');fallback.hidden=true;
-    const badge=element('span','pr-bundle-badge','SAVE $5');
+    const badge=element('span','pr-bundle-badge','SAVE $4.99');
     visual.append(badge,device,accessory,fallback);
     const panel=element('div','pr-bundle-panel');
     panel.append(element('span','pr-bundle-mini-title','Choose your console colour'));
@@ -73,7 +73,7 @@
     const pricing=element('div','pr-bundle-pricing');
     const regular=element('span','pr-bundle-regular');regular.id='pr-bundle-regular';
     const sale=element('strong','pr-bundle-sale');sale.id='pr-bundle-sale';
-    pricing.append(regular,sale,element('span','pr-bundle-saved','Save $5 with the bundle'));panel.append(pricing);
+    pricing.append(regular,sale,element('span','pr-bundle-saved','Save $4.99 with the bundle'));panel.append(pricing);
     const add=element('button','pr-bundle-add','Add bundle to cart');add.type='button';add.id='pr-bundle-add';add.disabled=true;panel.append(add);
     const status=element('p','pr-bundle-stock','Checking live stock…');status.id='pr-bundle-stock';status.setAttribute('role','status');panel.append(status);
     const foot=element('p','pr-bundle-fineprint','Accessories are also available separately for $15. Bundle savings are confirmed at checkout.');panel.append(foot);
@@ -105,15 +105,15 @@
       b.addEventListener('click',()=>{state.selected=p.id;render();});chips.append(b);
     }
     const p=items.find(x=>x.id===state.selected);
-    const eligible=Boolean(accessory&&Number(accessory.price_cents)===1500);
+    const eligible=Boolean(accessory&&Number(accessory.price_cents)===1499);
     const available=eligible&&Number(p.stock)>0&&Number(accessory.stock)>0;
-    const price=Number(p.price_cents)+(accessory?Number(accessory.price_cents):1500);
+    const price=Number(p.price_cents)+(accessory?Number(accessory.price_cents):1499);
     $('#pr-bundle-current').textContent=`${labelFor(p)} · ${money(p.price_cents)} console`;
     $('#pr-bundle-regular').textContent=money(price);
-    $('#pr-bundle-sale').textContent=eligible?money(price-500):'Not available';
+    $('#pr-bundle-sale').textContent=eligible?money(price-499):'Not available';
     $('#pr-bundle-stock').textContent=!eligible?'Bundle offer unavailable. Accessories must be listed at $15.':Number(p.stock)<=0?`${labelFor(p)} is sold out`:Number(accessory.stock)<=0?'Carrying case bundle is sold out':`${Math.min(Number(p.stock),Number(accessory.stock))} bundles available`;
     $('#pr-bundle-add').disabled=!available;
-    $('#pr-bundle-add').textContent=available?`Add bundle · ${money(price-500)}`:'Currently unavailable';
+    $('#pr-bundle-add').textContent=available?`Add bundle · ${money(price-499)}`:'Currently unavailable';
     const device=$('#pr-bundle-device'),caseImg=$('#pr-bundle-case'),fallback=$('.pr-bundle-image-fallback');
     const path=safeImage(p.image),casePath=safeImage(accessory?.image);
     device.hidden=!path;caseImg.hidden=!casePath;fallback.hidden=Boolean(path||casePath);
@@ -141,7 +141,7 @@
       if(typeof load!=='function'||typeof renderCart!=='function'||typeof cart==='undefined')throw Error('Storefront cart is unavailable');
       await load();await update();
       const device=products.find(p=>p.id===id),accessory=products.find(p=>p.id==='bundle');
-      if(!device||!accessory||Number(accessory.price_cents)!==1500)throw Error('Bundle offer is temporarily unavailable');
+      if(!device||!accessory||Number(accessory.price_cents)!==1499)throw Error('Bundle offer is temporarily unavailable');
       if(!isDevice(device))throw Error('Invalid device selection');
       if(Number(cart[id]||0)>=Number(device.stock)||Number(cart.bundle||0)>=Number(accessory.stock))throw Error('Insufficient stock. Update your cart or choose a different colour.');
       cart[id]=Number(cart[id]||0)+1;
