@@ -30,7 +30,7 @@ async function load() {
     $("#products").innerHTML = p.products
       .map(
         (x) =>
-          `<form class="panel" data-product="${safe(x.id)}"><h3>${safe(x.name)}</h3><label>Stock<input name="stock" type="number" min="0" step="1" value="${x.stock}" required></label><label>Price (CAD cents)<input name="price_cents" type="number" min="0" step="1" value="${x.price_cents}" required></label><label><input type="checkbox" name="active" ${x.active ? "checked" : ""} style="width:auto"> Listed on site</label><label><input type="checkbox" name="no_box" ${x.no_box ? "checked" : ""} style="width:auto"> No Box (10% off this SKU only)</label><button class="primary">Save</button><small class="result"></small></form>`,
+          `<form class="panel" data-product="${safe(x.id)}"><h3>${safe(x.name)}</h3><label>Stock available</label><div style="display:flex;gap:8px;align-items:center"><button type="button" data-stock-step="-1" aria-label="Decrease stock">−</button><input aria-label="Stock available" name="stock" type="number" min="0" max="100000" step="1" value="${x.stock}" required><button type="button" data-stock-step="1" aria-label="Increase stock">+</button></div><label>List price (CAD)<input name="list_price" type="number" min="0" step="0.01" value="${((x.list_cents??x.price_cents)/100).toFixed(2)}" required></label><label>Sale price (CAD, optional)<input name="sale_price" type="number" min="0" step="0.01" value="${x.sale_cents==null?'':(x.sale_cents/100).toFixed(2)}"></label><label><input type="checkbox" name="active" ${x.active ? "checked" : ""} style="width:auto"> Listed on site</label><label><input type="checkbox" name="no_box" ${x.no_box ? "checked" : ""} style="width:auto"> No Box (10% off this SKU only)</label><button class="primary">Save</button><small class="result"></small></form>`,
       )
       .join("");
     document.querySelectorAll("[data-product]").forEach(
@@ -42,16 +42,23 @@ async function load() {
             await req("/api/admin/products", "PATCH", {
               id: f.dataset.product,
               stock: Number(f.elements.stock.value),
-              price_cents: Number(f.elements.price_cents.value),
+              expected_stock: Number(f.elements.stock.defaultValue),
+              pricing_changed: f.elements.list_price.value !== f.elements.list_price.defaultValue || f.elements.sale_price.value !== f.elements.sale_price.defaultValue,
+              price_cents: Math.round(Number(f.elements.sale_price.value || f.elements.list_price.value)*100),
+              list_cents: Math.round(Number(f.elements.list_price.value)*100),
+              sale_cents: f.elements.sale_price.value === "" ? null : Math.round(Number(f.elements.sale_price.value)*100),
               active: f.elements.active.checked,
               no_box: f.elements.no_box.checked,
             });
+            f.elements.stock.defaultValue = f.elements.stock.value;
+            f.elements.list_price.defaultValue=f.elements.list_price.value; f.elements.sale_price.defaultValue=f.elements.sale_price.value;
             el.textContent = " Saved";
           } catch (err) {
             el.textContent = err.message;
           }
         }),
     );
+    document.querySelectorAll("[data-stock-step]").forEach(b => b.onclick = () => { const f=b.closest("form"); const input=f.elements.stock; input.value=Math.max(0,Math.min(100000,Number(input.value)+Number(b.dataset.stockStep))); f.querySelector(".result").textContent="Unsaved changes — press Save"; });
     $("#orders").innerHTML = o.orders.length
       ? o.orders
           .map(

@@ -124,6 +124,7 @@
     });
   }
   function scrollToId(id){
+    if(window.prNavigate && id==='checkout'){window.prNavigate('/checkout');return;}
     const el=document.getElementById(id);if(!el)return;
     el.scrollIntoView({behavior:prefersLessMotion()?'instant':'smooth',block:'start'});
   }

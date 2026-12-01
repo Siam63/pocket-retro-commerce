@@ -15,6 +15,7 @@ export const HOLIDAY_PRICES = Object.freeze({
 
 export function holidayIsActive() { return Date.now() < HOLIDAY_END; }
 export function holidayMeta(product) {
+  if (product.list_cents != null) return {original_price_cents: product.sale_cents == null ? null : product.list_cents, sale_percentage: product.sale_cents == null || !product.list_cents ? 0 : Math.round((product.list_cents-product.sale_cents)*100/product.list_cents), no_box: Number(product.no_box)===1};
   const prices = HOLIDAY_PRICES[String(product.id||'')];
   const active = holidayIsActive() && Boolean(prices) && Number(product.price_cents) === prices?.[0];
   return {
@@ -32,11 +33,12 @@ export async function ensureHoliday2026(db) {
     try { await db.prepare('ALTER TABLE products ADD COLUMN no_box INTEGER NOT NULL DEFAULT 0').run(); }
     catch(e) { if (!/duplicate column/i.test(String(e))) throw e; }
   }
+  await db.prepare('CREATE TABLE IF NOT EXISTS pr_manual_prices (id TEXT PRIMARY KEY, list_cents INTEGER NOT NULL, sale_cents INTEGER)').run();
   const target = holidayIsActive() ? 'active' : 'ended';
   const prev = await db.prepare("SELECT value FROM pr_store_settings WHERE key='holiday_2026_state'").first();
   if (prev?.value === target) return;
   const statements = Object.entries(HOLIDAY_PRICES).map(([id,[sale,regular]]) =>
-    db.prepare('UPDATE products SET price_cents=? WHERE id=?').bind(target === 'active' ? sale : regular,id)
+    db.prepare('UPDATE products SET price_cents=? WHERE id=? AND NOT EXISTS (SELECT 1 FROM pr_manual_prices WHERE id=products.id)').bind(target === 'active' ? sale : regular,id)
   );
   statements.push(db.prepare("INSERT OR REPLACE INTO pr_store_settings(key,value) VALUES('holiday_2026_state',?)").bind(target));
   await db.batch(statements);

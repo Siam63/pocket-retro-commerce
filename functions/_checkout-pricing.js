@@ -28,7 +28,7 @@ export async function loadItems(db, grouped) {
 
 export async function validateVoucher(db, rawCode) {
   const code = rawCode.trim().toUpperCase();
-  if (!code) return { code };
+  if (!code || code === "RETRO5") return { code };
   if (!/^PR5-[A-Z0-9]{12}$/.test(code))
     return { error: "Invalid referral voucher", status: 400 };
   const available = await db.prepare(
@@ -41,5 +41,5 @@ export async function validateVoucher(db, rawCode) {
 
 export function priceCart(items, country, env, voucher) {
   const promo = calculatePromotions(items, { voucher: Boolean(voucher.code) });
-  return { promo, ship: shipping(country, env, promo.subtotal) };
+  return { promo, ship: shipping(country, env, promo.subtotal + (voucher.code === "RETRO5" ? promo.voucherCents : 0)) };
 }

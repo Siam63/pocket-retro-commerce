@@ -55,7 +55,7 @@ export async function onRequestPost({ request, env }) {
     if (error) return fail(error, 409);
     const voucher = await validateVoucher(env.DB, voucher_code);
     if (voucher.error) return fail(voucher.error, voucher.status);
-    const voucherCode = voucher.code;
+    const voucherCode = voucher.code === "RETRO5" ? "" : voucher.code;
     const { promo, ship } = priceCart(chosen, country, env, voucher);
     const subtotal = promo.subtotal;
     if (!Number.isInteger(ship) || ship < 0)
@@ -119,7 +119,7 @@ export async function onRequestPost({ request, env }) {
       ).bind(id,'promo:no-box','No retail box · 10% device discount',1,-promo.noBoxCents,id)] : []),
       ...(promo.voucherCents>0 ? [env.DB.prepare(
         'INSERT INTO order_items(order_id,product_id,product_name,qty,price_cents) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM orders WHERE id=?)'
-      ).bind(id,'promo:referral','Referral voucher · $5 off',1,-promo.voucherCents,id)] : []),
+      ).bind(id,voucher.code === 'RETRO5' ? 'promo:retro5' : 'promo:referral',voucher.code === 'RETRO5' ? 'RETRO5 · $5 off' : 'Referral voucher · $5 off',1,-promo.voucherCents,id)] : []),
       ...(voucherCode ? [env.DB.prepare(
         'UPDATE referral_vouchers SET redeemed_order_id=? WHERE code=? AND redeemed_order_id IS NULL AND EXISTS(SELECT 1 FROM orders WHERE id=?)'
       ).bind(id,voucherCode,id)] : []),

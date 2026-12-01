@@ -147,7 +147,7 @@
       cart[id]=Number(cart[id]||0)+1;
       cart.bundle=Number(cart.bundle||0)+1;
       renderCart();
-      const checkout=$('#checkout');if(checkout)checkout.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+      const checkout=$('#checkout');if(window.prNavigate)window.prNavigate('/checkout');else if(checkout)checkout.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
     }catch(e){issue=e.message||'Unable to add bundle.';}
     finally{
       render();

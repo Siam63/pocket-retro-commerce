@@ -125,3 +125,11 @@ test("the storefront waits for verification and ignores stale responses", async 
   await beforeVoucher;
   assert.match(preview.textContent, /Estimated shipping: \$10\.00 CAD/);
 });
+
+test('RETRO5 is reusable and preserves qualifying free shipping', async()=>{
+ for(const country of ['CA','US','JP']){
+ const {quote,reads}=await estimate({country,voucherCode:' retro5 ',noBox:false,prices:[5000,5000]});
+ assert.deepEqual(quote,{subtotal_cents:9500,shipping_cents:0,voucher_cents:500});
+ assert.deepEqual(reads,['blue','green']);
+ }
+});

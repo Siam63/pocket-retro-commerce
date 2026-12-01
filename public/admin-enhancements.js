@@ -43,3 +43,4 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+;document.addEventListener('DOMContentLoaded',async()=>{const section=document.createElement('section');section.className='panel';const h=document.createElement('h2');h.textContent='Customer messages';section.append(h);document.querySelector('main').append(section);try{const r=await fetch('/api/admin/messages');if(!r.ok)throw Error('Login required');const d=await r.json();for(const m of d.messages){const p=document.createElement('p');p.style.whiteSpace='pre-wrap';p.textContent=`${m.subject}\n${m.first_name} ${m.last_name} · ${m.email}\n${m.description}`;section.append(p);}if(!d.messages.length)section.append('No messages yet.');}catch(e){section.append(e.message);}});

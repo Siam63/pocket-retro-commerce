@@ -31,7 +31,7 @@
   function info(p,extra=0) {
     const pair=PRICES[byId(p)];
     const sale=holidayActive() && pair && Number(p?.price_cents)===pair[0];
-    const original=sale?(p.original_price_cents || pair[1]):null;
+    const original=p.original_price_cents ?? (sale && p.list_cents==null ? pair[1] : null);
     const noBox=Boolean(p?.no_box===true||Number(p?.no_box)===1);
     const noBoxCents=noBox ? Math.round(Number(p.price_cents)*0.1) : 0;
     const price=Number(p?.price_cents||0)+extra-noBoxCents;

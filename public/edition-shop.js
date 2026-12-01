@@ -122,7 +122,7 @@
       if(state.bundle&&(!accessory||Number(accessory.price_cents)!==1500||Number(cart.bundle||0)>=Number(accessory.stock)))throw Error('Accessory bundle is sold out');
       cart[p.id]=Number(cart[p.id]||0)+1;
       if(state.bundle)cart.bundle=Number(cart.bundle||0)+1;
-      renderCart();$('#checkout')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+      renderCart();window.prNavigate ? window.prNavigate('/checkout') : $('#checkout')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
     }catch(e){issue=e.message||'Unable to add item';}
     finally{render();if(issue)$('#pr-ed-message').textContent=issue;}
   }
