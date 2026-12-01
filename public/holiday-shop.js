@@ -52,7 +52,7 @@
   }
   function accessoryCard(p){
     const stock=Number(p.stock)||0,sold=stock<=0;
-    return `<article class="product pr-holiday-card pr-accessory-card"><img src="${safe(safeImage(p.image))}" alt="${safe(p.name)}" loading="lazy"><h3>${safe(p.name)}</h3><p>${safe(p.description)}</p><div class="price"><span class="pr-holiday-price"><strong>${money(p.price_cents)} CAD</strong></span></div><span class="stock ${sold?'sold':''}">${sold?'Sold out':stock+' available'}</span><button type="button" class="primary" data-add="${safe(p.id)}" ${sold?'disabled':''}>Add to cart</button></article>`;
+    return `<article class="product pr-holiday-card pr-accessory-card"><img src="${safe(safeImage(p.image))}" alt="${safe(p.name)}" loading="lazy"><h3>${safe(p.name)}</h3><p>${safe(p.description)}</p><div class="price">${priceHTML(p)}</div><span class="stock ${sold?'sold':''}">${sold?'Sold out':stock+' available'}</span><button type="button" class="primary" data-add="${safe(p.id)}" ${sold?'disabled':''}>Add to cart</button></article>`;
   }
   function renderGroupedShop(){
     if(typeof products==='undefined'||!Array.isArray(products)||!document.getElementById('products'))return;
