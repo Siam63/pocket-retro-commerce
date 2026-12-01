@@ -42,7 +42,7 @@
        <article><span>UNITED STATES</span><strong>$15</strong><p>Flat tracked shipping</p></article>
        <article><span>INTERNATIONAL</span><strong>$22</strong><p>Flat tracked shipping</p></article>
      </div>
-     <p class="pr-free-ship">Free tracked shipping when your order subtotal reaches $100 CAD, after product discounts, before RETRO5 (after other vouchers). Prices in CAD.</p>
+     <p class="pr-free-ship">Free tracked shipping when your order subtotal reaches $100 CAD, after product discounts, after eligible product discounts and applied vouchers. Prices in CAD.</p>
      <div class="pr-policy-grid"><article id="returns"><h3>Damaged or defective on arrival?</h3><p>If your item arrives damaged or defective, you are entitled to a 100% refund upon providing video evidence of the issue. Please contact us so we can review the issue and arrange the refund. Your statutory consumer rights are not affected.</p></article>
      <article id="warranty"><h3>1-year hardware guarantee</h3><p>Every device includes a one-year guarantee against manufacturing-related hardware defects, including faulty buttons and display defects such as dead pixels. SD card and SD card-related issues are excluded.</p><p>Accidental damage, drops, liquid damage, and modified or altered devices are not covered by this voluntary hardware guarantee. This does not limit rights provided by applicable law.</p></article></div>
      <div class="pr-referrals" id="referrals"><div><span>SHARE THE NOSTALGIA</span><h3>Refer a friend. Get $5.</h3><p>Refer someone to Pocket Retro. Once their purchase is completed, claim a single-use $5 voucher for any product in our store. Vouchers are issued after we verify the referral sale, and may be entered at checkout.</p></div><a href="#checkout">Redeem at checkout</a></div>`;
@@ -55,7 +55,7 @@
    const form=$('#orderForm');if(!form||$('#pr-checkout-options'))return;
    const submit=$('#submit');if(!submit)return;
    const opts=E('div','pr-checkout-options');opts.id='pr-checkout-options';
-   opts.innerHTML=`<label class="pr-voucher-field">Coupon or Promo Code (optional)<input name="voucher_code" id="pr-voucher-code" maxlength="32" autocomplete="off" placeholder="RETRO5 or referral voucher" aria-describedby="pr-shipping-preview"><small>One code per order. RETRO5 stacks with sales and preserves qualifying free shipping.</small></label>
+   opts.innerHTML=`<label class="pr-voucher-field">Coupon or Promo Code (optional)<input name="voucher_code" id="pr-voucher-code" maxlength="32" autocomplete="off" placeholder="Enter a code you have received" aria-describedby="pr-shipping-preview"><small>One eligible code per order. Discounts are confirmed at checkout.</small></label>
      <p class="pr-shipping-preview" id="pr-shipping-preview" role="status"></p>`;
    submit.before(opts);
    const country=form.elements.country;
@@ -122,7 +122,7 @@
        const shipping=quote.shipping_cents===0 ? 'Free tracked shipping' : dollars(quote.shipping_cents);
        const voucher=quote.voucher_error
          ? quote.voucher_error+'. Remove or replace the code to continue. '
-         : quote.voucher_cents ? (voucherCode==='RETRO5'?'Promo discount: ':'Referral discount: ')+dollars(quote.voucher_cents)+'. ' : '';
+         : quote.voucher_cents ? 'Voucher discount: '+dollars(quote.voucher_cents)+'. ' : '';
        preview.textContent=voucher+'Estimated subtotal: '+dollars(quote.subtotal_cents)
          +'. Estimated shipping'+(quote.voucher_error?' without voucher':'')+': '+shipping+'.';
      }catch{

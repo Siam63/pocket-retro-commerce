@@ -54,7 +54,7 @@
     while(hero.firstChild)copy.append(hero.firstChild);
     hero.append(copy);
     const trust=make('div','pr-hero-trust');
-    for(const t of ['64GB storage','3.5-inch IPS display','Ships every Friday']) trust.append(make('span','',t));
+    for(const t of ['16GB / 64GB storage options','3.5-inch IPS display','Ships every Friday']) trust.append(make('span','',t));
     copy.append(trust);
     const primary=$('a.primary',copy);
     if(primary && primary.getAttribute('href')==='#shop'){primary.setAttribute('href','#colours');primary.textContent='Explore the colours →';}

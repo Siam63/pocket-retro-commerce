@@ -50,7 +50,7 @@
         <div class="pr-ed-buy"><strong id="pr-ed-price">—</strong><button class="primary" id="pr-ed-add" type="button" disabled>Add to cart</button></div>
         <p id="pr-ed-message" role="status">Live stock and final prices are verified at checkout.</p></div>
       </div>
-      <div class="pr-ed-comparison"><div><strong>Standard Edition</strong><span>Single RAM-chip layout · 64GB · 15,000+ games</span></div>
+      <div class="pr-ed-comparison"><div><strong>Standard Edition</strong><span>Single RAM-chip layout · 16GB · 15,000+ games</span></div>
       <div><strong>Dual RAM Edition</strong><span>Dual RAM-chip layout · ArkOS 2.0 · 64GB</span></div></div>
       <div class="pr-ed-feature pr-dual-explainer" id="pr-ed-dual-feature" hidden>
         <div class="pr-dual-explainer__head"><span>UNDER THE SHELL</span><h3>What does Dual RAM mean?</h3><p>This edition uses two RAM chips on its circuit board. Here is the board layout shown in your hardware reference.</p></div>
@@ -88,18 +88,18 @@
     $('#pr-ed-tag').textContent=dual?'DUAL RAM-CHIP DESIGN':'STANDARD EDITION';
     $('#pr-ed-title').textContent=(dual?'Dual RAM Edition · ':'Standard Edition · ')+label;
     if(['purple','black'].includes(state.colour))$('#pr-ed-title').append(create('span','pr-best-seller','Best Seller!'));
-    $('#pr-ed-specs').textContent=dual?'Dual RAM-chip layout · ArkOS 2.0 · 64GB':'Single RAM-chip layout · 15,000+ games · 64GB';
+    $('#pr-ed-specs').textContent=dual?'Dual RAM-chip layout · ArkOS 2.0 · 64GB':'Single RAM-chip layout · 15,000+ games · 16GB';
     const img=$('#pr-ed-image'),url=safeImage(p?.image);
     img.hidden=!url;if(url){img.src=url;img.alt=label+' '+(dual?'Dual RAM':'Standard')+' R36S';}
     $('#pr-ed-dual-feature').hidden=!dual;
     const stock=Math.max(0,Number(p?.stock||0));
-    $('#pr-ed-stock').textContent=stock?stock+' available':dual&&Date.now()<arrival?'Expected Dec 16 · Not yet available':'Sold out';
+    $('#pr-ed-stock').textContent=stock?stock+' AVAILABLE':dual&&Date.now()<arrival?'Expected Dec 16 · Not yet available':'SOLD OUT';
     $('#pr-ed-stock').dataset.available=String(Boolean(stock));
     const bundleOk=!state.bundle||!!(a&&Number(a.price_cents)===1499&&Number(a.stock)>0);
     $('#pr-ed-bundle').checked=state.bundle;
     $('#pr-ed-price').textContent=p?money(Number(p.price_cents)+(state.bundle?1000:0)):'—';
     if(p)window.PRHoliday?.decorateEdition($('#pr-ed-price'),p,state.bundle?1000:0);
-    const button=$('#pr-ed-add');button.disabled=!(p&&stock&&bundleOk);button.textContent=button.disabled?'Currently unavailable':'Add to cart';
+    const button=$('#pr-ed-add');button.disabled=!(p&&stock&&bundleOk);button.textContent=!stock?'SOLD OUT':!bundleOk?'Bundle Unavailable':'Add to Cart';
     $('#pr-ed-message').textContent=state.bundle&&!bundleOk?'The accessory bundle is currently out of stock.':'Live stock and final prices are verified at checkout.';
   }
   async function refresh() {
@@ -119,7 +119,7 @@
       await load();await refresh();
       const device=products.find(x=>x.id===p.id),accessory=products.find(x=>x.id==='bundle');
       if(!device||Number(cart[p.id]||0)>=Number(device.stock))throw Error('Selected console is sold out');
-      if(state.bundle&&(!accessory||Number(accessory.price_cents)!==1500||Number(cart.bundle||0)>=Number(accessory.stock)))throw Error('Accessory bundle is sold out');
+      if(state.bundle&&(!accessory||Number(accessory.price_cents)!==1499||Number(cart.bundle||0)>=Number(accessory.stock)))throw Error('Accessory bundle is sold out');
       cart[p.id]=Number(cart[p.id]||0)+1;
       if(state.bundle)cart.bundle=Number(cart.bundle||0)+1;
       renderCart();window.prNavigate ? window.prNavigate('/checkout') : $('#checkout')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});

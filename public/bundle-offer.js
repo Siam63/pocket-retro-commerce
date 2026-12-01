@@ -66,7 +66,7 @@
     const chips=element('div','pr-bundle-swatches');chips.id='pr-bundle-swatches';chips.setAttribute('role','group');chips.setAttribute('aria-label','Bundle console colour');panel.append(chips);
     const current=element('div','pr-bundle-current');current.id='pr-bundle-current';current.setAttribute('aria-live','polite');panel.append(current);
     const includes=element('div','pr-bundle-includes');
-    for(const text of ['R36S handheld console · 64GB','Protective carrying case','2 × screen protectors']){
+    for(const text of ['R36S handheld console (16GB Standard / 64GB Dual)','Protective carrying case','2 × screen protectors']){
       const line=element('div','pr-bundle-included');line.append(element('span','pr-bundle-check','✓'),element('span','',text));includes.append(line);
     }
     panel.append(includes);
@@ -76,7 +76,7 @@
     pricing.append(regular,sale,element('span','pr-bundle-saved','Save $4.99 with the bundle'));panel.append(pricing);
     const add=element('button','pr-bundle-add','Add bundle to cart');add.type='button';add.id='pr-bundle-add';add.disabled=true;panel.append(add);
     const status=element('p','pr-bundle-stock','Checking live stock…');status.id='pr-bundle-stock';status.setAttribute('role','status');panel.append(status);
-    const foot=element('p','pr-bundle-fineprint','Accessories are also available separately for $15. Bundle savings are confirmed at checkout.');panel.append(foot);
+    const foot=element('p','pr-bundle-fineprint','Accessories are also available separately for $14.99. Bundle savings are confirmed at checkout.');panel.append(foot);
     layout.append(visual,panel);section.append(heading,layout);
     const colourSection=$('#colours');
     if(colourSection)colourSection.insertAdjacentElement('afterend',section);
@@ -111,7 +111,7 @@
     $('#pr-bundle-current').textContent=`${labelFor(p)} · ${money(p.price_cents)} console`;
     $('#pr-bundle-regular').textContent=money(price);
     $('#pr-bundle-sale').textContent=eligible?money(price-499):'Not available';
-    $('#pr-bundle-stock').textContent=!eligible?'Bundle offer unavailable. Accessories must be listed at $15.':Number(p.stock)<=0?`${labelFor(p)} is sold out`:Number(accessory.stock)<=0?'Carrying case bundle is sold out':`${Math.min(Number(p.stock),Number(accessory.stock))} bundles available`;
+    $('#pr-bundle-stock').textContent=!eligible?'Bundle offer unavailable. Accessories must be listed at $14.99.':Number(p.stock)<=0?`${labelFor(p)} is sold out`:Number(accessory.stock)<=0?'Carrying case bundle is sold out':`${Math.min(Number(p.stock),Number(accessory.stock))} bundles available`;
     $('#pr-bundle-add').disabled=!available;
     $('#pr-bundle-add').textContent=available?`Add bundle · ${money(price-499)}`:'Currently unavailable';
     const device=$('#pr-bundle-device'),caseImg=$('#pr-bundle-case'),fallback=$('.pr-bundle-image-fallback');

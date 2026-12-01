@@ -27,7 +27,7 @@ function render() {
   $("#products").innerHTML = products
     .map(
       (p) =>
-        `<article class="product"><img src="${safe(p.image)}" alt="${safe(p.name)}" loading="lazy"><h3>${safe(p.name)}</h3><p>${safe(p.description)}</p><div class="price">${fmt(p.price_cents)}</div><span class="stock ${p.stock ? "" : "sold"}">${p.stock ? p.stock + " available" : "Sold out"}</span><button class="primary" data-add="${safe(p.id)}" ${p.stock ? "" : "disabled"}>Add to cart</button></article>`,
+        `<article class="product"><img src="${safe(p.image)}" alt="${safe(p.name)}" loading="lazy"><h3>${safe(p.name)}</h3><p>${safe(p.description)}</p><div class="price">${fmt(p.price_cents)}</div><span class="stock ${p.stock ? "" : "sold"}">${p.stock ? p.stock + " available" : "Sold out"}</span><button class="primary" data-add="${safe(p.id)}" ${p.stock ? "" : "disabled"}>Add to Cart</button></article>`,
     )
     .join("");
   document.querySelectorAll("[data-add]").forEach(

@@ -3,6 +3,7 @@
  * Holiday ends 2027-01-01 00:00 in Toronto (EST), NOT Jan 1 2026.
  */
 import { ensureStore2026 } from './_store2026.js';
+import { ensureAdditionalAccessories, ensureStandardStorage } from './_accessories2026.js';
 
 export const HOLIDAY_END = Date.parse('2027-01-01T05:00:00Z');
 export const HOLIDAY_PRICES = Object.freeze({
@@ -34,6 +35,8 @@ export async function ensureHoliday2026(db) {
     catch(e) { if (!/duplicate column/i.test(String(e))) throw e; }
   }
   await db.prepare('CREATE TABLE IF NOT EXISTS pr_manual_prices (id TEXT PRIMARY KEY, list_cents INTEGER NOT NULL, sale_cents INTEGER)').run();
+  await ensureAdditionalAccessories(db);
+  await ensureStandardStorage(db);
   const target = holidayIsActive() ? 'active' : 'ended';
   const prev = await db.prepare("SELECT value FROM pr_store_settings WHERE key='holiday_2026_state'").first();
   if (prev?.value === target) return;
