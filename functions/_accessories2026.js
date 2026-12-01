@@ -38,3 +38,20 @@ export async function ensureStandardStorage(db) {
       .bind(STORAGE_VERSION,Math.floor(Date.now()/1000)),
   ]);
 }
+
+// One-time photo-only update for the two customer-supplied accessory images.
+// It never resets stock, price, active state or historical order records.
+const PHOTO_REFRESH_VERSION = 'pr-accessory-photo-refresh-2026-12-v1';
+export async function ensureAccessoryImageRefresh2026(db) {
+  const done = await db.prepare('SELECT version FROM pr_store_migrations WHERE version=?')
+    .bind(PHOTO_REFRESH_VERSION).first();
+  if (done) return;
+  await db.batch([
+    db.prepare('UPDATE products SET image=? WHERE id=?')
+      .bind('/images/r36s-screen-protectors.webp', 'screen-protectors-2'),
+    db.prepare('UPDATE products SET image=? WHERE id=?')
+      .bind('/images/r36s-sd-card-reader.webp', 'sd-card-reader'),
+    db.prepare('INSERT OR IGNORE INTO pr_store_migrations(version,applied_at) VALUES(?,?)')
+      .bind(PHOTO_REFRESH_VERSION, Math.floor(Date.now()/1000)),
+  ]);
+}

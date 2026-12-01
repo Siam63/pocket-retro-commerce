@@ -81,11 +81,7 @@
     const colourSection=$('#colours');
     if(colourSection)colourSection.insertAdjacentElement('afterend',section);
     else collection.insertAdjacentElement('beforebegin',section);
-    const nav=$('header nav');
-    if(nav&&!$('a[href="#pr-bundle-offer"]',nav)){
-      const a=element('a','','Bundles');a.href='#pr-bundle-offer';
-      const checkout=$('a[href="#checkout"]',nav);checkout?checkout.before(a):nav.append(a);
-    }
+    // Bundle savings remain available through the console edition selector.
     add.addEventListener('click',addBundle);
   }
   function render(){
