@@ -1,8 +1,7 @@
 import { json, fail, now, cleanExpired, shipping } from "../_lib.js";
-import { calculateBundleOffer } from "../_bundle_offer.js";
 import { isStorePaused } from "../_store2026.js";
 import { ensureHoliday2026 } from "../_holiday2026.js";
-import { calculatePromotions } from "../_offers2026.js";
+import { groupItems, loadItems, priceCart, validateVoucher } from "../_checkout-pricing.js";
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.DB) return fail("Database not configured", 503);
@@ -47,42 +46,18 @@ export async function onRequestPost({ request, env }) {
       return fail("PayPal is not configured", 503);
     if (method === "etransfer" && !env.ETRANSFER_EMAIL)
       return fail("Interac is not configured", 503);
-    const grouped = new Map();
-    for (const i of items) {
-      if (
-        typeof i.id !== "string" ||
-        !Number.isInteger(i.qty) ||
-        i.qty < 1 ||
-        i.qty > 10
-      )
-        return fail("Invalid quantity");
-      grouped.set(i.id, (grouped.get(i.id) || 0) + i.qty);
-    }
-    if (grouped.size > 10 || [...grouped.values()].some((q) => q > 10))
-      return fail("Too many items");
+    const grouped = groupItems(items);
+    if (grouped.error) return fail(grouped.error);
     await ensureHoliday2026(env.DB);
     await cleanExpired(env.DB);
     if(await isStorePaused(env.DB)) return fail('The store is temporarily sold out. Check back after our next restock.',409);
-    const chosen = [];
-    for (const [id, qty] of grouped) {
-      const p = await env.DB.prepare(
-        "SELECT id,name,price_cents,stock,no_box FROM products WHERE id=? AND active=1",
-      )
-        .bind(id)
-        .first();
-      if (!p || p.stock < qty) return fail("Insufficient stock for " + id, 409);
-      chosen.push({ ...p, qty });
-    }
-    const voucherCode=voucher_code.trim().toUpperCase();
-    if(voucherCode && !/^PR5-[A-Z0-9]{12}$/.test(voucherCode)) return fail('Invalid referral voucher',400);
-    const voucher=voucherCode ? await env.DB.prepare(
-      'SELECT code FROM referral_vouchers WHERE code=? AND redeemed_order_id IS NULL'
-    ).bind(voucherCode).first() : null;
-    if(voucherCode && !voucher) return fail('This referral voucher is unavailable or already redeemed',409);
-    const promo = calculatePromotions(chosen,{no_box,voucher:Boolean(voucher)});
-    const offer={quantity:promo.bundleQty};
+    const { chosen, error } = await loadItems(env.DB, grouped);
+    if (error) return fail(error, 409);
+    const voucher = await validateVoucher(env.DB, voucher_code);
+    if (voucher.error) return fail(voucher.error, voucher.status);
+    const voucherCode = voucher.code;
+    const { promo, ship } = priceCart(chosen, country, env, voucher);
     const subtotal = promo.subtotal;
-    const ship = shipping(country, env, subtotal);
     if (!Number.isInteger(ship) || ship < 0)
       return fail("Shipping is not configured", 503);
     const id = "PR-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
@@ -125,7 +100,7 @@ export async function onRequestPost({ request, env }) {
         ).bind(id, p.id, p.name, p.qty, p.price_cents, id),
       ),
       // Record the promotional saving for bookkeeping; it has no product inventory.
-      ...(offer.quantity > 0
+      ...(promo.bundleQty > 0
         ? [
             env.DB.prepare(
               "INSERT INTO order_items(order_id,product_id,product_name,qty,price_cents) SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM orders WHERE id=?)",
@@ -133,7 +108,7 @@ export async function onRequestPost({ request, env }) {
               id,
               "promo:device-accessory-bundle",
               "R36S + accessories bundle savings",
-              offer.quantity,
+              promo.bundleQty,
               -499,
               id,
             ),

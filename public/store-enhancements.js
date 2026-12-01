@@ -3,6 +3,7 @@
  'use strict';
  const $=s=>document.querySelector(s);
  const E=(tag,cls,txt)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(txt!==undefined)node.textContent=txt;return node};
+ let estimateKey, estimateTimer, estimateState;
  const dollars=c=>'$'+(Math.max(0,c)/100).toFixed(2)+' CAD';
  function installBar(){
    if($('#pr-announcements'))return;
@@ -54,7 +55,7 @@
    const form=$('#orderForm');if(!form||$('#pr-checkout-options'))return;
    const submit=$('#submit');if(!submit)return;
    const opts=E('div','pr-checkout-options');opts.id='pr-checkout-options';
-   opts.innerHTML=`<label class="pr-voucher-field">Referral voucher (optional)<input name="voucher_code" id="pr-voucher-code" maxlength="32" autocomplete="off" placeholder="PR5-XXXXXXXXXXXX"><small>One verified $5 voucher per order. Applied after checkout verification.</small></label>
+   opts.innerHTML=`<label class="pr-voucher-field">Referral voucher (optional)<input name="voucher_code" id="pr-voucher-code" maxlength="32" autocomplete="off" placeholder="PR5-XXXXXXXXXXXX" aria-describedby="pr-shipping-preview"><small>One $5 voucher per order. Free shipping applies at $100 CAD after discounts.</small></label>
      <p class="pr-shipping-preview" id="pr-shipping-preview" role="status"></p>`;
    submit.before(opts);
    const country=form.elements.country;
@@ -66,36 +67,70 @@
      more.append(input);country.closest('label')?.after(more);
      country.addEventListener('change',()=>{more.hidden=country.value!=='OTHER';input.required=!more.hidden;updateEstimate()});
    }
-   opts.addEventListener('change',updateEstimate);
-   form.addEventListener('change',updateEstimate);
+   opts.querySelector('#pr-voucher-code').addEventListener('input',()=>updateEstimate());
+   form.querySelector('#pr-other-country')?.addEventListener('input',()=>updateEstimate());
+   form.addEventListener('change',()=>updateEstimate());
+   form.addEventListener('submit',event=>{
+     if(!Object.values(cart).some(qty=>qty>0))return;
+     updateEstimate();
+     if(estimateState==='ready')return;
+     event.preventDefault();
+     event.stopImmediatePropagation();
+     if(estimateState==='failed')updateEstimate(true);
+   },true);
    const initial=window.renderCart;
    if(typeof initial==='function'){
      window.renderCart=function(...args){const result=initial.apply(this,args);updateEstimate();return result};
    }
    updateEstimate();
  }
- function updateEstimate(){
-   const e=$('#pr-shipping-preview');if(!e)return;
-   const country=$('#orderForm')?.elements.country?.value;
-   if(!country)return;
-   const tier=country==='CA'?1000:country==='US'?1500:2200;
-   let gross=0,devices=0,qty=0,accessoryQty=0,noBox=0;
-   if(typeof products!=='undefined' && typeof cart!=='undefined' && Array.isArray(products)){
-     for(const p of products){const q=Number(cart[p.id]||0);if(q<=0)continue;
-       gross+=Number(p.price_cents)*q;
-       if(p.id==='bundle')accessoryQty+=q;
-       if(/\bR36S\b/i.test(p.name)&&!/(case|protector|silicone)/i.test(p.name)){devices+=Number(p.price_cents)*q;qty+=q;if(p.no_box)noBox+=Math.round(Number(p.price_cents)*q*.10);}
-     }
-   }
-   const cases=(typeof products !== 'undefined' && Array.isArray(products)) ? products.find(p=>p.id==='bundle') : null;
-   const bundleDiscount=Number(cases?.price_cents)===1499?Math.min(qty,accessoryQty)*499:0;
+ function updateEstimate(retry=false){
+   const preview=$('#pr-shipping-preview');
+   const form=$('#orderForm');
+   const voucherCode=$('#pr-voucher-code').value.trim().toUpperCase();
+   const selectedCountry=form.elements.country.value;
+   const country=selectedCountry==='OTHER'
+     ? form.elements.other_country.value.trim().toUpperCase() : selectedCountry;
+   const items=Object.entries(cart).filter(([,qty])=>qty>0).map(([id,qty])=>({id,qty}));
+   const body=JSON.stringify({country,items,voucher_code:voucherCode});
+   if(!retry && estimateKey?.body===body)return;
 
-   const subtotal=Math.max(0,gross-bundleDiscount-noBox);
-   const ship=subtotal>=10000?0:tier;
-   const txt='Estimated shipping: '+dollars(ship)+(ship===0?' (free shipping unlocked)':'')+'. Voucher discounts, if valid, are confirmed during checkout.';
-   e.textContent=txt;
-   const displayed=$('#total');
-   if(displayed&&gross>0)displayed.textContent='Subtotal after selected offers: '+dollars(subtotal)+' (before voucher and shipping)';
+   clearTimeout(estimateTimer);
+   const key={body};
+   estimateKey=key;
+   estimateState='pending';
+   if(!items.length){
+     preview.textContent='';
+     return;
+   }
+   if(!/^[A-Z]{2}$/.test(country)){
+     preview.textContent='Enter a two-letter country code to estimate shipping.';
+     return;
+   }
+   preview.textContent=voucherCode ? 'Checking referral voucher and shipping…' : 'Estimating shipping…';
+   estimateTimer=setTimeout(async()=>{
+     try{
+       const response=await fetch('/api/checkout-estimate',{
+         method:'POST',
+         headers:{'Content-Type':'application/json'},
+         body
+       });
+       const quote=await response.json();
+       if(estimateKey!==key)return;
+       if(!response.ok)throw new Error(quote.error);
+       estimateState=quote.voucher_error ? 'invalid' : 'ready';
+       const shipping=quote.shipping_cents===0 ? 'Free tracked shipping' : dollars(quote.shipping_cents);
+       const voucher=quote.voucher_error
+         ? quote.voucher_error+'. Remove or replace the code to continue. '
+         : quote.voucher_cents ? 'Referral discount: '+dollars(quote.voucher_cents)+'. ' : '';
+       preview.textContent=voucher+'Estimated subtotal: '+dollars(quote.subtotal_cents)
+         +'. Estimated shipping'+(quote.voucher_error?' without voucher':'')+': '+shipping+'.';
+     }catch{
+       if(estimateKey!==key)return;
+       estimateState='failed';
+       preview.textContent='Shipping estimate unavailable. Select “Reserve items & continue” to retry the estimate.';
+     }
+   },250);
  }
  function init(){installBar();installInfo();installCheckout();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
