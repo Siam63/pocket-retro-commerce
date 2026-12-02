@@ -6,6 +6,7 @@
     ['blue','#327fcf','Sapphire Blue'],['green','#309269','Emerald Green'],
     ['white','#f2f3f2','Frost White'],['purple','#9466bd','Amethyst Purple'],
     ['black','#29313e','Vanta Black'],['red','#d84b57','Volcanic Red'],
+    ['orange','#ef8122','Transparent Orange'],
     ['lake-blue','#20bce3','Lake Blue']
   ];
   const $ = q => document.querySelector(q);
@@ -62,7 +63,7 @@
       </div>
       <p class="pr-ed-disclaimer">Product photos illustrate the console colours. Internal RAM-chip configuration depends on the edition you select. Game libraries can vary by supplied card.</p>`;
     ($('#colours') || $('#shop')).before(section);
-    section.querySelectorAll('[data-edition]').forEach(b => b.addEventListener('click', () => {state.edition=b.dataset.edition;if(state.edition==='standard'&&state.colour==='lake-blue')state.colour='blue';render();}));
+    section.querySelectorAll('[data-edition]').forEach(b => b.addEventListener('click', () => {state.edition=b.dataset.edition;if((state.edition==='standard'&&state.colour==='lake-blue')||(state.edition==='dual'&&state.colour==='orange'))state.colour='blue';render();}));
     $('#pr-ed-bundle').addEventListener('change', e => {state.bundle=e.target.checked;render();});
     $('#pr-ed-add').addEventListener('click',add);
     document.querySelectorAll('a[href="#colours"],a[href="#pr-bundle-offer"]').forEach(a => a.href='#pr-edition-shop');
@@ -77,7 +78,7 @@
     document.querySelectorAll('#pr-edition-shop [data-edition]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.edition===state.edition)));
     const chips=$('#pr-ed-swatches');chips.replaceChildren();
     for (const [c,hex,label] of COLOURS) {
-      if(c==='lake-blue'&&!dual)continue;
+      if((c==='lake-blue'&&!dual)||(c==='orange'&&dual))continue;
       const b=create('button','pr-ed-chip');b.type='button';b.style.setProperty('--dot',hex);
       b.setAttribute('aria-pressed',String(state.colour===c));b.setAttribute('aria-label',label);b.title=label;
       b.append(create('i'),create('span','',label));b.addEventListener('click',()=>{state.colour=c;render();});chips.append(b);
@@ -128,7 +129,7 @@
   }
   function init() {
     install();refresh();
-    window.addEventListener('pr:select-colour',e=>{if(COLOURS.some(c=>c[0]===e.detail?.colour)){if(e.detail.colour==='lake-blue')state.edition='dual';state.colour=e.detail.colour;render();}});
+    window.addEventListener('pr:select-colour',e=>{if(COLOURS.some(c=>c[0]===e.detail?.colour)){if(e.detail.colour==='lake-blue')state.edition='dual';if(e.detail.colour==='orange')state.edition='standard';state.colour=e.detail.colour;render();}});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
     window.setInterval(()=>{if(!document.hidden)refresh();},90000);
   }

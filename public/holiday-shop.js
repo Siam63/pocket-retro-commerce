@@ -5,12 +5,12 @@
   'use strict';
   const COLOURS = [
     ['blue','Sapphire Blue'],['green','Emerald Green'],['white','Frost White'],
-    ['purple','Amethyst Purple'],['black','Vanta Black'],['red','Volcanic Red'],
+    ['purple','Amethyst Purple'],['black','Vanta Black'],['red','Volcanic Red'],['orange','Transparent Orange'],
     ['lake-blue','Lake Blue']
   ];
   const PRICES = {
     blue:[5499,6499],green:[5499,6499],white:[5499,6499],purple:[5999,6999],
-    black:[5999,6999],tblack:[5999,6999],red:[6499,7499],
+    black:[5999,6999],tblack:[5999,6999],red:[6499,7499],orange:[5999,6999],
     'blue-dual':[6499,7999],'green-dual':[6499,7999],'white-dual':[6499,7999],
     'purple-dual':[6999,8499],'black-dual':[6999,8499],'lake-blue-dual':[6999,8499],
     'red-dual':[7499,8999]

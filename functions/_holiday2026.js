@@ -7,11 +7,12 @@ import { ensureAdditionalAccessories, ensureStandardStorage, ensureAccessoryImag
 import { ensurePremiumTemperedGlass } from './_tempered_glass2026.js';
 import { ensureHardShellCase } from './_hard_shell_case2026.js';
 import { ensureCardHolder2026 } from './_card_holder2026.js';
+import { ensureTransparentOrange } from './_orange2026.js';
 
 export const HOLIDAY_END = Date.parse('2027-01-01T05:00:00Z');
 export const HOLIDAY_PRICES = Object.freeze({
   blue:[5499,6499], green:[5499,6499], white:[5499,6499],
-  purple:[5999,6999], black:[5999,6999], tblack:[5999,6999], red:[6499,7499],
+  purple:[5999,6999], black:[5999,6999], tblack:[5999,6999], red:[6499,7499], orange:[5999,6999],
   'blue-dual':[6499,7999], 'green-dual':[6499,7999], 'white-dual':[6499,7999],
   'purple-dual':[6999,8499], 'black-dual':[6999,8499], 'lake-blue-dual':[6999,8499],
   'red-dual':[7499,8999]
@@ -44,6 +45,7 @@ export async function ensureHoliday2026(db) {
   await ensurePremiumTemperedGlass(db);
   await ensureHardShellCase(db);
   await ensureCardHolder2026(db);
+  await ensureTransparentOrange(db);
   const target = holidayIsActive() ? 'active' : 'ended';
   const prev = await db.prepare("SELECT value FROM pr_store_settings WHERE key='holiday_2026_state'").first();
   if (prev?.value === target) return;

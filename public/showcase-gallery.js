@@ -30,7 +30,7 @@
     if(!p || EXCLUDE.test(String(p.name||'')))return false;
     return Boolean(getColour(p)) && ( /\bR36S\b/i.test(String(p.name||'')) || ['purple','white','blue','green','black','tblack','red','orange','yellow'].includes(String(p.id||'').toLowerCase()) || /\bsolid white\b/i.test(String(p.name||'')) );
   }
-  const colourLabel = colour => ({purple:'Amethyst Purple',white:'Frost White',blue:'Sapphire Blue',green:'Emerald Green',black:'Vanta Black',red:'Volcanic Red','lake-blue':'Lake Blue'})[colour] || (colour||'Console');
+  const colourLabel = colour => ({purple:'Amethyst Purple',white:'Frost White',blue:'Sapphire Blue',green:'Emerald Green',black:'Vanta Black',red:'Volcanic Red',orange:'Transparent Orange','lake-blue':'Lake Blue'})[colour] || (colour||'Console');
   let slides=[], current=0, interval=null, lastFetch=0, gallery=null;
   const mq = matchMedia('(prefers-reduced-motion: reduce)');
   let manualPause=false;
