@@ -39,11 +39,12 @@
       <p>Enjoy classic handheld gaming your way. Choose an edition, explore the colours and build your perfect bundle.</p></div>
       <div class="pr-ed-tabs" role="group" aria-label="R36S edition">
         <button type="button" data-edition="standard" aria-pressed="true"><strong>Standard Edition</strong><small>Single RAM-chip layout · 15,000+ games</small><em>From $55 CAD</em></button>
-        <button type="button" data-edition="dual" aria-pressed="false"><strong>Dual RAM Edition</strong><small>Dual RAM-chip layout · ArkOS 2.0</small><em>From $65 CAD</em></button>
+        <button type="button" data-edition="dual" aria-pressed="false"><strong>Dual RAM Edition</strong><span class="pr-ed-fan-favourite">Fan Favourite!</span><small>Dual RAM-chip layout · ArkOS 2.0</small><em>From $65 CAD</em></button>
       </div>
       <div class="pr-ed-layout">
         <div class="pr-ed-photo"><span id="pr-ed-tag">STANDARD EDITION</span><img id="pr-ed-image" alt="Selected R36S console" loading="lazy"></div>
         <div class="pr-ed-panel"><div id="pr-ed-kicker">STANDARD EDITION</div><h3 id="pr-ed-title">Choose your colour</h3>
+        <div id="pr-ed-rating" class="pr-ed-rating" role="img" aria-label="4.8 out of 5 stars based on 47 ratings"><span class="pr-ed-rating-stars pr-ed-rating-stars-standard" aria-hidden="true">★★★★★</span><strong class="pr-ed-rating-score">4.8</strong><span class="pr-ed-rating-count">(47)</span></div>
         <p id="pr-ed-specs">Loading live inventory…</p><div class="pr-ed-select-label">Colour: <strong id="pr-ed-colour"></strong></div>
         <div id="pr-ed-swatches" class="pr-ed-swatches" role="group" aria-label="Console colour"></div>
         <p id="pr-ed-stock" role="status"></p>
@@ -88,6 +89,12 @@
     $('#pr-ed-kicker').textContent=dual?'DUAL RAM · ARKOS 2.0':'STANDARD EDITION';
     $('#pr-ed-tag').textContent=dual?'DUAL RAM-CHIP DESIGN':'STANDARD EDITION';
     $('#pr-ed-title').textContent=(dual?'Dual RAM Edition · ':'Standard Edition · ')+label;
+    // Ratings are edition-wide, so the displayed numbers stay the same for every colour.
+    const rating=$('#pr-ed-rating');
+    rating.setAttribute('aria-label', dual?'5 out of 5 stars based on 104 ratings':'4.8 out of 5 stars based on 47 ratings');
+    rating.querySelector('.pr-ed-rating-stars').classList.toggle('pr-ed-rating-stars-standard',!dual);
+    rating.querySelector('.pr-ed-rating-score').textContent=dual?'5.0':'4.8';
+    rating.querySelector('.pr-ed-rating-count').textContent=dual?'(104)':'(47)';
     if(['purple','black'].includes(state.colour))$('#pr-ed-title').append(create('span','pr-best-seller','Best Seller!'));
     $('#pr-ed-specs').textContent=dual?'Dual RAM-chip layout · ArkOS 2.0 · 64GB':'Single RAM-chip layout · 15,000+ games · 16GB';
     const img=$('#pr-ed-image'),url=safeImage(p?.image);

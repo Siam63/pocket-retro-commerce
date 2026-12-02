@@ -45,3 +45,15 @@
 @media(max-width:760px){.pr-ed-layout,.pr-ed-feature{grid-template-columns:1fr}.pr-ed-photo{min-height:330px}.pr-ed-photo img{height:300px}.pr-ed-feature img{max-height:340px;object-fit:contain}.pr-gallery-layout[data-photo-only=true] .pr-gallery-stage{min-height:365px}}
 @media(max-width:460px){.pr-ed-tabs{gap:8px}.pr-ed-tabs button{padding:14px 12px;border-radius:13px}.pr-ed-tabs strong{font-size:15px}.pr-ed-tabs small{font-size:11px}.pr-ed-tabs em{font-size:12px}.pr-ed-comparison{grid-template-columns:1fr}.pr-ed-buy button{width:100%}.pr-ed-chip{padding:9px}}
 @media(prefers-reduced-motion:reduce){.pr-ed-tabs button{transition:none}.pr-ed-tabs button:hover{transform:none}}
+
+/* pocket-retro-edition-ratings-v1 */
+/* Gold stars directly below the selected edition/colour heading. */
+.pr-ed-rating{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:-2px 0 13px;color:#c6d9ef;font-size:14px}
+.pr-ed-rating-stars{display:inline-block;font-size:18px;line-height:1;letter-spacing:1.4px;color:#ffc96f;white-space:nowrap}
+.pr-ed-rating-stars-standard{background:linear-gradient(90deg,#ffc96f 0%,#ffc96f 96%,#6d8199 96%,#6d8199 100%);color:transparent;-webkit-background-clip:text;background-clip:text}
+.pr-ed-rating-score{font-size:14px;font-weight:850;color:#f9fbff;font-variant-numeric:tabular-nums}
+.pr-ed-rating-count{color:#a9c1dc;font-variant-numeric:tabular-nums}
+/* Fan Favourite badge overlaps the top-right tab edge, leaving its copy unobstructed. */
+.pr-ed-tabs button[data-edition="dual"]{position:relative}
+.pr-ed-fan-favourite{position:absolute;z-index:2;top:-12px;right:12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:6px 10px;border:1px solid #f6d68a;border-radius:999px;background:linear-gradient(135deg,#fbc35b,#f6a743);color:#33210a;font-size:10px;font-weight:900;line-height:1;letter-spacing:.015em;box-shadow:0 5px 14px #010c224f;pointer-events:none}
+@media(max-width:460px){.pr-ed-fan-favourite{right:6px;font-size:9px;padding:6px 8px}.pr-ed-rating{gap:6px}}
