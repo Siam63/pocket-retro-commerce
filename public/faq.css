@@ -1,0 +1,69 @@
+/* Pocket Retro FAQ · dark premium layout consistent with storefront palette. */
+#faq-page.pr-faq-page{max-width:1160px;margin:30px auto 85px;color:#eef6ff}
+.pr-faq-page [hidden]{display:none!important}
+.pr-faq-hero{position:relative;overflow:hidden;border:1px solid #33547d99;border-radius:24px;padding:clamp(30px,6vw,76px) clamp(22px,6vw,75px) 52px;background:radial-gradient(ellipse at 85% 0%,#1b4777b3 0,transparent 55%),linear-gradient(135deg,#0e1d35,#0a1a31 60%,#101e35);box-shadow:0 16px 45px #03081254}
+.pr-faq-eyebrow{font-size:12px;letter-spacing:.14em;font-weight:850;color:#7bc1ff;margin-bottom:17px}
+.pr-faq-hero h1{margin:0 0 16px;font-size:clamp(39px,5.5vw,65px);line-height:1.09;letter-spacing:-.05em;color:#fff}
+.pr-faq-hero h1 span{color:#63b5ff}
+.pr-faq-hero>p{font-size:clamp(15px,1.7vw,18px);line-height:1.65;color:#b7cbe4;max-width:620px;margin:0 0 30px}
+.pr-faq-search-label{display:block;color:#d9e9fb;font-size:13px;font-weight:700;margin-bottom:10px}
+.pr-faq-search-wrap{display:flex;align-items:center;gap:12px;background:#09182bb8;border:1px solid #628ab49c;border-radius:14px;padding:0 17px;max-width:720px;color:#82b6e8;transition:border-color .2s,box-shadow .2s}
+.pr-faq-search-wrap:focus-within{border-color:#87c6ff;box-shadow:0 0 0 3px #4794e829}
+.pr-faq-search-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f2f8ff;font:inherit;font-size:15px;min-height:55px;padding:12px 0}
+.pr-faq-search-wrap input::placeholder{color:#8fa9c4;opacity:1}
+.pr-faq-body{padding:34px 8px 0}
+.pr-faq-toolbar{display:flex;flex-direction:column;gap:17px;margin-bottom:34px}
+.pr-faq-categories{display:flex;gap:9px;flex-wrap:wrap}
+.pr-faq-chip{font:inherit;font-size:13px;font-weight:750;border:1px solid #3e5c7a;border-radius:999px;padding:11px 16px;color:#bdd3ed;background:#11243c;cursor:pointer;transition:border-color .17s,color .17s,background .17s}
+.pr-faq-chip:hover{color:#ecf7ff;border-color:#73b9ff;background:#183550}
+.pr-faq-chip[aria-pressed="true"]{border-color:#70b7ff;color:#a7d6ff;background:#173b61}
+.pr-faq-chip:focus-visible,.pr-faq-actions button:focus-visible,.pr-faq-empty button:focus-visible,.pr-faq-help a:focus-visible,.pr-faq-answer a:focus-visible{outline:2px solid #8bc9ff;outline-offset:3px}
+.pr-faq-actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap;color:#9db9d3;font-size:13px}
+#pr-faq-count{margin-right:auto}
+.pr-faq-actions button{border:0;background:none;color:#83c7ff;font-weight:750;font-size:13px;cursor:pointer;padding:5px 0}
+.pr-faq-actions button:hover{text-decoration:underline}
+.pr-faq-questions{display:grid;gap:32px}
+.pr-faq-group{margin:0!important}
+.pr-faq-group-heading{margin:0 0 15px;padding:0 3px}
+.pr-faq-group h2{font-size:clamp(21px,2.8vw,27px);color:#f3f8ff;letter-spacing:-.02em;margin:0 0 6px}
+.pr-faq-group-note{font-size:14px;color:#91aecb;margin:0}
+.pr-faq-item{border:1px solid #3551739e;background:linear-gradient(145deg,#102139,#0d1b30);border-radius:12px;margin:0 0 10px;overflow:hidden;transition:background .18s,border-color .18s}
+.pr-faq-item[open]{border-color:#518ac1b3;background:linear-gradient(145deg,#122c49,#101e34)}
+.pr-faq-item>summary{list-style:none;display:flex;align-items:center;gap:15px;justify-content:space-between;cursor:pointer;color:#eaf3fd;font-size:15px;line-height:1.5;font-weight:750;padding:20px 22px;min-height:63px}
+.pr-faq-item>summary::-webkit-details-marker{display:none}
+.pr-faq-item>summary:after{content:'+';flex:0 0 26px;display:grid;place-items:center;width:26px;height:26px;border:1px solid #587da3;border-radius:50%;font-size:19px;line-height:1;color:#8ec8ff;font-weight:400}
+.pr-faq-item[open]>summary:after{content:'−';border-color:#6bade4;background:#143b60}
+.pr-faq-item>summary:hover{color:#9bd3ff}
+.pr-faq-item>summary:focus-visible{outline:2px solid #8bc9ff;outline-offset:-3px}
+.pr-faq-answer{border-top:1px solid #3654775e;padding:2px 22px 22px}
+.pr-faq-answer p{color:#b7cce3;font-size:14px;line-height:1.8;margin:15px 0 0;max-width:850px}
+.pr-faq-answer a{display:inline-block;color:#8ecbff;text-decoration:none;font-size:13px;font-weight:800;margin-top:13px}
+.pr-faq-answer a:hover{text-decoration:underline}
+.pr-faq-empty{text-align:center;padding:45px 20px;border:1px dashed #5b80a2;border-radius:15px;background:#102139}
+.pr-faq-empty h2{font-size:21px;margin:0 0 8px}.pr-faq-empty p{color:#b6cde1}
+.pr-faq-empty button{background:#2677c4;color:white;border:0;border-radius:9px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}
+.pr-faq-help{margin:46px 0 0;border-radius:19px;border:1px solid #396b9c8c;background:linear-gradient(110deg,#133557,#10223c);padding:28px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.pr-faq-help span{font-size:11px;color:#7cc4ff;letter-spacing:.1em;font-weight:850}
+.pr-faq-help h2{margin:7px 0 9px;color:#f7fbff;font-size:25px}
+.pr-faq-help p{margin:0;color:#b9d0e8;font-size:14px;line-height:1.6}
+.pr-faq-help>a{flex-shrink:0;display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#0b1e32;background:#90d0ff;padding:13px 19px;border-radius:10px;font-size:14px;font-weight:850;transition:background .2s}
+.pr-faq-help>a:hover{background:#b9e3ff}
+.pr-faq-help>a span{font-size:19px;font-weight:700;color:inherit;letter-spacing:0}
+@media(max-width:700px){#faq-page.pr-faq-page{margin:12px auto 60px}.pr-faq-hero{border-radius:17px;padding:32px 21px}.pr-faq-hero h1{font-size:clamp(37px,8vw,48px)}.pr-faq-body{padding:27px 0 0}.pr-faq-chip{font-size:12px;padding:10px 13px}.pr-faq-item>summary{font-size:14px;padding:17px 15px}.pr-faq-answer{padding:1px 15px 18px}.pr-faq-help{padding:24px 19px;flex-direction:column;align-items:flex-start}.pr-faq-help>a{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.pr-faq-page *{transition:none!important}}
+
+/* Pocket Retro FAQ search: single full-width focus ring (v2). */
+/* The site-wide :focus-visible !important rule previously outlined only the input. */
+#faq-page .pr-faq-search-wrap:focus-within {
+  border-color: #8bc9ff;
+  outline: 3px solid #4f8cff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 1px #8bc9ff25;
+}
+#faq-page .pr-faq-search-wrap input:focus,
+#faq-page .pr-faq-search-wrap input:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}

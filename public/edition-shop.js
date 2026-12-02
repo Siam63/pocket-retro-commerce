@@ -6,7 +6,7 @@
     ['blue','#327fcf','Sapphire Blue'],['green','#309269','Emerald Green'],
     ['white','#f2f3f2','Frost White'],['purple','#9466bd','Amethyst Purple'],
     ['black','#29313e','Vanta Black'],['red','#d84b57','Volcanic Red'],
-    ['orange','#ef8122','Transparent Orange'],
+    ['orange','#ef8122','Solar Orange'],
     ['lake-blue','#20bce3','Lake Blue']
   ];
   const $ = q => document.querySelector(q);

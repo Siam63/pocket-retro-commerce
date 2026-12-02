@@ -4,7 +4,7 @@
  */
 const VERSION = 'pr-transparent-orange-standard-2026-12-v1';
 const ID = 'orange';
-const NAME = 'R36S Standard Edition · Transparent Orange';
+const NAME = 'R36S Standard Edition · Solar Orange';
 const DESCRIPTION = 'Single RAM-chip layout • 16GB • 15,000+ games';
 const IMAGE = '/images/r36s-transparent-orange.webp';
 const SORT_ORDER = 7;

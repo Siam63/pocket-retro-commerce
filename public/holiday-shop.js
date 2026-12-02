@@ -5,7 +5,7 @@
   'use strict';
   const COLOURS = [
     ['blue','Sapphire Blue'],['green','Emerald Green'],['white','Frost White'],
-    ['purple','Amethyst Purple'],['black','Vanta Black'],['red','Volcanic Red'],['orange','Transparent Orange'],
+    ['purple','Amethyst Purple'],['black','Vanta Black'],['red','Volcanic Red'],['orange','Solar Orange'],
     ['lake-blue','Lake Blue']
   ];
   const PRICES = {
