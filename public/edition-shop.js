@@ -95,7 +95,7 @@
     rating.querySelector('.pr-ed-rating-stars').classList.toggle('pr-ed-rating-stars-standard',!dual);
     rating.querySelector('.pr-ed-rating-score').textContent=dual?'5.0':'4.8';
     rating.querySelector('.pr-ed-rating-count').textContent=dual?'(104)':'(47)';
-    if(['purple','black'].includes(state.colour))$('#pr-ed-title').append(create('span','pr-best-seller','Best Seller!'));
+    if(['purple','blue'].includes(state.colour))$('#pr-ed-title').append(create('span','pr-best-seller','Best Seller!'));
     $('#pr-ed-specs').textContent=dual?'Dual RAM-chip layout · ArkOS 2.0 · 64GB':'Single RAM-chip layout · 15,000+ games · 16GB';
     const img=$('#pr-ed-image'),url=safeImage(p?.image);
     img.hidden=!url;if(url){img.src=url;img.alt=label+' '+(dual?'Dual RAM':'Standard')+' R36S';}

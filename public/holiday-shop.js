@@ -50,7 +50,7 @@
   }
   function productCard(p,c,hasStandard,hasDual) {
     const stock=Number(p.stock)||0, sold=stock<=0;
-    const best=['purple','black'].includes(c);
+    const best=['purple','blue'].includes(c);
     const toggles=hasStandard&&hasDual?
       `<div class="pr-card-editions" role="group" aria-label="Select RAM edition for ${safe(c)}"><button type="button" data-colour="${c}" data-card-edition="standard" aria-pressed="${edition(p)==='standard'}">Single RAM</button><button type="button" data-colour="${c}" data-card-edition="dual" aria-pressed="${edition(p)==='dual'}">Dual RAM</button></div>`:
       `<div class="pr-card-editions pr-single-choice" role="group" aria-label="RAM edition"><span>${edition(p)==='dual'?'Dual RAM only':'Single RAM'}</span></div>`;

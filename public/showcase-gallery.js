@@ -53,7 +53,7 @@
     $('.pr-gallery-count',gallery).textContent=`${current+1} / ${slides.length}`;
     const badge=$('.pr-gallery-badge',gallery);
     badge.hidden=item.kind==='lifestyle';
-    const bestseller=item.kind==='console'&&['purple','black'].includes(item.colour);
+    const bestseller=item.kind==='console'&&['purple','blue'].includes(item.colour);
     badge.classList.toggle('pr-bestseller',bestseller);
     badge.textContent=bestseller?'BEST SELLER!':item.kind==='console'?'COLOUR PREVIEW':item.kind==='accessory'?'THE EXTRAS':'';
     const price=$('.pr-gallery-price',gallery);
