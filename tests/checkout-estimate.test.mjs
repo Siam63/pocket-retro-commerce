@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import vm from "node:vm";
 import { onRequestPost } from "../functions/api/checkout-estimate.js";
 
 const validCode = "PR5-ABCDEFGHIJKL";
@@ -78,52 +76,6 @@ test("malformed or unavailable vouchers are flagged and excluded from the estima
     assert.equal(result.quote.subtotal_cents, 10448);
     assert.deepEqual(result.reads, reads);
   }
-});
-
-test("the storefront waits for verification and ignores stale responses", async () => {
-  const source = await readFile(new URL("../public/store-enhancements.js", import.meta.url), "utf8");
-  const preview = {};
-  const voucher = { value: "" };
-  const form = { elements: { country: { value: "CA" } } };
-  const selectors = { "#pr-shipping-preview": preview, "#pr-voucher-code": voucher, "#orderForm": form };
-  const timers = new Map();
-  let timerId = 0;
-  const pending = [];
-  const context = vm.createContext({
-    document: {
-      readyState: "loading",
-      addEventListener() {},
-      querySelector: selector => selectors[selector],
-    },
-    cart: { blue: 1, green: 1 },
-    setTimeout(callback) {
-      timers.set(++timerId, callback);
-      return timerId;
-    },
-    clearTimeout: id => timers.delete(id),
-    fetch: () => new Promise(resolve => pending.push(
-      quote => resolve({ ok: true, json: async () => quote }),
-    )),
-  });
-  vm.runInContext(source.replace(" function init(){", " globalThis.updateEstimate=updateEstimate;\n function init(){"), context);
-  const runTimer = () => {
-    const [id, run] = timers.entries().next().value;
-    timers.delete(id);
-    return run();
-  };
-
-  context.updateEstimate();
-  const beforeVoucher = runTimer();
-  voucher.value = validCode;
-  context.updateEstimate();
-  assert.match(preview.textContent, /Checking referral voucher/);
-  const afterVoucher = runTimer();
-  pending[1]({ subtotal_cents: 9948, shipping_cents: 1000, voucher_cents: 500 });
-  await afterVoucher;
-  assert.match(preview.textContent, /Voucher discount: \$5\.00 CAD.*Estimated subtotal: \$99\.48 CAD.*Estimated shipping: \$10\.00 CAD/);
-  pending[0]({ subtotal_cents: 10448, shipping_cents: 0, voucher_cents: 0 });
-  await beforeVoucher;
-  assert.match(preview.textContent, /Estimated shipping: \$10\.00 CAD/);
 });
 
 test('RETRO5 is reusable and preserves qualifying free shipping', async()=>{

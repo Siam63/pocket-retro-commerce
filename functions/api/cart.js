@@ -1,0 +1,211 @@
+import { fail, json } from "../_lib.js";
+import { cadCents, catalogue, CommerceError, shopifyConfig, storefront, variantIdPattern } from "../_shopify.js";
+
+const cookieName = "pr_shopify_cart";
+const limit = 50;
+const fields = `
+  fragment PocketRetroCartFields on Cart {
+    id
+    totalQuantity
+    discountCodes { code applicable }
+    cost { subtotalAmount { amount currencyCode } totalAmount { amount currencyCode } }
+    lines(first: ${limit}) {
+      pageInfo { hasNextPage }
+      nodes {
+        id
+        quantity
+        cost { totalAmount { amount currencyCode } }
+        merchandise {
+          ... on ProductVariant {
+            id title availableForSale image { url }
+            product { title }
+          }
+        }
+      }
+    }
+  }
+`;
+
+export const cartQuery = `
+  query PocketRetroCart($id: ID!) { cart(id: $id) { ...PocketRetroCartFields } }
+  ${fields}
+`;
+export const checkoutQuery = `
+  query PocketRetroCheckout($id: ID!) { cart(id: $id) { checkoutUrl ...PocketRetroCartFields } }
+  ${fields}
+`;
+export const mutations = {
+  cartCreate: ["$input: CartInput!", "input: $input"],
+  cartLinesAdd: ["$cartId: ID!, $lines: [CartLineInput!]!", "cartId: $cartId, lines: $lines"],
+  cartLinesUpdate: ["$cartId: ID!, $lines: [CartLineUpdateInput!]!", "cartId: $cartId, lines: $lines"],
+  cartLinesRemove: ["$cartId: ID!, $lineIds: [ID!]!", "cartId: $cartId, lineIds: $lineIds"],
+  cartDiscountCodesUpdate: ["$cartId: ID!, $discountCodes: [String!]!", "cartId: $cartId, discountCodes: $discountCodes"],
+};
+export function mutationQuery(operation) {
+  const [types, args] = mutations[operation];
+  return `mutation PocketRetroCartMutation(${types}) {
+    ${operation}(${args}) {
+      cart { ...PocketRetroCartFields }
+      userErrors { code }
+      warnings { code }
+    }
+  } ${fields}`;
+}
+
+function cartId(request) {
+  const value = request.headers.get("cookie")?.match(/(?:^|;\s*)pr_shopify_cart=([^;]+)/)?.[1];
+  if (!value) return null;
+  try {
+    const id = decodeURIComponent(value);
+    return id.startsWith("gid://shopify/Cart/") && id.length < 1500 ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+function snapshot(cart) {
+  if (!cart) return null;
+  if (cart.lines.pageInfo.hasNextPage)
+    throw new CommerceError("This cart exceeds the storefront line limit. Contact Pocket Retro for help.", 409);
+  return {
+    quantity: cart.totalQuantity,
+    codes: cart.discountCodes,
+    subtotal: cadCents(cart.cost.subtotalAmount),
+    total: cadCents(cart.cost.totalAmount),
+    lines: cart.lines.nodes.map(line => {
+      const variant = line.merchandise;
+      return {
+        id: line.id,
+        quantity: line.quantity,
+        available: variant.availableForSale === true,
+        name: [variant.product.title, variant.title === "Default Title" ? "" : variant.title].filter(Boolean).join(" · "),
+        image: variant.image?.url || "",
+        total: cadCents(line.cost.totalAmount),
+      };
+    }),
+  };
+}
+
+function reply(config, cart, { checkoutUrl, notice, error, status = 200, setCookie = false } = {}) {
+  const response = json({
+    cart: snapshot(cart),
+    cartEnabled: Boolean(config?.cartEnabled),
+    purchasingEnabled: Boolean(config?.cartEnabled && config.purchasingEnabled),
+    checkoutUrl,
+    notice,
+    error,
+  }, status);
+  if (setCookie) {
+    const age = cart ? 14 * 24 * 60 * 60 : 0;
+    response.headers.append("set-cookie", `${cookieName}=${cart ? encodeURIComponent(cart.id) : ""}; Path=/api/cart; Max-Age=${age}; Secure; HttpOnly; SameSite=Lax`);
+  }
+  return response;
+}
+
+function failure(error) {
+  return error instanceof CommerceError ? fail(error.message, error.status)
+    : fail("Unable to access your Shopify cart. Please try again.", 502);
+}
+
+function checkedURL(url, config, env) {
+  try {
+    const target = new URL(url);
+    const allowed = [config.domain, env.SHOPIFY_CHECKOUT_HOST?.trim().toLowerCase()];
+    if (target.protocol === "https:" && allowed.includes(target.host) && !target.username && !target.password)
+      return target.href;
+  } catch {}
+  throw new CommerceError("Checkout is currently unavailable. Contact Pocket Retro for help.", 503);
+}
+
+export async function onRequestGet({ request, env }) {
+  try {
+    const config = shopifyConfig(env);
+    const id = cartId(request);
+    if (!config?.cartEnabled || !id) return reply(config, null);
+    const { cart } = await storefront(config, request, cartQuery, { id });
+    return reply(config, cart, { setCookie: !cart });
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+export async function onRequestPost({ request, env }) {
+  try {
+    if (request.headers.get("origin") !== new URL(request.url).origin ||
+        !/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || ""))
+      return fail("Invalid cart request.", 403);
+
+    const config = shopifyConfig(env);
+    if (!config?.cartEnabled) return fail("The shopping cart is currently unavailable.", 503);
+
+    const body = await request.json().catch(() => null);
+    const { action, variantId, bundleId, lineId, quantity, expectedQuantity, code } = body || {};
+    if (!["add", "update", "remove", "discount", "checkout"].includes(action) ||
+        (action === "add" && (typeof variantId !== "string" || !variantIdPattern.test(variantId))) ||
+        (bundleId !== undefined && (action !== "add" || typeof bundleId !== "string" || !variantIdPattern.test(bundleId))) ||
+        (["update", "remove"].includes(action) && (typeof lineId !== "string" || lineId.length > 500 || !Number.isInteger(expectedQuantity) || expectedQuantity < 1)) ||
+        (action === "update" && (!Number.isInteger(quantity) || quantity < 1 || quantity > 99)) ||
+        (action === "discount" && (typeof code !== "string" || code.trim().length > 64)))
+      return fail("Invalid cart request.");
+    if (action === "checkout" && !config.purchasingEnabled)
+      return fail("Checkout is paused while Pocket Retro verifies fulfillment and shipping.", 503);
+
+    const id = cartId(request);
+    const { cart } = id ? await storefront(config, request, action === "checkout" ? checkoutQuery : cartQuery, { id }) : { cart: null };
+    if (action !== "add" && !cart) return reply(config, null, {
+      error: "Your cart has expired. Please add your items again.",
+      status: 409,
+      setCookie: Boolean(id),
+    });
+    const current = snapshot(cart);
+    if (action === "checkout") {
+      if (!current.lines.length || current.lines.some(line => !line.available || line.total == null) || current.total == null)
+        return reply(config, cart, { error: "Review unavailable items before continuing to checkout.", status: 409 });
+      return reply(config, cart, { checkoutUrl: checkedURL(cart.checkoutUrl, config, env) });
+    }
+
+    let operation;
+    let variables = { cartId: cart?.id };
+    if (action === "add") {
+      const products = await catalogue(config, env, request);
+      const product = products.find(item => item.id === variantId && item.available);
+      if (!product)
+        return reply(config, cart, { error: "This selection is currently unavailable.", status: 409 });
+      const lines = [{ merchandiseId: variantId, quantity: 1 }];
+      if (bundleId) {
+        const bundle = products.find(item => item.id === bundleId && item.accessory === "bundle" && item.available);
+        if (!product.edition || !bundle)
+          return reply(config, cart, { error: "The case and screen protector set is currently unavailable.", status: 409 });
+        lines.push({ merchandiseId: bundleId, quantity: 1 });
+      }
+      const existing = cart?.lines.nodes || [];
+      const quantityFor = item => existing.filter(line => line.merchandise.id === item.merchandiseId)
+        .reduce((total, line) => total + line.quantity, 0);
+      if (lines.some(item => quantityFor(item) >= 99) ||
+          existing.length + lines.filter(item => quantityFor(item) === 0).length > limit)
+        return reply(config, cart, { error: "This selection would exceed the cart limit.", status: 409 });
+      operation = cart ? "cartLinesAdd" : "cartCreate";
+      variables = cart ? { ...variables, lines } : { input: { buyerIdentity: { countryCode: "CA" }, lines } };
+    } else if (action === "discount") {
+      operation = "cartDiscountCodesUpdate";
+      variables.discountCodes = code.trim() ? [code.trim()] : [];
+    } else {
+      if (!current.lines.some(line => line.id === lineId && line.quantity === expectedQuantity))
+        return reply(config, cart, { error: "This item has changed. Review your cart and try again.", status: 409 });
+      operation = action === "remove" ? "cartLinesRemove" : "cartLinesUpdate";
+      if (action === "remove") variables.lineIds = [lineId];
+      else variables.lines = [{ id: lineId, quantity }];
+    }
+    const result = (await storefront(config, request, mutationQuery(operation), variables))[operation];
+    if (result.userErrors.length || !result.cart)
+      return reply(config, result.cart || cart, {
+        error: "Shopify could not complete that change. Review your cart or try a different quantity.",
+        status: 409,
+        setCookie: Boolean(result.cart && (!cart || result.cart.id !== cart.id)),
+      });
+    const notice = result.warnings?.length ? "Shopify adjusted your cart. Review your items and quantities." : undefined;
+    return reply(config, result.cart, { notice, setCookie: !cart || result.cart.id !== cart.id });
+  } catch (error) {
+    return failure(error);
+  }
+}

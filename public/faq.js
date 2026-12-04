@@ -7,25 +7,25 @@
     {
       id: 'consoles', title: 'Consoles & Gaming', note: 'Picking the right edition and getting started',
       entries: [
-        ['What is the difference between the Standard and Dual RAM R36S?', 'The Standard Edition uses a single RAM-chip layout, includes 16GB storage and is advertised with 15,000+ preloaded games. The Dual RAM Edition has two RAM chips, ArkOS 2.0 and 64GB storage. Choose your edition and colour in our console selector.', '/consoles', 'Explore consoles'],
+        ['What is the difference between Lite, Standard and Dual RAM?', 'Lite is the affordable option with a 3.5-inch display and supplier-advertised HDMI output. Standard adds an RK3326 chipset, supplier-advertised ArkOS firmware and PSP emulation support. Premium Dual RAM uses two RAM chips, ArkOS 2.0 and a supplier-advertised V30 motherboard.', '/consoles', 'Compare editions'],
         ['Does Dual RAM mean the console has two SD card slots?', 'No. Dual RAM refers to two RAM chips on the device motherboard. It does not mean two removable SD card slots.'],
-        ['Do the consoles come with games pre-installed?', 'Yes. Our Standard Edition is advertised with 15,000+ games, while the Dual RAM Edition includes a preconfigured game library. Exact game titles and libraries can vary with the supplied card.'],
-        ['Are the R36S consoles ready to play out of the box?', 'Yes. The consoles are configured for retro gaming. Charge the device as directed, turn it on, and browse the included game library.'],
-        ['Which retro gaming systems can the R36S play?', 'The R36S uses emulators for a variety of classic platforms. Performance and compatibility depend on the system, game and firmware; not every title is guaranteed to run perfectly. Contact us if you have a specific platform in mind.', '/contact', 'Ask about compatibility'],
+        ['What storage and games are included?', 'Physical storage capacity and any included game licences are pending verification.'],
+        ['How do I get started with an R36S?', 'Charge the device as directed and follow the setup instructions for your edition. Contact us if you need help getting started.'],
+        ['Which retro gaming systems can the R36S play?', 'Lite has no PSP or N64 support. Standard supports PSP emulation, with performance varying by title. Contact us if you have a specific game or system in mind.', '/contact', 'Ask about compatibility'],
         ['Can I add or remove games?', 'Yes. You can manage compatible game files using the console microSD card and a computer with a suitable reader. Back up your card first and only add games you are entitled to use.'],
         ['Can I save my game progress?', 'Many included emulators support in-game saves or save states, depending on the game and platform. Save features vary between systems.'],
-        ['Does every colour come in both editions?', 'Not always. Availability and hardware configurations vary by colour. For example, Lake Blue is a Dual RAM option, while Solar Orange is currently a Standard Edition colour. The console selector shows the current choices.', '/consoles', 'View colours'],
-        ['Do I need Wi-Fi to play?', 'Most games already included on the memory card are designed for offline play. Any network-based features depend on the particular device configuration and accessories.'],
+        ['Which colours come with each edition?', 'Lite and Standard come in Vanta Black, Frost White and Amethyst Purple. Dual RAM offers those three plus nine additional colours. The selector shows the choices for each edition.', '/consoles', 'View colours'],
+        ['Do I need Wi-Fi to play?', 'Offline play depends on the game and emulator. Network features depend on the device configuration and accessories.'],
         ['Can I use my own microSD card?', 'You can use compatible cards, but setting up the operating system and game files requires care. Make a backup before changing cards, as incompatible or incorrectly prepared cards can prevent the console from booting.']
       ]
     },
     {
       id: 'shipping', title: 'Shipping & Orders', note: 'Costs, tracking, pickup and delivery',
       entries: [
-        ['Do you ship internationally?', 'Yes. Pocket Retro offers tracked shipping within Canada, to the United States and to international destinations.'],
-        ['How much does shipping cost?', 'Flat tracked shipping is $10 CAD within Canada, $15 CAD to the United States, and $22 CAD internationally. Shipping is confirmed at checkout.', '/shipping-returns', 'Shipping details'],
-        ['Do you offer free shipping?', 'Yes. Qualifying orders of $100 CAD or more receive free tracked shipping. The threshold is based on the merchandise subtotal after eligible product discounts and applied vouchers.'],
-        ['When will my order ship?', 'We generally dispatch shipments on Fridays. Dispatch timing can depend on payment confirmation, inventory availability, holidays and processing. Tracking is shared when your package is dispatched.'],
+        ['Do you ship internationally?', 'Shopify shows the available shipping destinations and methods at checkout.'],
+        ['How much does shipping cost?', 'Shopify confirms available shipping methods and rates for your destination at checkout.', '/shipping-returns', 'Shipping details'],
+        ['Do you offer free shipping?', 'Any available shipping offers and their eligibility are confirmed at Shopify checkout.'],
+        ['When will my order ship?', 'Dispatch depends on product availability and processing. Tracking is shared once your package is dispatched.'],
         ['How long does delivery take?', 'Delivery times vary based on your destination, carrier service and customs processing where applicable. Use the tracking information to follow your shipment after dispatch.'],
         ['Will I receive a tracking number?', 'Yes. Our shipping options are tracked. Your tracking details are provided after your order is dispatched.'],
         ['Can I pick up my order locally?', 'Local pickup can be arranged in Ajax, Ontario. Contact us before ordering to coordinate availability and a pickup time.', '/contact', 'Arrange pickup'],
@@ -46,10 +46,10 @@
     {
       id: 'accessories', title: 'Accessories & Savings', note: 'Bundles, add-ons and special offers',
       entries: [
-        ['Do you offer accessory bundle deals?', 'Yes. With an eligible console purchase, you can add the carrying-case-and-two-screen-protector set for $10 CAD extra, saving $4.99 compared with its $14.99 individual price. The offer depends on availability.', '/consoles', 'Shop bundles'],
-        ['What does the No Box discount mean?', 'Selected consoles labeled No Box qualify for an extra 10% discount because they are supplied without their original retail packaging. This is a product-specific offer, not a shipping or checkout option.'],
-        ['How does the $5 referral reward work?', 'Refer a friend to Pocket Retro. After their qualifying purchase is completed and verified, you can claim a single-use $5 CAD voucher for a future purchase. Enter an eligible voucher at checkout.', '/shipping-returns', 'Referral information'],
-        ['Can I buy accessories without purchasing a console?', 'Absolutely. Cases, screen protectors, SD card readers and other accessories can be purchased separately, subject to stock. Use the Accessories filter in the shop.', '/consoles', 'Browse accessories'],
+        ['Do you offer accessory bundle deals?', 'Look for the carrying-case-and-two-screen-protector set in Accessories or add it from the console selector when available. Shopify confirms any eligible offers.', '/accessories', 'Shop accessories'],
+        ['Can I use an existing Pocket Retro voucher?', 'Contact us about an existing referral or voucher. Shopify confirms eligible discount codes at checkout.', '/contact', 'Ask about a voucher'],
+        ['How does the $5 referral reward work?', 'Contact us about an existing referral or a previously issued $5 CAD voucher while we move to Shopify checkout.', '/shipping-returns', 'Referral information'],
+        ['Can I buy accessories without purchasing a console?', 'Cases, screen protectors, SD card readers and other accessories are listed separately. Shopify confirms availability when purchasing opens.', '/accessories', 'Browse accessories'],
         ['Are accessories compatible with every handheld?', 'Our R36S accessories are intended for the listed device and dimensions. Check each product description before ordering, especially if your handheld is a different model.']
       ]
     },

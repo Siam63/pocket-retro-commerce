@@ -1,10 +1,13 @@
-import { json, cleanExpired } from "../_lib.js";
-import { ensureHoliday2026, holidayMeta, holidayIsActive } from "../_holiday2026.js";
-export async function onRequestGet({ env }) {
-  await ensureHoliday2026(env.DB);
-  await cleanExpired(env.DB);
-  const p = await env.DB.prepare(
-    "SELECT id,name,description,price_cents,CASE WHEN EXISTS (SELECT 1 FROM pr_store_settings WHERE key='store_paused' AND value='1') THEN 0 ELSE stock END AS stock,image,no_box,(SELECT list_cents FROM pr_manual_prices WHERE id=products.id) AS list_cents,(SELECT sale_cents FROM pr_manual_prices WHERE id=products.id) AS sale_cents FROM products WHERE active=1 ORDER BY sort_order",
-  ).all();
-  return json({ products: p.results.map(row=>({...row,...holidayMeta(row)})), holiday_sale_active: holidayIsActive() });
+import { json } from "../_lib.js";
+import { catalogue, shopifyConfig } from "../_shopify.js";
+
+export async function onRequestGet({ env, request }) {
+  const config = shopifyConfig(env);
+  if (!config) return json({ products: [], status: "unconfigured", cartEnabled: false });
+  try {
+    const products = await catalogue(config, env, request);
+    return json({ products, status: "ready", cartEnabled: config.cartEnabled });
+  } catch {
+    return json({ products: [], status: "offline", cartEnabled: false }, 503);
+  }
 }
