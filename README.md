@@ -58,3 +58,23 @@ References
 - [Shopify Storefront API setup](https://shopify.dev/docs/storefronts/headless/building-with-the-storefront-api/getting-started)
 - [Shopify Storefront API cart guide](https://shopify.dev/docs/storefronts/headless/building-with-the-storefront-api/cart/manage)
 - [Shopify test orders](https://help.shopify.com/en/manual/checkout-settings/test-orders)
+
+## Troubleshoot a Preview catalogue outage
+
+1. Confirm the variables are on the **Preview** environment for the deployment under test. Paste the mapping as a single JSON object. Console keys use product GIDs and accessory keys use variant GIDs. Keep both purchasing flags off.
+2. From a trusted shell with the same Preview credentials already loaded, run `node scripts/check-shopify.mjs`. To load a local, gitignored environment file instead, run `node --env-file=.dev.vars scripts/check-shopify.mjs`. This sends only `query PocketRetroShop { shop { name } }`, independently of catalogue mappings. It prints only sanitized diagnostics and returns a nonzero exit code on failure.
+3. In the Pages dashboard, open Logs for the **new branch Preview deployment**, then request its `/api/products` once. Filter for `shopify-storefront`. During an upstream catalogue failure on a browse-only branch Preview, the Worker runs the same independent shop query, using that deployment's configured private token. The immutable URL of an older deployment will still run the older bundle.
+
+| Log category | What to check |
+| --- | --- |
+| `configuration` | Inspect the named setting in Preview. Verify a bare Shopify hostname, a private Storefront secret, and valid, unique GIDs of the expected kinds. |
+| `http_auth` or `graphql_auth` | Confirm the token is private Storefront, belongs to the configured store and grants the Storefront scopes above. A successful shop probe alongside a catalogue auth failure points to catalogue access or scopes. |
+| `graphql` | If the shop probe succeeds, investigate the catalogue operation independently. The log intentionally excludes Shopify's raw error messages. |
+| `unavailable_nodes` | Missing nodes are skipped. All drafts can produce an empty catalogue with `status: "ready"`. |
+| `version_mismatch`, `http`, `http_redirect`, `invalid_response`, `network`, `timeout` | Check the served API version, HTTP status if present, Shopify connectivity and correct store hostname. Redirects are rejected before forwarding credentials. |
+
+### Isolate Preview D1
+
+The current `wrangler.toml` default `DB` binding names the production database. The Shopify catalogue and probe use no D1 calls. Contact and legacy admin functions can still use `DB`, so avoid exercising those flows while Preview shares production D1.
+
+Create an empty D1 database dedicated to Preview. Apply only the repository schema and synthetic fixtures to it. Set `DB` in the Pages **Preview** environment to that database. If Wrangler configuration controls deployment bindings, declare a separate `[[env.preview.d1_databases]]` entry with binding `DB` and the new database name and ID, leaving the production binding intact. Verify the effective binding on a fresh Preview deployment before testing contact or admin. Keep Cloudflare Access protecting admin routes. Do not copy customer data or order history into Preview.

@@ -3,46 +3,102 @@ import { accessories, colours, editions, imageURL } from "../public/catalogue.js
 export const variantIdPattern = /^gid:\/\/shopify\/ProductVariant\/\d+$/;
 const productIdPattern = /^gid:\/\/shopify\/Product\/\d+$/;
 
+export const storefrontVersion = "2026-04";
+export const shopQuery = `query PocketRetroShop { shop { name } }`;
+
 export class CommerceError extends Error {
-  constructor(message, status) {
+  constructor(message, status, diagnostic) {
     super(message);
     this.status = status;
+    this.diagnostic = diagnostic;
   }
 }
 
+export function logShopify(operation, category, details = {}) {
+  // Callers supply fixed labels, numeric statuses/counts, or a validated API version.
+  // Never log request objects, upstream bodies, GraphQL messages or variables.
+  console[category === "ok" ? "info" : "warn"](JSON.stringify({
+    service: "shopify-storefront", apiVersion: storefrontVersion, operation, category, ...details,
+  }));
+}
+
 export function shopifyConfig(env) {
-  const domain = env.SHOPIFY_STORE_DOMAIN?.trim().toLowerCase();
-  if (!domain || !/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(domain) || !env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN?.trim())
-    return null;
+  const domain = typeof env.SHOPIFY_STORE_DOMAIN === "string" ? env.SHOPIFY_STORE_DOMAIN.trim().toLowerCase() : "";
+  const token = typeof env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN === "string" ? env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN.trim() : "";
+  if (!/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(domain) || !token) return null;
   return {
     domain,
-    token: env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN.trim(),
+    token,
     cartEnabled: env.SHOPIFY_CART_ENABLED === "true",
     purchasingEnabled: env.SHOPIFY_PURCHASING_ENABLED === "true",
   };
 }
 
+function upstreamFailure(operation, category, details) {
+  logShopify(operation, category, details);
+  return new CommerceError("Shopify is temporarily unavailable. Please try again.", 502, category);
+}
+
+function onlyMissingCatalogueNodes(result) {
+  return Array.isArray(result.data?.nodes) && result.errors.every(error => {
+    const [field, index] = Array.isArray(error?.path) ? error.path : [];
+    return field === "nodes" && Number.isInteger(index) && index >= 0 &&
+      result.data.nodes[index] === null &&
+      ["NOT_FOUND", "RESOURCE_NOT_FOUND"].includes(error.extensions?.code);
+  });
+}
+
 export async function storefront(config, request, query, variables) {
+  const operation = query === catalogueQuery ? "catalogue" : query === shopQuery ? "shop" : "cart";
+  const headers = {
+    "content-type": "application/json",
+    "Shopify-Storefront-Private-Token": config.token,
+  };
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (ip) headers["Shopify-Storefront-Buyer-IP"] = ip;
+  const signal = AbortSignal.timeout(8000);
+  let response;
   try {
-    const headers = {
-      "content-type": "application/json",
-      "Shopify-Storefront-Private-Token": config.token,
-    };
-    const ip = request.headers.get("CF-Connecting-IP");
-    if (ip) headers["Shopify-Storefront-Buyer-IP"] = ip;
-    const response = await fetch(`https://${config.domain}/api/2026-04/graphql.json`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ query, variables }),
-      redirect: "error",
-      signal: AbortSignal.timeout(8000),
+    response = await fetch(`https://${config.domain}/api/${storefrontVersion}/graphql.json`, {
+      method: "POST", headers, body: JSON.stringify({ query, variables }), redirect: "manual", signal,
     });
-    if (!response.ok) throw Error();
-    const result = await response.json();
-    if (!result.data || result.errors?.length) throw Error();
-    return result.data;
   } catch {
-    throw new CommerceError("Shopify is temporarily unavailable. Please try again.", 502);
+    throw upstreamFailure(operation, signal.aborted ? "timeout" : "network");
+  }
+  if (!response.ok) {
+    const category = [401, 403].includes(response.status) ? "http_auth"
+      : response.status >= 300 && response.status < 400 ? "http_redirect" : "http";
+    throw upstreamFailure(operation, category, { status: response.status });
+  }
+  const servedVersion = response.headers.get("x-shopify-api-version");
+  if (servedVersion && /^\d{4}-(01|04|07|10)$/.test(servedVersion) && servedVersion !== storefrontVersion)
+    logShopify(operation, "version_mismatch", { servedVersion });
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw upstreamFailure(operation, signal.aborted ? "timeout" : "invalid_response");
+  }
+  if (result?.errors?.length) {
+    if (operation !== "catalogue" || !onlyMissingCatalogueNodes(result)) {
+      const denied = result.errors.some(error => ["ACCESS_DENIED", "FORBIDDEN", "UNAUTHORIZED"].includes(error?.extensions?.code));
+      throw upstreamFailure(operation, denied ? "graphql_auth" : "graphql", { errorCount: result.errors.length });
+    }
+    logShopify(operation, "unavailable_nodes", { errorCount: result.errors.length });
+  }
+  if (!result?.data || (operation === "catalogue" && !Array.isArray(result.data.nodes)) ||
+      (operation === "shop" && typeof result.data.shop?.name !== "string"))
+    throw upstreamFailure(operation, "invalid_response");
+  return result.data;
+}
+
+export async function probeShop(config, request) {
+  try {
+    await storefront(config, request, shopQuery);
+    logShopify("shop", "ok");
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -72,19 +128,25 @@ export function cadCents(price) {
   return Number.isSafeInteger(cents) ? cents : null;
 }
 
+export function parseProductMappings(value) {
+  const mappings = typeof value === "string" ? JSON.parse(value || "{}") : value ?? {};
+  if (!mappings || typeof mappings !== "object" || Array.isArray(mappings)) throw Error("Expected a mapping object");
+  for (const [key, id] of Object.entries(mappings)) {
+    const valid = typeof id === "string" && (Object.hasOwn(editions, key) ? productIdPattern.test(id)
+      : Object.hasOwn(accessories, key) && variantIdPattern.test(id));
+    if (!valid) throw Error("Invalid mapping entry");
+  }
+  if (new Set(Object.values(mappings)).size !== Object.keys(mappings).length) throw Error("Duplicate mapping ID");
+  return mappings;
+}
+
 export async function catalogue(config, env, request) {
   let mappings;
   try {
-    mappings = JSON.parse(env.SHOPIFY_PRODUCT_IDS || "{}");
-    if (!mappings || typeof mappings !== "object" || Array.isArray(mappings)) throw Error();
-    for (const [key, id] of Object.entries(mappings)) {
-      const valid = Object.hasOwn(editions, key) ? productIdPattern.test(id)
-        : Object.hasOwn(accessories, key) && variantIdPattern.test(id);
-      if (!valid) throw Error();
-    }
-    if (new Set(Object.values(mappings)).size !== Object.keys(mappings).length) throw Error();
+    mappings = parseProductMappings(env.SHOPIFY_PRODUCT_IDS);
   } catch {
-    throw new CommerceError("Shopify catalogue configuration is unavailable.", 503);
+    logShopify("catalogue", "configuration", { setting: "SHOPIFY_PRODUCT_IDS" });
+    throw new CommerceError("Shopify catalogue configuration is unavailable.", 503, "configuration");
   }
   const ids = Object.values(mappings);
   if (!ids.length) return [];
@@ -92,12 +154,12 @@ export async function catalogue(config, env, request) {
   const products = [];
   for (const [key, id] of Object.entries(mappings)) {
     const node = nodes.find(item => item?.id === id);
-    if (!node) continue;
+    if (!node || (Object.hasOwn(editions, key) && !Array.isArray(node.variants?.nodes))) continue;
     const edition = editions[key];
     if (edition) {
       for (const colour of edition.colours) {
         const [label, , image] = colours[colour];
-        const matches = node.variants.nodes.filter(variant => variant.selectedOptions.some(option =>
+        const matches = node.variants.nodes.filter(variant => variant?.selectedOptions?.some(option =>
           /^(color|colour)$/i.test(option.name.trim()) && option.value.trim().toLowerCase() === label.toLowerCase()));
         // Ambiguous colour mappings require a catalogue correction before sale.
         if (matches.length !== 1) continue;

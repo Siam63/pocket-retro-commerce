@@ -199,3 +199,71 @@ test("checkout, CSRF, unavailable lines, expired carts and legacy routes fail sa
   assert.match(expired.headers.get("set-cookie"), /Max-Age=0/);
   for (const handler of [legacyCheckout, legacyCreate, legacyCapture]) assert.equal(handler().status, 410);
 });
+
+test("mapping rejects malformed, duplicate and wrong-kind IDs before sending Shopify a request", async t => {
+  const fetch = t.mock.method(globalThis, "fetch");
+  const log = t.mock.method(console, "warn", () => {});
+  const request = new Request(origin + "/api/products");
+  for (const bad of ['{"lite":', { lite: [productId(1)] }, { lite: variantId(1) },
+    { lite: productId(1), dual: productId(1) }, { bundle: productId(1) }, { other: variantId(1) }]) {
+    assert.equal((await getProducts({ request, env: { ...env, SHOPIFY_PRODUCT_IDS: bad } })).status, 503);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+  assert.ok(log.mock.calls.every(call => JSON.parse(call.arguments[0]).category === "configuration"));
+});
+
+test("unpublished node errors do not discard other listings or expose upstream content", async t => {
+  const log = t.mock.method(console, "warn", () => {});
+  t.mock.method(globalThis, "fetch", async () => Response.json({
+    data: { nodes: [null, catalogueNodes[1], null, null] },
+    errors: [
+      { path: ["nodes", 0], extensions: { code: "NOT_FOUND" }, message: "fixture-sensitive" },
+      { path: ["nodes", 2], extensions: { code: "RESOURCE_NOT_FOUND" }, message: "fixture-sensitive" },
+    ],
+  }));
+  const response = await getProducts({
+    request: new Request(origin + "/api/products"),
+    env: { ...env, SHOPIFY_PRODUCT_IDS: JSON.parse(env.SHOPIFY_PRODUCT_IDS) },
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).products.length, 3);
+  assert.match(log.mock.calls[0].arguments[0], /unavailable_nodes/);
+  assert.doesNotMatch(log.mock.calls[0].arguments[0], /fixture-sensitive/);
+});
+
+test("Preview diagnostics independently probe shop and separate failure categories without leaking data", async t => {
+  const warning = t.mock.method(console, "warn", () => {});
+  const info = t.mock.method(console, "info", () => {});
+  const request = new Request("https://fixture.pages.dev/api/products");
+  const preview = { ...env, SHOPIFY_CART_ENABLED: "false", SHOPIFY_PURCHASING_ENABLED: "false", CF_PAGES_BRANCH: "preview" };
+  for (const [category, failCatalogue] of [
+    ["http_auth", () => new Response("fixture-sensitive", { status: 401 })],
+    ["http_redirect", () => new Response(null, { status: 302, headers: { location: "https://external.example" } })],
+    ["graphql_auth", () => Response.json({ errors: [{ message: "fixture-sensitive", extensions: { code: "ACCESS_DENIED" } }] })],
+    ["graphql", () => Response.json({ errors: [{ message: "fixture-sensitive" }] })],
+    ["invalid_response", () => new Response("fixture-sensitive")],
+    ["network", () => { throw new Error("fixture-sensitive"); }],
+  ]) {
+    const fetch = t.mock.method(globalThis, "fetch", async (url, options) => {
+      const payload = JSON.parse(options.body);
+      assert.equal(options.redirect, "manual");
+      if (payload.query.includes("PocketRetroCatalogue")) return failCatalogue();
+      assert.equal(payload.query, "query PocketRetroShop { shop { name } }");
+      assert.equal(payload.variables, undefined);
+      assert.equal(options.headers["Shopify-Storefront-Private-Token"], preview.SHOPIFY_STOREFRONT_PRIVATE_TOKEN);
+      return Response.json({ data: { shop: { name: "fixture-sensitive" } } });
+    });
+    let pending;
+    const response = await getProducts({ request, env: preview, waitUntil: promise => { pending = promise; } });
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { products: [], status: "offline", cartEnabled: false });
+    assert.equal(await pending, true);
+    assert.equal(fetch.mock.callCount(), 2);
+    const lastWarning = warning.mock.calls.at(-1).arguments[0];
+    const lastInfo = info.mock.calls.at(-1).arguments[0];
+    assert.equal(JSON.parse(lastWarning).category, category);
+    assert.equal(JSON.parse(lastInfo).category, "ok");
+    assert.doesNotMatch(lastWarning + lastInfo, /fixture-sensitive|fixture-only/);
+    fetch.mock.restore();
+  }
+});
