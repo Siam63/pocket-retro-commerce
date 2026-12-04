@@ -120,7 +120,7 @@ test("the storefront waits for verification and ignores stale responses", async 
   const afterVoucher = runTimer();
   pending[1]({ subtotal_cents: 9948, shipping_cents: 1000, voucher_cents: 500 });
   await afterVoucher;
-  assert.match(preview.textContent, /Referral discount: \$5\.00 CAD.*Estimated subtotal: \$99\.48 CAD.*Estimated shipping: \$10\.00 CAD/);
+  assert.match(preview.textContent, /Voucher discount: \$5\.00 CAD.*Estimated subtotal: \$99\.48 CAD.*Estimated shipping: \$10\.00 CAD/);
   pending[0]({ subtotal_cents: 10448, shipping_cents: 0, voucher_cents: 0 });
   await beforeVoucher;
   assert.match(preview.textContent, /Estimated shipping: \$10\.00 CAD/);
