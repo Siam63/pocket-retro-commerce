@@ -50,10 +50,17 @@ export function dateRange(period,now=new Date()){
  const offset=fmt.formatToParts(new Date(d.getTime()+5*3600000)).find(p=>p.type==="timeZoneName").value.slice(3);
  return {start:midnight.replace("Z",offset),end:now.toISOString()};
 }
+async function boundedFetch(url,options){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),12000);
+ try{return await fetch(url,{...options,redirect:"manual",signal:controller.signal});}
+ catch(e){throw Error(e?.name==="AbortError"?"transport_timeout":"transport_failure");}
+ finally{clearTimeout(timer);}
+}
 async function gql(url,headers,query,variables){
- const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify({query,variables}),redirect:"error",signal:AbortSignal.timeout(12000)});
- if(!r.ok)throw Error("Upstream HTTP "+r.status);
- const j=await r.json();if(j.errors?.length||!j.data)throw Error("Upstream query failed");return j.data;
+ const r=await boundedFetch(url,{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify({query,variables})});
+ if(!r.ok)throw Error("upstream_http_"+r.status);
+ const j=await r.json();if(j.errors?.length||!j.data)throw Error("upstream_graphql_error");return j.data;
 }
 // Cache only in the current Worker isolate. Never return or log credentials.
 let tokenCache=null;
@@ -66,8 +73,8 @@ export async function shopifyToken(env){
  const entry={domain,id,secret,expires:0};
  tokenCache=entry;
  entry.pending=(async()=>{
-  const r=await fetch("https://"+domain+"/admin/oauth/access_token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"},body:new URLSearchParams({grant_type:"client_credentials",client_id:id,client_secret:secret}),redirect:"error",signal:AbortSignal.timeout(12000)});
-  if(!r.ok)throw Error("Shopify authentication failed");
+  const r=await boundedFetch("https://"+domain+"/admin/oauth/access_token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"},body:new URLSearchParams({grant_type:"client_credentials",client_id:id,client_secret:secret})});
+  if(!r.ok)throw Error("shopify_auth_http_"+r.status);
   const result=await r.json();
   if(typeof result.access_token!=="string"||!result.access_token||!Number.isFinite(Number(result.expires_in))||Number(result.expires_in)<=60)throw Error("Invalid Shopify token response");
   const scopes=new Set(String(result.scope||"").split(",").map(s=>s.trim()));
@@ -122,7 +129,14 @@ export default {async fetch(req,env){
  const period=url.searchParams.get("period")||"today";if(!["today","week","month","year"].includes(period))return json({error:"Invalid period"},400);
  const range=dateRange(period);const results=await Promise.allSettled([sales(env,range),inventory(env),traffic(env,range)]);
  const data={range,updatedAt:new Date().toISOString()};
- ["sales","inventory","traffic"].forEach((k,i)=>data[k]=results[i].status==="fulfilled"?{status:"ready",data:results[i].value}:{status:"unavailable"});
+ ["sales","inventory","traffic"].forEach((k,i)=>{
+ const result=results[i];
+ if(result.status==="fulfilled"){data[k]={status:"ready",data:result.value};return;}
+ const message=result.reason?.message||"";
+ const code=/^(transport_timeout|transport_failure|upstream_http_[0-9]{3}|shopify_auth_http_[0-9]{3}|upstream_graphql_error|Shopify not configured|Invalid Shopify token response|Unexpected Shopify permissions|Cloudflare not configured|Zone unavailable)$/.test(message)?message:"processing_error";
+ console.warn("SOURCE_UNAVAILABLE",k,code);
+ data[k]={status:"unavailable"};
+ });
  return json(data);
  }
  if(url.pathname.startsWith("/api/"))return json({error:"Not found"},404);
