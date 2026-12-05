@@ -302,7 +302,11 @@ export function initializeWorkspace(ui) {
           if (!row.received && !row.receipt_of && !row.receipt_recorded) {
             actions.append(action("Confirm receipt",() => showConfirmation(row,"receive")));
           }
-          actions.append(action("Reverse",() => showConfirmation(row,"reverse")));
+          if (row.received) {
+            actions.append(el("small","Reverse the receipt first."));
+          } else {
+            actions.append(action("Reverse",() => showConfirmation(row,"reverse")));
+          }
         }
         const status = row.reversal_of ? "Reversal" : row.reversed ? "Reversed" : row.receipt_of ? "Receipt" : row.received ? "Received" :
           row.receipt_recorded ? "Receipt reversed · replace purchase to receive again" : "Incoming";
