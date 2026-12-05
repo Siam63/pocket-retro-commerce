@@ -18,8 +18,17 @@ async function authorized(req,env){
  if(claims.email!==env.ACCESS_EMAIL)return deny("email");
  if(!(claims.exp>Date.now()/1000)||claims.nbf>Date.now()/1000)return deny("token_time");
  let response;
- try{response=await fetch(issuer+"/cdn-cgi/access/certs",{redirect:"error",signal:AbortSignal.timeout(5000)});}catch{return deny("jwks_fetch");}
- if(!response.ok)return deny("jwks_http");
+ try{
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),12000);
+  try{response=await fetch(issuer+"/cdn-cgi/access/certs",{redirect:"manual",signal:controller.signal});}
+  finally{clearTimeout(timer);}
+ }catch(e){
+  const name=e?.name;
+  return deny(name==="AbortError"||name==="TimeoutError"?"jwks_timeout":name==="TypeError"?"jwks_type_error":"jwks_network_error");
+ }
+ if(response.status>=300&&response.status<400)return deny("jwks_redirect");
+ if(!response.ok)return deny("jwks_http_"+response.status);
  const {keys}=await response.json();
  if(!Array.isArray(keys))return deny("jwks_format");
  const jwk=keys.find(k=>k.kid===header.kid);
