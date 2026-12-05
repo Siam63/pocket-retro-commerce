@@ -75,8 +75,12 @@ export async function procurementApi(req, db, actor, path, reply) {
       SELECT ? || id,sku,?,?,?,id FROM procurement p
       WHERE id=? AND p.reversal_of IS NULL AND (?=0 OR (p.receipt_of IS NULL AND p.purchase_day<=?))
         AND NOT EXISTS(SELECT 1 FROM procurement v WHERE v.reversal_of=p.id)
-      ON CONFLICT DO NOTHING`).bind(prefix,day,JSON.stringify({ reason }),actor,body.id,Number(received),day).run();
-    return saved.meta.changes ? reply({ ok:true },201) : reply({ error:"Purchase or receipt is unavailable for this action." },409);
+        AND (?=1 OR p.receipt_of IS NOT NULL OR NOT EXISTS(
+          SELECT 1 FROM procurement r WHERE r.receipt_of=p.id
+            AND NOT EXISTS(SELECT 1 FROM procurement v WHERE v.reversal_of=r.id)
+        ))
+      ON CONFLICT DO NOTHING`).bind(prefix,day,JSON.stringify({ reason }),actor,body.id,Number(received),day,Number(received)).run();
+    return saved.meta.changes ? reply({ ok:true },201) : reply({ error:"Purchase or receipt is unavailable for this action. Reverse an active receipt before reversing its purchase." },409);
   } catch (error) {
     if (error instanceof InputError) return reply({ error:error.message },error.cause || 400);
     console.warn("PROCUREMENT_UNAVAILABLE","operation");

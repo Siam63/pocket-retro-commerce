@@ -121,8 +121,10 @@ test("purchase records are append-only, receipt confirmation is unique, and valu
   assert.equal(local.valuation,700);
   assert.equal(local.incoming,0);
   assert.equal(unknown.valuation,null);
+  assert.equal((await procurement("/reverse",{ id:1,reason:"Incorrect purchase" })).status,409);
   assert.equal((await procurement("/reverse",{ id:2,reason:"Incorrect delivery" })).status,201);
   assert.equal(inventoryValuation(await procurementRows(db),stock)[0].valuation,null);
+  assert.equal((await procurement("/reverse",{ id:1,reason:"Replace purchase" })).status,201);
   assert.throws(() => sql.exec("DELETE FROM procurement"),/append-only/);
 });
 
