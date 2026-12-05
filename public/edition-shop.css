@@ -1,11 +1,11 @@
-/* Pocket Retro three-edition selection. Same navy gradient palette. */
+/* Pocket Retro Standard / Dual RAM edition selection. Same navy gradient palette. */
 #colours,#pr-bundle-offer{display:none!important}
 .pr-edition-shop{scroll-margin-top:105px;margin-bottom:88px}
 .pr-ed-head{max-width:780px;margin-bottom:24px}
 .pr-ed-head>span{font-size:11px;letter-spacing:.18em;color:#80bfff;font-weight:850}
 .pr-ed-head h2{font-size:clamp(32px,4.8vw,54px);line-height:1.08;letter-spacing:-.05em;color:#f7fbff;margin:10px 0 14px}
 .pr-ed-head p{color:#b7cee8;line-height:1.65}
-.pr-ed-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.pr-ed-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
 .pr-ed-tabs button{display:flex;flex-direction:column;align-items:flex-start;gap:9px;text-align:left;padding:22px;border:1px solid #4c739b;background:linear-gradient(145deg,#152d4b,#0b1d35);border-radius:18px;color:#fff;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
 .pr-ed-tabs button[aria-pressed=true]{border-color:#8cc7ff;background:linear-gradient(150deg,#214e78,#102743);box-shadow:0 0 0 2px #5c9be52d}
 .pr-ed-tabs button:hover{transform:translateY(-3px);border-color:#8cc7ff}
@@ -32,7 +32,7 @@
 .pr-ed-buy{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:22px}
 .pr-ed-buy strong{font-size:28px;color:#fff;letter-spacing:-.03em}.pr-ed-buy button:disabled{opacity:.5;cursor:not-allowed}
 #pr-ed-message{font-size:12px;line-height:1.5;color:#a9c3df;margin-top:13px}
-.pr-ed-comparison{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+.pr-ed-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
 .pr-ed-comparison div{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:17px;background:#112643;border:1px solid #537ca362}
 .pr-ed-comparison strong{color:#fff}.pr-ed-comparison span{color:#b8cce6;font-size:13px;line-height:1.5}
 .pr-ed-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:22px;background:linear-gradient(140deg,#0c213d,#122f51);border:1px solid #5681b36e;border-radius:17px;overflow:hidden;padding:18px}
@@ -58,9 +58,11 @@
 .pr-ed-fan-favourite{position:absolute;z-index:2;top:-12px;right:12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:6px 10px;border:1px solid #f6d68a;border-radius:999px;background:linear-gradient(135deg,#fbc35b,#f6a743);color:#33210a;font-size:10px;font-weight:900;line-height:1;letter-spacing:.015em;box-shadow:0 5px 14px #010c224f;pointer-events:none}
 @media(max-width:460px){.pr-ed-fan-favourite{right:6px;font-size:9px;padding:6px 8px}.pr-ed-rating{gap:6px}}
 
-.pr-edition-shop [hidden]{display:none!important}
-.pr-ed-comparison-heading{margin-top:32px}
-.pr-ed-comparison ul{padding-left:1.2em;margin-bottom:0}
-.pr-ed-comparison li{margin:6px 0;color:#b8cde8}
-#pr-ed-photo-empty{color:#b8cde8}
-@media(max-width:700px){.pr-ed-tabs,.pr-ed-comparison{grid-template-columns:1fr}}
+.pr-ed-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.pr-ed-tabs button { min-width: 0; }
+#pr-ed-photo-empty { margin: auto; padding: 2rem; text-align: center; }
+#pr-edition-shop [hidden] { display: none !important; }
+@media (max-width: 600px) {
+  .pr-ed-tabs { grid-template-columns: 1fr; }
+}
+.pr-ed-position { color: #c0d9fa; font-size: .75rem; font-weight: 700; }

@@ -1,173 +1,161 @@
-import { colours, editions, imageURL, money, consoleImage } from './catalogue.js';
+import { colours, editions, consoleImage, localConsoleSources, money } from "./catalogue.js";
 
-const $ = selector => document.querySelector(selector);
-let current = 'standard';
-let colour = editions[current].colours[0];
-let catalogue = { products: [], status: 'loading', cartEnabled: false };
-let addToCart;
-
-export function installEditionShop(add) {
-  addToCart = add;
-  const section = document.createElement('section');
-  section.id = 'pr-edition-shop';
-  section.className = 'pr-edition-shop';
-  section.innerHTML = `
-    <div class="pr-ed-head"><span>CHOOSE YOUR R36S</span><h2>Three editions. Your favourite colour.</h2>
-    <p>Choose an edition and explore its colours.</p></div>
-    <div class="pr-ed-tabs" role="group" aria-label="R36S edition">
-      ${Object.entries(editions).map(([id, edition]) => `
-        <button type="button" data-edition="${id}" aria-pressed="false"><strong>${edition.name}</strong>
-        <small>${edition.position}</small><em></em></button>`).join('')}
-    </div>
-    <div class="pr-ed-layout">
-      <div class="pr-ed-photo"><span id="pr-ed-tag"></span><img id="pr-ed-image" loading="lazy" hidden>
-      <p id="pr-ed-photo-empty" hidden>Photo coming soon</p></div>
-      <div class="pr-ed-panel"><div id="pr-ed-kicker"></div><h3 id="pr-ed-title"></h3>
-        <div id="pr-ed-rating" class="pr-ed-rating" role="img"><span class="pr-ed-rating-stars" aria-hidden="true">★★★★★</span>
-        <strong class="pr-ed-rating-score"></strong><span class="pr-ed-rating-count"></span></div>
-        <p id="pr-ed-specs"></p>
-        <div class="pr-ed-select-label">Colour <strong id="pr-ed-colour"></strong></div>
+(() => {
+  'use strict';
+  const $ = q => document.querySelector(q);
+  const create = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+  const state = {edition:'standard',colour:'black',bundle:false,products:[],inventory:"loading"};
+  // Explicit SKU mapping for the existing D1 catalogue. Draft Shopify products have no legacy ID.
+  const stockIds = {
+    standard: { black:"tblack",white:"white",purple:"purple" },
+    dual: { black:"black-dual",white:"white-dual",purple:"purple-dual",blue:"blue-dual",
+      green:"green-dual",red:"red-dual","lake-blue":"lake-blue-dual" }
+  };
+  function selected() {
+    const id = stockIds[state.edition]?.[state.colour];
+    return state.products.find(product => product.id === id) || null;
+  }
+  function choose(edition,colour) {
+    state.edition = edition;
+    const supported = editions[edition].colours;
+    state.colour = supported.includes(colour) ? colour : supported[0];
+    render();
+  }
+  function install() {
+    if ($('#pr-edition-shop') || !$('#shop')) return;
+    const section = create('section','pr-edition-shop');
+    section.id = 'pr-edition-shop';
+    section.innerHTML = `
+      <div class="pr-ed-head"><span>CHOOSE YOUR R36S</span><h2>Three editions. Your favourite colour.</h2>
+      <p>Compare the announced editions and shop the stock currently available below.</p></div>
+      <div class="pr-ed-tabs" role="group" aria-label="R36S edition">
+        ${Object.entries(editions).map(([key,edition]) => `<button type="button" data-edition="${key}" aria-pressed="${key === state.edition}">
+          <strong>${edition.name}</strong><span class="${key === "dual" ? "pr-ed-fan-favourite" : "pr-ed-position"}">${edition.position}</span><em>${money(edition.price)}</em>
+        </button>`).join("")}
+      </div>
+      <div class="pr-ed-layout">
+        <div class="pr-ed-photo"><span id="pr-ed-tag">STANDARD EDITION</span><img id="pr-ed-image" alt="" loading="lazy" decoding="async" hidden><p id="pr-ed-photo-empty" hidden>Variant photo pending</p></div>
+        <div class="pr-ed-panel"><div id="pr-ed-kicker">STANDARD EDITION</div><h3 id="pr-ed-title">Choose your colour</h3>
+        <div id="pr-ed-rating" class="pr-ed-rating" role="img" aria-label="4.8 out of 5 stars based on 47 ratings"><span class="pr-ed-rating-stars pr-ed-rating-stars-standard" aria-hidden="true">★★★★★</span><strong class="pr-ed-rating-score">4.8</strong><span class="pr-ed-rating-count">(47)</span></div>
+        <p id="pr-ed-specs">Loading live inventory…</p><div class="pr-ed-select-label">Colour: <strong id="pr-ed-colour"></strong></div>
         <div id="pr-ed-swatches" class="pr-ed-swatches" role="group" aria-label="Console colour"></div>
         <p id="pr-ed-stock" role="status"></p>
-        <label class="pr-ed-bundle" hidden><input id="pr-ed-bundle" type="checkbox">
-          <span><b>Add carrying case + 2 screen protectors</b><small id="pr-ed-bundle-price"></small></span>
-        </label>
+        <label class="pr-ed-bundle"><input id="pr-ed-bundle" type="checkbox"><span><b>Carrying case + 2 screen protectors</b><small>Just $10 more · Save $4.99</small></span></label>
         <div class="pr-ed-buy"><strong id="pr-ed-price">—</strong><button class="primary" id="pr-ed-add" type="button" disabled>Add to cart</button></div>
-        <p id="pr-ed-message" role="status"></p>
+        <p id="pr-ed-message" role="status">Live stock and final prices are verified at checkout.</p></div>
       </div>
-    </div>
-    <h3 class="pr-ed-comparison-heading">Compare R36S editions</h3>
-    <div class="pr-ed-comparison">
-      ${Object.values(editions).map(edition => `<div><strong>${edition.name}</strong>
-        <ul>${edition.features.map(feature => `<li>${feature}</li>`).join('')}<li>${edition.colours.length} colours</li></ul></div>`).join('')}
-    </div>
       <div class="pr-ed-feature pr-dual-explainer" id="pr-ed-dual-feature" hidden>
-        <div class="pr-dual-explainer__head"><span>UNDER THE SHELL</span><h3>What does Dual RAM mean?</h3><p>Dual RAM refers to two RAM chips on the circuit board. The example below shows where the chips sit on an R36S board.</p></div>
+        <div class="pr-dual-explainer__head"><span>UNDER THE SHELL</span><h3>What does Dual RAM mean?</h3><p>This edition uses two RAM chips on its circuit board. Here is the board layout shown in your hardware reference.</p></div>
         <div class="pr-dual-explainer__grid">
-          <figure><img src="/images/dual-ram-board-reference.webp" alt="R36S circuit board with two RAM chips stacked on the left side of the processor" loading="lazy"><figcaption><strong>Two RAM chips</strong><span>Visible together next to the processor on this example board.</span></figcaption></figure>
+          <figure><img src="/images/dual-ram-board-reference.webp" alt="R36S circuit board with two RAM chips stacked on the left side of the processor" loading="lazy"><figcaption><strong>Two RAM chips</strong><span>Visible together in the upper-left area of the motherboard.</span></figcaption></figure>
           <figure><img src="/images/dual-ram-chip-promo.webp" alt="Dual RAM Edition R36S promotional illustration showing its dual-chip board design" loading="lazy"><figcaption><strong>ArkOS 2.0 · Dual RAM Edition</strong><span>Illustrative promotional image; internal components are shown for explanation.</span></figcaption></figure>
         </div>
-        <p class="pr-dual-explainer__note">The supplier advertises a V30 motherboard for this edition. The board shown above illustrates chip placement.</p>
+        <p class="pr-dual-explainer__note">Dual RAM describes the two RAM chips fitted to the motherboard, not two removable memory-card slots. Confirm the exact supplied hardware on arrival.</p>
       </div>
-    <p class="pr-ed-disclaimer">Storage capacity and any included game licences are pending verification.</p>`;
-  $('#shop').before(section);
-  section.querySelectorAll('[data-edition]').forEach(button => {
-    button.addEventListener('click', () => selectEdition(button.dataset.edition));
-  });
-  $('#pr-ed-add').addEventListener('click', async () => {
-    const product = selected();
-    if (!product || $('#pr-ed-add').disabled) return;
-    $('#pr-ed-add').disabled = true;
-    const bundle = $('#pr-ed-bundle').checked ? availableBundle() : undefined;
-    const result = await addToCart(product, bundle);
-    renderSelection();
-    if (result && selected()?.id === product.id) $('#pr-ed-message').textContent = result;
-  });
-  window.addEventListener('pr:select-colour', event => {
-    const value = event.detail?.colour;
-    if (!Object.hasOwn(colours, value)) return;
-    colour = value;
-    const requested = event.detail?.edition;
-    if (Object.hasOwn(editions, requested) && editions[requested].colours.includes(value)) selectEdition(requested);
-    else selectEdition(editions[current].colours.includes(value) ? current : 'dual');
-  });
-  renderEditionShop(catalogue);
-}
-
-function availableBundle() {
-  return catalogue.products.find(product => product.accessory === 'bundle' && product.available);
-}
-
-function selected() {
-  return catalogue.products.find(product => product.edition === current && product.colour === colour);
-}
-
-function selectEdition(id) {
-  current = id;
-  if (!editions[id].colours.includes(colour)) colour = editions[id].colours[0];
-  const buttons = editions[id].colours.map(key => {
-    const [label, hex] = colours[key];
-    const button = document.createElement('button');
-    button.className = 'pr-ed-chip';
-    button.type = 'button';
-    button.dataset.colour = key;
-    button.style.setProperty('--dot', hex);
-    const dot = document.createElement('i');
-    dot.setAttribute('aria-hidden', 'true');
-    const text = document.createElement('span');
-    text.textContent = label;
-    button.append(dot, text);
-    button.addEventListener('click', () => {
-      colour = key;
-      renderSelection();
+      <p class="pr-ed-disclaimer">Product photos illustrate the console colours. Internal RAM-chip configuration depends on the edition you select. Game libraries can vary by supplied card.</p>`;
+    ($('#colours') || $('#shop')).before(section);
+    section.querySelectorAll('[data-edition]').forEach(button => {
+      button.addEventListener('click', () => choose(button.dataset.edition,state.colour));
     });
-    return button;
-  });
-  $('#pr-ed-swatches').replaceChildren(...buttons);
-  renderSelection();
-}
-
-function renderSelection() {
-  const edition = editions[current];
-  const product = selected();
-  const [label] = colours[colour];
-  document.querySelectorAll('#pr-edition-shop [data-edition]').forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.edition === current));
-  });
-  document.querySelectorAll('#pr-ed-swatches button').forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.colour === colour));
-  });
-  $('#pr-ed-colour').textContent = label;
-  $('#pr-ed-kicker').textContent = edition.position;
-  $('#pr-ed-tag').textContent = edition.name;
-  $('#pr-ed-title').textContent = edition.name + ' · ' + label;
-  $('#pr-ed-specs').textContent = edition.features.join(' · ');
-  const rating = $('#pr-ed-rating');
-  const dual = current === 'dual';
-  rating.hidden = current === 'lite';
-  const score = dual ? '5.0' : '4.8';
-  const count = dual ? 104 : 47;
-  rating.setAttribute('aria-label', `${score} out of 5 stars based on ${count} ratings`);
-  rating.querySelector('.pr-ed-rating-stars').classList.toggle('pr-ed-rating-stars-standard', !dual);
-  rating.querySelector('.pr-ed-rating-score').textContent = score;
-  rating.querySelector('.pr-ed-rating-count').textContent = `(${count})`;
-  $('#pr-ed-dual-feature').hidden = !dual;
-  const photo = $('#pr-ed-image');
-  const src = product ? imageURL(product.image) : consoleImage(current, colour);
-  photo.hidden = !src;
-  $('#pr-ed-photo-empty').hidden = Boolean(src);
-  if (src) {
-    photo.src = src;
-    photo.alt = label + ' R36S handheld';
-  } else {
-    photo.removeAttribute('src');
+    $('#pr-ed-bundle').addEventListener('change', e => {state.bundle=e.target.checked;render();});
+    $('#pr-ed-add').addEventListener('click',add);
+    document.querySelectorAll('a[href="#colours"],a[href="#pr-bundle-offer"]').forEach(a => a.href='#pr-edition-shop');
+    const nav = $('header nav');
+    if (nav && !nav.querySelector('a[href="#pr-edition-shop"]')) {
+      const a=create('a','','Editions');a.href='#pr-edition-shop';nav.prepend(a);
+    }
   }
-  const stock = $('#pr-ed-stock');
-  stock.dataset.available = String(Boolean(product?.available));
-  stock.textContent = product ? (product.available ? 'Available' : 'Sold out')
-    : catalogue.status === 'loading' ? 'Checking availability…'
-    : catalogue.status === 'offline' ? 'Unable to check live availability' : 'Currently unavailable';
-  const bundle = availableBundle();
-  const option = $('#pr-ed-bundle');
-  option.closest('label').hidden = !(bundle && catalogue.cartEnabled);
-  if (!bundle) option.checked = false;
-  $('#pr-ed-bundle-price').textContent = bundle ? money(bundle.price_cents) : '';
-  $('#pr-ed-price').textContent = money(product?.price_cents);
-  $('#pr-ed-add').disabled = !(product?.available && catalogue.cartEnabled);
-  $('#pr-ed-message').textContent = catalogue.cartEnabled
-    ? 'Shipping, discounts and final totals are confirmed at checkout.'
-    : 'Purchasing is paused while we prepare Shopify checkout.';
-}
-
-export function renderEditionShop(data) {
-  catalogue = data;
-  for (const button of document.querySelectorAll('#pr-edition-shop [data-edition]')) {
-    const id = button.dataset.edition;
-    const prices = data.products.filter(product => product.edition === id).map(product => product.price_cents);
-    const price = prices.length ? Math.min(...prices) : editions[id].price;
-    const prefix = !prices.length ? 'Planned price ' : prices.some(value => value !== price) ? 'From ' : '';
-    button.querySelector('em').textContent = prefix + money(price);
+  function render() {
+    if (!$('#pr-edition-shop')) return;
+    const p=selected(), a=state.products.find(x=>x.id==='bundle');
+    const edition=editions[state.edition], dual=state.edition==='dual';
+    document.querySelectorAll('#pr-edition-shop [data-edition]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.edition===state.edition)));
+    const chips=$('#pr-ed-swatches');chips.replaceChildren();
+    for (const key of edition.colours) {
+      const [label,hex]=colours[key];
+      const b=create('button','pr-ed-chip');b.type='button';b.style.setProperty('--dot',hex);
+      b.setAttribute('aria-pressed',String(state.colour===key));b.setAttribute('aria-label',label);b.title=label;
+      b.append(create('i'),create('span','',label));b.addEventListener('click',()=>choose(state.edition,key));chips.append(b);
+    }
+    const [label]=colours[state.colour];
+    $('#pr-ed-colour').textContent=label;
+    $('#pr-ed-kicker').textContent=edition.name.toUpperCase();
+    $('#pr-ed-tag').textContent=edition.name.toUpperCase();
+    $('#pr-ed-title').textContent=edition.name+' · '+label;
+    const rating=$('#pr-ed-rating');
+    rating.hidden=state.edition==='lite';
+    rating.setAttribute('aria-label', dual?'5 out of 5 stars based on 104 ratings':'4.8 out of 5 stars based on 47 ratings');
+    rating.querySelector('.pr-ed-rating-stars').classList.toggle('pr-ed-rating-stars-standard',!dual);
+    rating.querySelector('.pr-ed-rating-score').textContent=dual?'5.0':'4.8';
+    rating.querySelector('.pr-ed-rating-count').textContent=dual?'(104)':'(47)';
+    if(state.edition!=='lite' && ['purple','blue'].includes(state.colour))$('#pr-ed-title').append(create('span','pr-best-seller','Best Seller!'));
+    $('#pr-ed-specs').textContent=edition.features.join(' · ');
+    const img=$('#pr-ed-image'),url=consoleImage(state.edition,state.colour);
+    img.hidden=!url;
+    $('#pr-ed-photo-empty').hidden=Boolean(url);
+    if(url){
+      img.srcset=localConsoleSources(url);
+      img.sizes='(max-width: 700px) 92vw, 45vw';
+      img.src=url;
+      img.alt=label+' R36S colour reference';
+    }else{
+      img.removeAttribute('src');
+      img.removeAttribute('srcset');
+      img.alt='';
+    }
+    $('#pr-ed-dual-feature').hidden=!dual;
+    const stock=state.inventory==='ready' ? Math.max(0,Number(p?.stock||0)) : 0;
+    $('#pr-ed-stock').textContent=state.inventory==='loading'?'Checking current stock…':state.inventory==='unavailable'?'Unable to check live stock':
+      stock?stock+' AVAILABLE':p?'Sold out':'Not yet available to order';
+    $('#pr-ed-stock').dataset.available=String(Boolean(stock));
+    const bundleOk=!state.bundle||!!(a&&Number(a.price_cents)===1499&&Number(a.stock)>0);
+    $('#pr-ed-bundle').checked=state.bundle;
+    $('#pr-ed-bundle').disabled=!stock;
+    $('#pr-ed-price').textContent=stock?money(Number(p.price_cents)+(state.bundle?1000:0)):money(edition.price);
+    if(stock)window.PRHoliday?.decorateEdition($('#pr-ed-price'),p,state.bundle?1000:0);
+    const button=$('#pr-ed-add');button.disabled=!(p&&stock&&bundleOk);
+    button.textContent=!stock?'Unavailable':!bundleOk?'Bundle unavailable':'Add to cart';
+    $('#pr-ed-message').textContent=stock ? state.bundle&&!bundleOk?'The accessory bundle is currently out of stock.':
+      'Current stock price. Final totals are verified at checkout.' : 'Edition list price. See current stock for products you can order now.';
   }
-  if (!$('#pr-ed-swatches').children.length) selectEdition(current);
-  else renderSelection();
-}
+  async function refresh() {
+    try {
+      const r=await fetch('/api/products',{cache:'no-store'});
+      if(!r.ok)throw Error('Inventory unavailable');
+      const data=await r.json();if(!Array.isArray(data.products))throw Error('Invalid products response');
+      state.products=data.products;state.inventory='ready';render();
+    }catch {state.inventory='unavailable';render();}
+  }
+  async function add() {
+    const p=selected();if(!p||$('#pr-ed-add').disabled)return;
+    $('#pr-ed-add').disabled=true;
+    let issue='';
+    try {
+      if(typeof load!=='function'||typeof renderCart!=='function'||typeof cart==='undefined')throw Error('Cart unavailable');
+      await load();await refresh();
+      const device=products.find(x=>x.id===p.id),accessory=products.find(x=>x.id==='bundle');
+      if(state.inventory!=='ready'||!device||Number(cart[p.id]||0)>=Number(device.stock))throw Error('Selected console is sold out');
+      if(state.bundle&&(!accessory||Number(accessory.price_cents)!==1499||Number(cart.bundle||0)>=Number(accessory.stock)))throw Error('Accessory bundle is sold out');
+      cart[p.id]=Number(cart[p.id]||0)+1;
+      if(state.bundle)cart.bundle=Number(cart.bundle||0)+1;
+      renderCart();window.prNavigate ? window.prNavigate('/checkout') : $('#checkout')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+    }catch(e){issue=e.message||'Unable to add item';}
+    finally{render();if(issue)$('#pr-ed-message').textContent=issue;}
+  }
+  function init() {
+    install();render();refresh();
+    window.addEventListener('pr:select-colour',event=>{
+      const colour=event.detail?.colour;
+      if (!Object.hasOwn(colours,colour||'')) return;
+      choose(editions[state.edition].colours.includes(colour)?state.edition:'dual',colour);
+    });
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+    window.setInterval(()=>{if(!document.hidden)refresh();},90000);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();

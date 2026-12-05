@@ -94,14 +94,6 @@ body.pr-cart-opened{overflow:hidden}
 @keyframes pr-slide-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
 @keyframes pr-fade{from{opacity:0}to{opacity:1}}
 
-dialog.pr-cart-drawer{position:fixed;inset:0 0 0 auto;margin:0;padding:0;max-width:100vw;max-height:100dvh;border:0;border-left:1px solid #6899c647}
-dialog.pr-cart-drawer:not([open]){display:none}
-dialog.pr-cart-drawer::backdrop{background:#030914b7;backdrop-filter:blur(4px)}
-body:has(dialog.pr-cart-drawer[open]){overflow:hidden}
-.pr-cart-line-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.pr-remove-line{background:transparent;color:#b7d7ff;border:0;text-decoration:underline;padding:5px;cursor:pointer}
-.pr-drawer-item-body:only-child{grid-column:1/-1}
-.pr-shopify-message{min-height:1em}
-.pr-drawer-voucher form{background:none;border:0;padding:0;display:block}
-.pr-drawer-voucher form[hidden]{display:none}
-#pr-checkout-summary .pr-cart-totals{margin-top:16px}
+.pr-product-search { display: grid; gap: .35rem; max-width: 24rem; margin-block: .5rem; }
+.pr-search-status:empty { display: none; }
+#products .product[hidden] { display: none !important; }

@@ -1,11 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { colours, consoleImage } from "../public/catalogue.js";
-import { onRequestGet as getProducts } from "../functions/api/products.js";
+import { onRequestGet as getProducts } from "../functions/_shopify-products.js";
 import { onRequestGet as getCart, onRequestPost as postCart } from "../functions/api/cart.js";
-import { onRequestPost as legacyCheckout } from "../functions/api/checkout.js";
-import { onRequestPost as legacyCreate } from "../functions/api/paypal/create.js";
-import { onRequestPost as legacyCapture } from "../functions/api/paypal/capture.js";
 
 const domain = "shop.myshopify.com";
 const origin = "https://pocket-retro.test";
@@ -18,7 +15,7 @@ const env = {
   SHOPIFY_STORE_DOMAIN: domain,
   SHOPIFY_STOREFRONT_PRIVATE_TOKEN: "fixture-only",
   SHOPIFY_PRODUCT_IDS: JSON.stringify({ lite: productId(1), standard: productId(2), dual: productId(3), bundle: variantId(100) }),
-  SHOPIFY_CART_ENABLED: "true",
+  SHOPIFY_STOREFRONT_ENABLED: "true", SHOPIFY_CART_ENABLED: "true",
 };
 const cad = amount => ({ amount, currencyCode: "CAD" });
 const fixtureVariant = (n, colour, amount, available = true) => ({
@@ -168,7 +165,7 @@ test("cart creates, adds, updates, removes, verifies Shopify vouchers and carrie
   assert.deepEqual(calls.at(-1).variables.lineIds, [lineId]);
 });
 
-test("checkout, CSRF, unavailable lines, expired carts and legacy routes fail safely", async t => {
+test("checkout, CSRF, unavailable lines, expired carts fail safely", async t => {
   const enabled = { ...env, SHOPIFY_PURCHASING_ENABLED: "true" };
   const blocked = await postCart({ request: browserRequest("checkout"), env });
   assert.equal(blocked.status, 503);
@@ -197,7 +194,6 @@ test("checkout, CSRF, unavailable lines, expired carts and legacy routes fail sa
   const expired = await getCart({ request: new Request(origin + "/api/cart", { headers: { cookie } }), env });
   assert.equal((await expired.json()).cart, null);
   assert.match(expired.headers.get("set-cookie"), /Max-Age=0/);
-  for (const handler of [legacyCheckout, legacyCreate, legacyCapture]) assert.equal(handler().status, 410);
 });
 
 test("mapping rejects malformed, duplicate and wrong-kind IDs before sending Shopify a request", async t => {

@@ -1,3 +1,4 @@
+import { shopifyStorefrontEnabled } from "../_commerce-mode.js";
 import { fail, json } from "../_lib.js";
 import { colours, editions, consoleImage, imageURL } from "../../public/catalogue.js";
 import { cadCents, catalogue, CommerceError, shopifyConfig, storefront, variantIdPattern } from "../_shopify.js";
@@ -131,6 +132,7 @@ function checkedURL(url, config, env) {
 }
 
 export async function onRequestGet({ request, env }) {
+  if (!shopifyStorefrontEnabled(env)) return fail("Shopify cart is unavailable.", 404);
   try {
     const config = shopifyConfig(env);
     const id = cartId(request);
@@ -143,6 +145,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!shopifyStorefrontEnabled(env)) return fail("Shopify cart is unavailable.", 404);
   try {
     if (request.headers.get("origin") !== new URL(request.url).origin ||
         !/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || ""))

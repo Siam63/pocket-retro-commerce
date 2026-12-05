@@ -24,7 +24,7 @@ export const editions = {
     features: ['RK3326 chipset', 'ArkOS firmware (supplier-advertised)', 'PSP emulation support'],
   },
   dual: {
-    name: 'Dual RAM Edition', position: 'Premium', price: 6499, colours: Object.keys(colours),
+    name: 'Dual RAM Edition', position: 'Fan Favourite', price: 6499, colours: Object.keys(colours),
     features: ['V30 motherboard (supplier-advertised)', 'Two RAM chips', 'ArkOS 2.0'],
   },
 };
@@ -64,4 +64,11 @@ export function consoleImage(edition, colour, image) {
   const trusted = actual === expected || (edition === 'dual' && colour === 'orange' && actual === 'r36s standard edition - solar orange');
   const url = trusted ? imageURL(image?.url) : '';
   return url || (edition !== 'lite' && entry[2] ? '/images/' + entry[2] : '');
+}
+
+export function localConsoleSources(url) {
+  const name = url?.startsWith('/images/') ? url.slice('/images/'.length) : '';
+  if (!Object.values(colours).some(entry => entry[2] === name)) return '';
+  const source = '/images/responsive/' + name.replace(/\.[^.]+$/, '');
+  return source + '-480.webp 480w, ' + source + '-960.webp 960w';
 }

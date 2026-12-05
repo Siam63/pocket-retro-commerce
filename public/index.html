@@ -5,30 +5,39 @@
     <meta content="width=device-width,initial-scale=1" name="viewport">
     <title>Pocket Retro | R36S Consoles</title>
     <link href="/style.css" rel="stylesheet">
+    <script defer id="paypal-sdk"
+            src="https://www.paypal.com/sdk/js?client-id=REPLACE_ME&currency=CAD&intent=capture"></script>
+    <script defer src="/store.js"></script>
   <link rel="stylesheet" href="/experience.css?v=1">
-  <script src="/experience.js?v=2" defer></script>
+  <script src="/experience.js?v=1" defer></script>
 
   <link rel="stylesheet" href="/showcase-gallery.css?v=2">
   <link rel="stylesheet" href="/bundle-offer.css?v=4">
   <link rel="stylesheet" href="/showcase-theme.css?v=2">
+  <script src="/showcase-gallery.js?v=5" defer></script>
+  <script src="/bundle-offer.js?v=5" defer></script>
   <link rel="stylesheet" href="/edition-shop.css?v=3">
+  <script type="module" src="/edition-shop.js?v=6"></script>
   <link rel="stylesheet" href="/colour-refresh.css?v=1">
   <link rel="stylesheet" href="/gallery-fit.css?v=1">
   <link rel="stylesheet" href="/store2026.css?v=1">
-  <script defer src="/store-enhancements.js?v=3"></script>
+  <script defer src="/store-enhancements.js?v=2"></script>
   <script defer src="/reviews2026.js?v=1"></script>
   <link rel="stylesheet" href="/holiday-shop.css?v=2">
+  <script defer src="/holiday-shop.js?v=6"></script>
   <link rel="stylesheet" href="/faq.css?v=2">
-  <script defer src="/faq.js?v=2"></script>
+  <script defer src="/faq.js?v=1"></script>
+  <script defer src="/pages.js?v=3"></script>
   <script src="/nav-cleanup.js?v=1" defer></script>
-  <link rel="stylesheet" href="/storefront-polish.css?v=3">
-  <script type="module" src="/store.js"></script>
+  <link rel="stylesheet" href="/storefront-polish.css?v=2">
+  <script defer src="/storefront-polish.js?v=2"></script>
 </head>
 <body>
 <header>
     <a class="brand brand-logo" href="/" aria-label="Pocket Retro Home">
         <img
                 src="/images/pocket-retro-logo.png"
+                srcset="/images/responsive/pocket-retro-logo-160.webp 160w, /images/responsive/pocket-retro-logo-320.webp 320w" sizes="150px"
                 alt="Pocket Retro"
                 class="header-logo"
         />
@@ -44,16 +53,40 @@
 <main>
     <section class="hero"><span class="eyebrow">RETRO GAMING, REIMAGINED</span>
         <h1>Play the classics.<br><span>Anywhere.</span></h1>
-        <p>R36S handheld consoles and accessories. Explore the R36S lineup and find your favourite colour.</p><a
+        <p>R36S handheld consoles and accessories. Shop directly, with secure checkout and live availability.</p><a
                 class="primary" href="#shop">Explore consoles →</a></section>
     <section id="shop">
-        <div class="sectionhead"><h2>Shop Pocket Retro</h2>
-            <p>Browse R36S accessories and check Shopify availability.</p></div>
+        <div class="sectionhead"><h2>Current stock and accessories</h2>
+            <p>Stock updates automatically as orders are reserved.</p></div>
         <div class="grid" id="products">Loading inventory…</div>
     </section>
     <section class="checkout" id="checkout">
-        <div><h2>Your cart</h2><div id="cart">Your cart is empty.</div></div>
-        <div id="pr-checkout-summary"></div>
+        <div><h2>Your cart</h2>
+            <div id="cart">Your cart is empty.</div>
+            <strong id="total"></strong>
+            <p class="muted">Shipping is calculated at checkout. Prices in CAD.</p></div>
+        <form id="orderForm"><h2>Checkout</h2><label>Full name<input autocomplete="name" maxlength="180" name="name"
+                                                                     required></label><label>Email<input
+                autocomplete="email" name="email" required type="email"></label><label>Country<select name="country"
+                                                                                                      required>
+            <option value="CA">Canada</option>
+            <option value="US">United States</option>
+            <option value="GB">United Kingdom</option>
+            <option value="AU">Australia</option>
+            <option value="OTHER">Other (contact us)</option>
+        </select></label><label>Street address<input autocomplete="street-address" maxlength="180" name="address"
+                                                     required></label>
+            <div class="pair"><label>City<input maxlength="180" name="city" required></label><label>Province /
+                State<input maxlength="180" name="region" required></label></div>
+            <label>Postal / ZIP code<input maxlength="180" name="postal" required></label><label>Payment method<select
+                    id="method" name="method">
+                <option value="etransfer">Interac e-Transfer (Canada)</option>
+                <option value="paypal">PayPal (online)</option>
+            </select></label>
+            <button class="primary" id="submit" type="submit">Reserve items & continue</button>
+            <div id="feedback" role="status"></div>
+            <div id="paypal-button-container"></div>
+        </form>
     </section>
 
 
@@ -64,7 +97,7 @@
             <div class="pr-reviews__heading">
                 <span class="pr-reviews__eyebrow">THE POCKET RETRO EXPERIENCE</span>
                 <h2>Good games. Great memories.</h2>
-                <p>Reviews describe previous purchases. Storage and game contents for current editions are pending verification.</p>
+                <p>Hear what our community has to say about Pocket Retro.</p>
             </div>
 
             <div class="pr-reviews__grid">
