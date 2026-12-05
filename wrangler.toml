@@ -12,3 +12,17 @@ PAYPAL_ENV = "sandbox"
 SHIPPING_CA_CENTS = "0"
 SHIPPING_INTL_CENTS = "0"
 # Set ACCESS_TEAM_DOMAIN, ACCESS_AUD, ETRANSFER_EMAIL and PayPal credentials in Pages settings.
+
+# Preview uses a separate D1 database; never bind production data here.
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "pocket-retro-preview-db"
+database_id = "52fe4671-177c-4158-85ed-1147e6afab48"
+
+[env.preview.vars]
+PAYPAL_ENV = "sandbox"
+SHIPPING_CA_CENTS = "0"
+SHIPPING_INTL_CENTS = "0"
+SHOPIFY_CART_ENABLED = "false"
+SHOPIFY_PURCHASING_ENABLED = "false"
+# Shopify credentials and product mappings remain in Pages Preview secrets.
