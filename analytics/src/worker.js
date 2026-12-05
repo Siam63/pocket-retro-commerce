@@ -33,9 +33,31 @@ async function gql(url,headers,query,variables){
  if(!r.ok)throw Error("Upstream HTTP "+r.status);
  const j=await r.json();if(j.errors?.length||!j.data)throw Error("Upstream query failed");return j.data;
 }
+// Cache only in the current Worker isolate. Never return or log credentials.
+let tokenCache=null;
+export async function shopifyToken(env){
+ const domain=env.SHOPIFY_STORE_DOMAIN,id=env.SHOPIFY_CLIENT_ID,secret=env.SHOPIFY_CLIENT_SECRET;
+ if(!/^[a-z0-9-]+\.myshopify\.com$/.test(domain||"")||!id||!secret)throw Error("Shopify not configured");
+ const same=tokenCache&&tokenCache.domain===domain&&tokenCache.id===id&&tokenCache.secret===secret;
+ if(same&&tokenCache.expires>Date.now()+60000)return tokenCache.token;
+ if(same&&tokenCache.pending)return tokenCache.pending;
+ const entry={domain,id,secret,expires:0};
+ tokenCache=entry;
+ entry.pending=(async()=>{
+  const r=await fetch("https://"+domain+"/admin/oauth/access_token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"},body:new URLSearchParams({grant_type:"client_credentials",client_id:id,client_secret:secret}),redirect:"error",signal:AbortSignal.timeout(12000)});
+  if(!r.ok)throw Error("Shopify authentication failed");
+  const result=await r.json();
+  if(typeof result.access_token!=="string"||!result.access_token||!Number.isFinite(Number(result.expires_in))||Number(result.expires_in)<=60)throw Error("Invalid Shopify token response");
+  const scopes=new Set(String(result.scope||"").split(",").map(s=>s.trim()));
+  if(!["read_orders","read_products","read_inventory","read_locations"].every(s=>scopes.has(s))||[...scopes].some(s=>s.startsWith("write_")))throw Error("Unexpected Shopify permissions");
+  entry.token=result.access_token;entry.expires=Date.now()+Number(result.expires_in)*1000;entry.scopes=scopes;
+  return entry.token;
+ })();
+ try{return await entry.pending;}catch(e){if(tokenCache===entry)tokenCache=null;throw e;}finally{entry.pending=null;}
+}
 async function shop(env,query,variables){
- if(!/^[a-z0-9-]+\.myshopify\.com$/.test(env.SHOPIFY_STORE_DOMAIN)||!env.SHOPIFY_ADMIN_TOKEN)throw Error("Shopify not configured");
- return gql("https://"+env.SHOPIFY_STORE_DOMAIN+"/admin/api/2026-10/graphql.json",{"X-Shopify-Access-Token":env.SHOPIFY_ADMIN_TOKEN},query,variables);
+ const token=await shopifyToken(env);
+ return gql("https://"+env.SHOPIFY_STORE_DOMAIN+"/admin/api/2026-10/graphql.json",{"X-Shopify-Access-Token":token},query,variables);
 }
 async function paginate(load){
  let cursor=null,rows=[];
