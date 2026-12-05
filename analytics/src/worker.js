@@ -6,6 +6,7 @@ async function authorized(req,env){
  const issuer=env.ACCESS_TEAM_DOMAIN;
  if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(issuer||"")||!env.ACCESS_AUD||!env.ACCESS_EMAIL) return false;
  const token=req.headers.get("Cf-Access-Jwt-Assertion");
+ if(!token || token.split('.').length!==3)return false;
  const [h,p,s]=token.split(".");
  const header=JSON.parse(new TextDecoder().decode(decode(h))), claims=JSON.parse(new TextDecoder().decode(decode(p)));
  if(header.alg!=="RS256"||claims.iss!==issuer||!Array.isArray(claims.aud)||!claims.aud.includes(env.ACCESS_AUD)||claims.email!==env.ACCESS_EMAIL||!(claims.exp>Date.now()/1000)||claims.nbf>Date.now()/1000) return false;
@@ -23,7 +24,8 @@ export function dateRange(period,now=new Date()){
  if(period==="month")d.setUTCDate(1);
  if(period==="year")d.setUTCMonth(0,1);
  const midnight=d.toISOString().slice(0,10)+"T00:00:00Z";
- const offset=new Intl.DateTimeFormat("en-US",{timeZone:"America/Toronto",timeZoneName:"longOffset"}).formatToParts(new Date(midnight)).find(p=>p.type==="timeZoneName").value.slice(3);
+ const fmt=new Intl.DateTimeFormat("en-US",{timeZone:"America/Toronto",timeZoneName:"longOffset"});
+ const offset=fmt.formatToParts(new Date(d.getTime()+5*3600000)).find(p=>p.type==="timeZoneName").value.slice(3);
  return {start:midnight.replace("Z",offset),end:now.toISOString()};
 }
 async function gql(url,headers,query,variables){
@@ -42,15 +44,25 @@ async function paginate(load){
 }
 const money=m=>{if(m?.currencyCode!=="CAD"||!Number.isFinite(Number(m.amount)))throw Error("Unsupported currency");return Math.round(Number(m.amount)*100);};
 async function sales(env,range){
- const rows=await paginate(async after=>(await shop(env,`query($after:String,$q:String!){orders(first:100,after:$after,query:$q){pageInfo{hasNextPage endCursor} nodes{createdAt displayFinancialStatus displayFulfillmentStatus currentTotalPriceSet{shopMoney{amount currencyCode}} totalRefundedSet{shopMoney{amount currencyCode}}}}}`,{after,q:"created_at:>='"+range.start+"' created_at:<='"+range.end+"' test:false"})).orders);
- const paid=rows.filter(o=>["PAID","PARTIALLY_REFUNDED","REFUNDED"].includes(o.displayFinancialStatus));
- const daily={};let revenue=0,refunds=0;
- for(const o of paid){const n=money(o.currentTotalPriceSet.shopMoney);revenue+=n;refunds+=money(o.totalRefundedSet.shopMoney);const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(o.createdAt));daily[day]=(daily[day]||0)+n;}
- return {revenue,refunds,orders:paid.length,average:paid.length?Math.round(revenue/paid.length):0,pending:paid.filter(o=>o.displayFulfillmentStatus!=="FULFILLED").length,daily:Object.entries(daily).sort()};
+ const rows=await paginate(async after=>(await shop(env,`query($after:String,$q:String!){orders(first:100,after:$after,query:$q){pageInfo{hasNextPage endCursor} nodes{createdAt cancelledAt test tags displayFinancialStatus displayFulfillmentStatus currentSubtotalPriceSet{shopMoney{amount currencyCode}} currentTotalTaxSet{shopMoney{amount currencyCode}} currentTotalPriceSet{shopMoney{amount currencyCode}} totalRefundedSet{shopMoney{amount currencyCode}}}}}`,{after,q:"created_at:>='"+range.start+"' created_at:<='"+range.end+"' test:false"})).orders);
+ return summarizeSales(rows);
+}
+export function summarizeSales(rows){
+ const paid=rows.filter(o=>!o.test&&!o.cancelledAt&&!o.tags?.includes("FULFILLMENT-TEST")&&!o.tags?.includes("DO-NOT-SHIP")&&["PAID","PARTIALLY_REFUNDED","REFUNDED"].includes(o.displayFinancialStatus));
+ const daily={};let revenue=0,refunds=0,subtotal=0,tax=0;
+ for(const o of paid){const n=money(o.currentTotalPriceSet.shopMoney);revenue+=n;subtotal+=money(o.currentSubtotalPriceSet.shopMoney);tax+=money(o.currentTotalTaxSet.shopMoney);refunds+=money(o.totalRefundedSet.shopMoney);const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(o.createdAt));daily[day]=(daily[day]||0)+n;}
+ return {revenue,subtotal,tax,refunds,orders:paid.length,average:paid.length?Math.round(revenue/paid.length):0,pending:paid.filter(o=>!["FULFILLED","FULFILLMENT_NOT_REQUIRED"].includes(o.displayFulfillmentStatus)).length,daily:Object.entries(daily).sort()};
 }
 async function inventory(env){
- const rows=await paginate(async after=>(await shop(env,`query($after:String){productVariants(first:100,after:$after){pageInfo{hasNextPage endCursor} nodes{id title sku inventoryQuantity inventoryItem{tracked} product{title status}}}}`,{after})).productVariants);
- return rows.filter(v=>v.product.status==="ACTIVE").map(v=>({name:v.product.title+" / "+v.title,sku:v.sku,stock:v.inventoryItem.tracked?v.inventoryQuantity:null}));
+ const rows=await paginate(async after=>(await shop(env,`query($after:String){productVariants(first:100,after:$after){pageInfo{hasNextPage endCursor} nodes{id title sku inventoryQuantity inventoryItem{tracked inventoryLevels(first:50){pageInfo{hasNextPage} nodes{location{name} quantities(names:["available","committed"]){name quantity}}}} product{title status}}}}`,{after})).productVariants);
+ return summarizeInventory(rows);
+}
+export function summarizeInventory(rows){
+ return rows.filter(v=>/^R36S (Lite|Standard|Dual RAM) Edition$/.test(v.product.title)&&["ACTIVE","DRAFT"].includes(v.product.status)).map(v=>{
+ const levels=v.inventoryItem.inventoryLevels;if(levels?.pageInfo?.hasNextPage)throw Error("Inventory location pagination required");
+ const q=(name,state)=>{if(!v.inventoryItem.tracked)return null;const matches=levels?.nodes.filter(x=>x.location.name===name)||[];return matches.length?matches.reduce((sum,x)=>{const value=x.quantities.find(y=>y.name===state)?.quantity;if(!Number.isInteger(value))throw Error("Missing inventory quantity");return sum+value;},0):null;};
+ return {name:v.product.title+" / "+v.title,sku:v.sku,status:v.product.status,local:q("Shop location","available"),supplier:q("dsers-fulfillment-service","available"),committed:q("dsers-fulfillment-service","committed")};
+ });
 }
 async function traffic(env,range){
  if(!env.CF_ANALYTICS_TOKEN||!env.CF_ZONE_ID)throw Error("Cloudflare not configured");

@@ -1,0 +1,8 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {dateRange,summarizeSales,summarizeInventory} from "../src/worker.js";
+const m=amount=>({shopMoney:{amount,currencyCode:"CAD"}});
+const order={createdAt:"2026-12-05T05:00:00Z",displayFinancialStatus:"PAID",displayFulfillmentStatus:"UNFULFILLED",currentTotalPriceSet:m("66.99"),currentSubtotalPriceSet:m("54.99"),currentTotalTaxSet:m("0"),totalRefundedSet:m("0"),tags:[]};
+test("exclude cancelled and internal orders even if paid",()=>{const s=summarizeSales([order,{...order,cancelledAt:"2026-12-05T05:08:17Z"},{...order,tags:["FULFILLMENT-TEST"]},{...order,test:true}]);assert.equal(s.orders,1);assert.equal(s.revenue,6699);assert.equal(s.subtotal,5499);assert.equal(s.pending,1);});
+test("local and supplier allocations are distinct; draft consoles included",()=>{const v={product:{title:"R36S Standard Edition",status:"DRAFT"},title:"Amethyst Purple",inventoryItem:{tracked:true,inventoryLevels:{nodes:[{location:{name:"Shop location"},quantities:[{name:"available",quantity:0}]},{location:{name:"dsers-fulfillment-service"},quantities:[{name:"available",quantity:10},{name:"committed",quantity:0}]}]}}};const rows=summarizeInventory([v,{...v,product:{title:"FrostGrip",status:"DRAFT"}}]);assert.equal(rows.length,1);assert.equal(rows[0].local,0);assert.equal(rows[0].supplier,10);});
+test("Toronto calendar day and Monday week start",()=>{assert.equal(dateRange("today",new Date("2026-12-05T04:00:00Z")).start,"2026-12-04T00:00:00-05:00");assert.equal(dateRange("week",new Date("2026-12-05T05:00:00Z")).start,"2026-11-30T00:00:00-05:00");assert.equal(dateRange("today",new Date("2026-03-08T18:00:00Z")).start,"2026-03-08T00:00:00-05:00");});
