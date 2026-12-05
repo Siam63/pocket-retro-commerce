@@ -1,1 +1,61 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10131b"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/style.css"><title>Pocket Retro BI</title></head><body><main><header><div><small>POCKET RETRO / PRIVATE</small><h1>Business overview</h1></div><button id="refresh">Refresh</button></header><nav aria-label="Reporting period"><button data-period="today" aria-pressed="true">Today</button><button data-period="week">Week</button><button data-period="month">Month</button><button data-period="year">Year</button></nav><p id="status" role="status">Connecting…</p><section id="metrics" class="grid"></section><section class="panel"><h2>Sales by day</h2><p>Shopify order-date totals, excluding cancelled and internal test orders. Refunds are lifetime totals on included orders.</p><div id="chart"></div></section><section class="panel"><h2>Console inventory by fulfillment location</h2><p>Current Shopify quantities, including draft consoles. DSers allocation is not verified supplier stock.</p><div id="inventory"></div></section><section class="panel"><h2>GST/HST monitoring</h2><p>Not configured: Shopify alone cannot establish the CRA threshold. Include taxable sales from all business channels and use calendar-quarter totals.</p></section><footer>CAD · America/Toronto · Read-only analytics</footer></main><script type="module" src="/app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#151b2c">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <title>Pocket Retro BI</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><img src="/icon.svg" alt="">Pocket Retro <span>BI</span></a>
+    <nav aria-label="Dashboard sections"><a href="#overview">Overview</a><a href="#operations">Inventory</a><a href="#bookkeeping">Ledger</a></nav>
+    <button id="refresh" type="button">Refresh</button>
+  </header>
+  <main id="overview">
+    <header class="intro">
+      <div><h1>Business command centre</h1><p id="status" role="status">Connecting…</p></div>
+      <nav class="period" aria-label="Reporting period">
+        <button data-period="today" aria-pressed="true">Today</button>
+        <button data-period="week" aria-pressed="false">Week</button>
+        <button data-period="month" aria-pressed="false">Month</button>
+        <button data-period="year" aria-pressed="false">Year</button>
+      </nav>
+    </header>
+    <section aria-label="Financial overview" id="metrics" class="metrics"></section>
+    <div class="split">
+      <section class="panel"><h2>Shopify sales</h2><p id="sales-note"></p><div id="sales"></div><div id="chart"></div></section>
+      <section class="panel"><h2>Targets and comparison</h2><div id="targets"></div><h2>Storefront traffic</h2><div id="traffic"></div></section>
+    </div>
+    <div class="split" id="operations">
+      <section class="panel"><h2>Console inventory</h2><p>Low stock is 1–2 units at the Shopify Shop location. DSers allocations reflect Shopify records.</p><div id="inventory"></div></section>
+      <section class="panel"><h2>Product performance</h2><p>Retained units and merchandise revenue by SKU. Manual sales leave Shopify inventory unchanged.</p><div id="products"></div></section>
+    </div>
+    <section class="panel"><h2>GST/HST threshold</h2><p>Enter reconciled, cumulative taxable supplies before tax for each calendar quarter. Include all business channels, zero-rated supplies and associated businesses where applicable. Exclude financial services, capital property and goodwill.</p><div id="tax"></div><p><a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/when-register-charge.html">CRA registration rules</a></p></section>
+    <section class="panel" id="bookkeeping">
+      <h2>Record an entry</h2>
+      <form id="entry">
+        <label>Entry type<select name="kind">
+          <option value="sale">Manual sale</option><option value="expense">Operating expense</option>
+          <option value="cost">Historical unit cost</option><option value="target">Monthly revenue target</option>
+          <option value="tax">Quarterly taxable supplies snapshot</option>
+        </select></label>
+        <div id="fields" class="fields"></div>
+        <button class="primary" type="submit">Save entry</button>
+        <p id="entry-status" role="status"></p>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Audit history</h2><p>Reverse an entry to retain the original and record the reason. Use a new reference for replacement sales and expenses.</p>
+      <div id="ledger"></div><button id="older" hidden>Older entries</button>
+      <form id="reverse" hidden><label>Correction reason<input name="reason" maxlength="250" required></label>
+        <button type="submit">Confirm reversal</button><button type="button" id="cancel-reverse">Cancel</button></form>
+      <p id="audit-status" role="status"></p>
+    </section>
+    <footer>CAD · America/Toronto</footer>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

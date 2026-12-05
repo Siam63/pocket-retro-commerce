@@ -13,3 +13,10 @@ SHOPIFY_STORE_DOMAIN = "3hny9f-0h.myshopify.com"
 ACCESS_TEAM_DOMAIN = "https://twilight-forest-223f.cloudflareaccess.com"
 ACCESS_AUD = "eb62611925b9ad7db235005260e0541f40e50e7b94ebc2a365fe10b927657736"
 CF_ZONE_ID = "c4211a4dda38fc00aff64c19a535cf4a"
+
+[[d1_databases]]
+binding = "FINANCE"
+database_name = "pocket-retro-bi-finance"
+# Local placeholder. The release script requires the actual dedicated database UUID.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

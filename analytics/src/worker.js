@@ -1,3 +1,5 @@
+import { activeLedger, cadCents, financeApi, financialReport, monthStart, quarterStart, taxReport, torontoDay } from "./finance.js";
+
 // All routes, including static assets, require a verified Access JWT.
 const json=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 const decode=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")),c=>c.charCodeAt(0));
@@ -45,10 +47,13 @@ export function dateRange(period,now=new Date()){
  if(period==="week")d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
  if(period==="month")d.setUTCDate(1);
  if(period==="year")d.setUTCMonth(0,1);
- const midnight=d.toISOString().slice(0,10)+"T00:00:00Z";
+ return {start:torontoMidnight(d.toISOString().slice(0,10)),end:now.toISOString()};
+}
+function torontoMidnight(day){
+ const midnight=day+"T00:00:00Z";
  const fmt=new Intl.DateTimeFormat("en-US",{timeZone:"America/Toronto",timeZoneName:"longOffset"});
- const offset=fmt.formatToParts(new Date(d.getTime()+5*3600000)).find(p=>p.type==="timeZoneName").value.slice(3);
- return {start:midnight.replace("Z",offset),end:now.toISOString()};
+ const offset=fmt.formatToParts(new Date(Date.parse(midnight)+5*3600000)).find(p=>p.type==="timeZoneName").value.slice(3);
+ return midnight.replace("Z",offset||"+00:00");
 }
 async function boundedFetch(url,options){
  const controller=new AbortController();
@@ -97,16 +102,24 @@ async function paginate(load){
  for(let i=0;i<100;i++){const page=await load(cursor);rows.push(...page.nodes);if(!page.pageInfo.hasNextPage)return rows;cursor=page.pageInfo.endCursor;}
  throw Error("Pagination limit reached");
 }
-const money=m=>{if(m?.currencyCode!=="CAD"||!Number.isFinite(Number(m.amount)))throw Error("Unsupported currency");return Math.round(Number(m.amount)*100);};
+function money(value) {
+ if (value?.currencyCode !== "CAD") throw Error("Unsupported currency");
+ const amount = String(value.amount).replace(/(\.\d{2})0+$/, "$1");
+ return amount.startsWith("-") ? -cadCents(amount.slice(1)) : cadCents(amount);
+}
 async function sales(env,range){
- const rows=await paginate(async after=>(await shop(env,`query($after:String,$q:String!){orders(first:100,after:$after,query:$q){pageInfo{hasNextPage endCursor} nodes{createdAt cancelledAt test tags displayFinancialStatus displayFulfillmentStatus currentSubtotalPriceSet{shopMoney{amount currencyCode}} currentTotalTaxSet{shopMoney{amount currencyCode}} currentTotalPriceSet{shopMoney{amount currencyCode}} totalRefundedSet{shopMoney{amount currencyCode}}}}}`,{after,q:"created_at:>='"+range.start+"' created_at:<='"+range.end+"' test:false"})).orders);
- return summarizeSales(rows);
+ const rows=await paginate(async after=>(await shop(env,`query($after:String,$q:String!){orders(first:100,after:$after,query:$q){pageInfo{hasNextPage endCursor} nodes{createdAt cancelledAt test tags displayFinancialStatus displayFulfillmentStatus currentSubtotalPriceSet{shopMoney{amount currencyCode}} currentTotalTaxSet{shopMoney{amount currencyCode}} currentTotalPriceSet{shopMoney{amount currencyCode}} totalRefundedSet{shopMoney{amount currencyCode}}}}}`,{after,q:"created_at:>='"+range.start+"' created_at:<'"+range.end+"' test:false"})).orders);
+ const result=summarizeSales(rows);
+ return {...result,partialHistory:!tokenCache?.scopes.has("read_all_orders") && Date.parse(range.start)<Date.now()-59*86400000};
 }
 export function summarizeSales(rows){
- const paid=rows.filter(o=>!o.test&&!o.cancelledAt&&!o.tags?.includes("FULFILLMENT-TEST")&&!o.tags?.includes("DO-NOT-SHIP")&&["PAID","PARTIALLY_REFUNDED","REFUNDED"].includes(o.displayFinancialStatus));
+ const paid=rows.filter(isPaid);
  const daily={};let revenue=0,refunds=0,subtotal=0,tax=0;
- for(const o of paid){const n=money(o.currentTotalPriceSet.shopMoney);revenue+=n;subtotal+=money(o.currentSubtotalPriceSet.shopMoney);tax+=money(o.currentTotalTaxSet.shopMoney);refunds+=money(o.totalRefundedSet.shopMoney);const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(o.createdAt));daily[day]=(daily[day]||0)+n;}
+for(const o of paid){const n=money(o.currentTotalPriceSet.shopMoney);revenue+=n;subtotal+=money(o.currentSubtotalPriceSet.shopMoney);tax+=money(o.currentTotalTaxSet.shopMoney);refunds+=money(o.totalRefundedSet.shopMoney);const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(o.createdAt));daily[day]=(daily[day]||0)+n;}
  return {revenue,subtotal,tax,refunds,orders:paid.length,average:paid.length?Math.round(revenue/paid.length):0,pending:paid.filter(o=>!["FULFILLED","FULFILLMENT_NOT_REQUIRED"].includes(o.displayFulfillmentStatus)).length,daily:Object.entries(daily).sort()};
+}
+function isPaid(o){
+ return !o.test&&!o.cancelledAt&&!o.tags?.includes("FULFILLMENT-TEST")&&!o.tags?.includes("DO-NOT-SHIP")&&["PAID","PARTIALLY_REFUNDED","REFUNDED"].includes(o.displayFinancialStatus);
 }
 async function inventory(env){
  const rows=await paginate(async after=>(await shop(env,`query($after:String){productVariants(first:100,after:$after){pageInfo{hasNextPage endCursor} nodes{id title sku inventoryQuantity inventoryItem{tracked inventoryLevels(first:50){pageInfo{hasNextPage} nodes{location{name} quantities(names:["available","committed"]){name quantity}}}} product{title status}}}}`,{after})).productVariants);
@@ -116,24 +129,94 @@ export function summarizeInventory(rows){
  return rows.filter(v=>/^R36S (Lite|Standard|Dual RAM) Edition$/.test(v.product.title)&&["ACTIVE","DRAFT"].includes(v.product.status)).map(v=>{
  const levels=v.inventoryItem.inventoryLevels;if(levels?.pageInfo?.hasNextPage)throw Error("Inventory location pagination required");
  const q=(name,state)=>{if(!v.inventoryItem.tracked)return null;const matches=levels?.nodes.filter(x=>x.location.name===name)||[];return matches.length?matches.reduce((sum,x)=>{const value=x.quantities.find(y=>y.name===state)?.quantity;if(!Number.isInteger(value))throw Error("Missing inventory quantity");return sum+value;},0):null;};
- return {name:v.product.title+" / "+v.title,sku:v.sku,status:v.product.status,local:q("Shop location","available"),supplier:q("dsers-fulfillment-service","available"),committed:q("dsers-fulfillment-service","committed")};
+ return {id:v.id,stockState:v.inventoryItem.tracked ? null : "Untracked",name:v.product.title+" / "+v.title,sku:v.sku,status:v.product.status,local:q("Shop location","available"),supplier:q("dsers-fulfillment-service","available"),committed:q("dsers-fulfillment-service","committed")};
  });
 }
-async function traffic(env,range){
- if(!env.CF_ANALYTICS_TOKEN||!env.CF_ZONE_ID)throw Error("Cloudflare not configured");
- const d=await gql("https://api.cloudflare.com/client/v4/graphql",{Authorization:"Bearer "+env.CF_ANALYTICS_TOKEN},`query($zone: string,$start: Time,$end: Time){viewer{zones(filter:{zoneTag:$zone}){httpRequestsAdaptiveGroups(limit:1,filter:{datetime_geq:$start,datetime_leq:$end,clientRequestHTTPHost:"shoppocketretro.com",requestSource:"eyeball"}){count sum{visits}}}}}`,{zone:env.CF_ZONE_ID,start:new Date(range.start).toISOString(),end:range.end});
- const groups=d.viewer.zones[0]?.httpRequestsAdaptiveGroups;if(!groups)throw Error("Zone unavailable");
- return {requests:groups[0]?.count??0,visits:groups[0]?.sum?.visits??0};
+export async function traffic(env,range){
+ if(!env.CF_ANALYTICS_TOKEN?.trim()||!env.CF_ZONE_ID)throw Error("Cloudflare not configured");
+ const url="https://api.cloudflare.com/client/v4/graphql";
+ const headers={Authorization:"Bearer "+env.CF_ANALYTICS_TOKEN.trim()};
+ const zone=env.CF_ZONE_ID;
+ const settings=await gql(url,headers,`query($zone: string){viewer{zones(filter:{zoneTag:$zone}){settings{httpRequestsAdaptiveGroups{enabled maxDuration notOlderThan}}}}}`,{zone});
+ const limits=settings.viewer.zones[0]?.settings?.httpRequestsAdaptiveGroups;
+ if(!limits?.enabled||!(limits.maxDuration>0)||!(limits.notOlderThan>0))throw Error("Zone unavailable");
+ const end=new Date(range.end).getTime();
+ const requested=new Date(range.start).getTime();
+ const start=Math.min(end,Math.max(requested,Date.now()-limits.notOlderThan*1000+10000,end-limits.maxDuration*1000));
+ const coverage={start:new Date(start).toISOString(),end:range.end,partial:start>requested};
+ if(start===end)return {...coverage,requests:null,visits:null};
+ const d=await gql(url,headers,`query($zone: string,$start: Time,$end: Time){viewer{zones(filter:{zoneTag:$zone}){httpRequestsAdaptiveGroups(limit:1,filter:{datetime_geq:$start,datetime_lt:$end,clientRequestHTTPHost:"shoppocketretro.com",requestSource:"eyeball"}){count sum{visits}}}}}`,{zone,start:coverage.start,end:coverage.end});
+ const groups=d.viewer.zones[0]?.httpRequestsAdaptiveGroups;
+ if(!Array.isArray(groups))throw Error("Zone unavailable");
+ if(!groups.length)return {...coverage,requests:0,visits:0};
+ const {count,sum}=groups[0];
+ if(!Number.isFinite(count)||count<0||!Number.isFinite(sum?.visits)||sum.visits<0)throw Error("Zone unavailable");
+ return {...coverage,requests:count,visits:sum.visits};
 }
+function previousPeriod(period, range, today) {
+ const start = range.start.slice(0,10);
+ const previousEnd = new Date(Date.parse(start) - 86400000).toISOString().slice(0,10);
+ const previousStart = period === "year" ? (Number(start.slice(0,4))-1)+"-01-01" :
+  period === "month" ? monthStart(start,-1) :
+  period === "week" ? new Date(Date.parse(start)-7*86400000).toISOString().slice(0,10) : previousEnd;
+ return { start: previousStart, end: previousEnd, currentStart: start, today };
+}
+
+async function shopifyPerformance(env, start, end) {
+ await shopifyToken(env);
+ // Leave headroom at the rolling default order-access boundary.
+ if (!tokenCache?.scopes.has("read_all_orders") && Date.parse(start) < Date.now()-59*86400000) {
+  throw Error("Shopify history unavailable");
+ }
+ const rows = await paginate(async after => (await shop(env,`query($after:String,$q:String!){
+  orders(first:25,after:$after,query:$q){pageInfo{hasNextPage endCursor}
+  nodes{createdAt cancelledAt test tags displayFinancialStatus
+   lineItems(first:30){pageInfo{hasNextPage} nodes{sku title currentQuantity priceAfterAllDiscountsBeforeTaxesSet{shopMoney{amount currencyCode}}}}
+  }}}
+ `,{after,q:"created_at:>='"+start+"' created_at:<'"+end+"' test:false"})).orders);
+ return rows.filter(isPaid).flatMap(order => {
+  if (order.lineItems.pageInfo.hasNextPage) throw Error("Shopify line item limit");
+  return order.lineItems.nodes.filter(item => item.currentQuantity > 0).map(item => ({
+   sku:item.sku?.trim().toUpperCase(),name:item.title,quantity:item.currentQuantity,
+   cents:money(item.priceAfterAllDiscountsBeforeTaxesSet.shopMoney),day:torontoDay(order.createdAt)
+  }));
+ });
+}
+
+async function financeOverview(env, period, range) {
+ const today = torontoDay(range.end);
+ const dates = previousPeriod(period,range,today);
+ const month = monthStart(today);
+ const start = [dates.start,month,quarterStart(today,-4)].sort()[0];
+ const active = activeLedger(env.FINANCE,start,today);
+ const getShopify = (day,end) => shopifyPerformance(env,torontoMidnight(day),end).catch(() => null);
+ const [rows, recent, previous] = await Promise.all([
+  active,
+  getShopify([month,dates.currentStart].sort()[0],range.end),
+  getShopify(dates.start,range.start)
+ ]);
+ // A long selected period can exceed Shopify history even when the current month is available.
+ const monthReport = recent === null && dates.currentStart < month ?
+  await getShopify(month,range.end) : recent;
+ const target = rows.find(row => row.kind === "target" && row.day === month);
+ return {
+  current:financialReport(rows,recent,dates.currentStart,today),
+  previous:{...financialReport(rows,previous,dates.start,dates.end),start:dates.start,end:dates.end},
+  target:{ cents:target?.cents ?? null, actual:financialReport(rows,monthReport,month,today).revenue, month },
+  tax:taxReport(rows,today)
+ };
+}
+
 export default {async fetch(req,env){
  if(!await authorized(req,env))return json({error:"Unauthorized"},403);
  const url=new URL(req.url);
+ if(["/api/ledger","/api/ledger/reverse"].includes(url.pathname))return financeApi(req,env.FINANCE,env.ACCESS_EMAIL,url.pathname);
  if(req.method!=="GET")return json({error:"Method not allowed"},405);
  if(url.pathname==="/api/overview"){
  const period=url.searchParams.get("period")||"today";if(!["today","week","month","year"].includes(period))return json({error:"Invalid period"},400);
- const range=dateRange(period);const results=await Promise.allSettled([sales(env,range),inventory(env),traffic(env,range)]);
+ const range=dateRange(period);const results=await Promise.allSettled([sales(env,range),inventory(env),traffic(env,range),financeOverview(env,period,range)]);
  const data={range,updatedAt:new Date().toISOString()};
- ["sales","inventory","traffic"].forEach((k,i)=>{
+ ["sales","inventory","traffic","finance"].forEach((k,i)=>{
  const result=results[i];
  if(result.status==="fulfilled"){data[k]={status:"ready",data:result.value};return;}
  const message=result.reason?.message||"";
