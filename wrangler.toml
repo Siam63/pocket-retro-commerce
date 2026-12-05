@@ -23,6 +23,4 @@ database_id = "52fe4671-177c-4158-85ed-1147e6afab48"
 PAYPAL_ENV = "sandbox"
 SHIPPING_CA_CENTS = "0"
 SHIPPING_INTL_CENTS = "0"
-SHOPIFY_CART_ENABLED = "false"
-SHOPIFY_PURCHASING_ENABLED = "false"
 # Shopify credentials and product mappings remain in Pages Preview secrets.
