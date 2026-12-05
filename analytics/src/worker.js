@@ -1,0 +1,74 @@
+// All routes, including static assets, require a verified Access JWT.
+const json=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+const decode=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")),c=>c.charCodeAt(0));
+async function authorized(req,env){
+ try {
+ const issuer=env.ACCESS_TEAM_DOMAIN;
+ if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(issuer||"")||!env.ACCESS_AUD||!env.ACCESS_EMAIL) return false;
+ const token=req.headers.get("Cf-Access-Jwt-Assertion");
+ const [h,p,s]=token.split(".");
+ const header=JSON.parse(new TextDecoder().decode(decode(h))), claims=JSON.parse(new TextDecoder().decode(decode(p)));
+ if(header.alg!=="RS256"||claims.iss!==issuer||!Array.isArray(claims.aud)||!claims.aud.includes(env.ACCESS_AUD)||claims.email!==env.ACCESS_EMAIL||!(claims.exp>Date.now()/1000)||claims.nbf>Date.now()/1000) return false;
+ const response=await fetch(issuer+"/cdn-cgi/access/certs",{redirect:"error",signal:AbortSignal.timeout(5000)});
+ const {keys}=await response.json(); const jwk=keys.find(k=>k.kid===header.kid);
+ const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
+ return crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,decode(s),new TextEncoder().encode(h+"."+p));
+ }catch{return false;}
+}
+export function dateRange(period,now=new Date()){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
+ const get=t=>Number(parts.find(p=>p.type===t).value);
+ const d=new Date(Date.UTC(get("year"),get("month")-1,get("day")));
+ if(period==="week")d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
+ if(period==="month")d.setUTCDate(1);
+ if(period==="year")d.setUTCMonth(0,1);
+ const midnight=d.toISOString().slice(0,10)+"T00:00:00Z";
+ const offset=new Intl.DateTimeFormat("en-US",{timeZone:"America/Toronto",timeZoneName:"longOffset"}).formatToParts(new Date(midnight)).find(p=>p.type==="timeZoneName").value.slice(3);
+ return {start:midnight.replace("Z",offset),end:now.toISOString()};
+}
+async function gql(url,headers,query,variables){
+ const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify({query,variables}),redirect:"error",signal:AbortSignal.timeout(12000)});
+ if(!r.ok)throw Error("Upstream HTTP "+r.status);
+ const j=await r.json();if(j.errors?.length||!j.data)throw Error("Upstream query failed");return j.data;
+}
+async function shop(env,query,variables){
+ if(!/^[a-z0-9-]+\.myshopify\.com$/.test(env.SHOPIFY_STORE_DOMAIN)||!env.SHOPIFY_ADMIN_TOKEN)throw Error("Shopify not configured");
+ return gql("https://"+env.SHOPIFY_STORE_DOMAIN+"/admin/api/2026-10/graphql.json",{"X-Shopify-Access-Token":env.SHOPIFY_ADMIN_TOKEN},query,variables);
+}
+async function paginate(load){
+ let cursor=null,rows=[];
+ for(let i=0;i<100;i++){const page=await load(cursor);rows.push(...page.nodes);if(!page.pageInfo.hasNextPage)return rows;cursor=page.pageInfo.endCursor;}
+ throw Error("Pagination limit reached");
+}
+const money=m=>{if(m?.currencyCode!=="CAD"||!Number.isFinite(Number(m.amount)))throw Error("Unsupported currency");return Math.round(Number(m.amount)*100);};
+async function sales(env,range){
+ const rows=await paginate(async after=>(await shop(env,`query($after:String,$q:String!){orders(first:100,after:$after,query:$q){pageInfo{hasNextPage endCursor} nodes{createdAt displayFinancialStatus displayFulfillmentStatus currentTotalPriceSet{shopMoney{amount currencyCode}} totalRefundedSet{shopMoney{amount currencyCode}}}}}`,{after,q:"created_at:>='"+range.start+"' created_at:<='"+range.end+"' test:false"})).orders);
+ const paid=rows.filter(o=>["PAID","PARTIALLY_REFUNDED","REFUNDED"].includes(o.displayFinancialStatus));
+ const daily={};let revenue=0,refunds=0;
+ for(const o of paid){const n=money(o.currentTotalPriceSet.shopMoney);revenue+=n;refunds+=money(o.totalRefundedSet.shopMoney);const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(o.createdAt));daily[day]=(daily[day]||0)+n;}
+ return {revenue,refunds,orders:paid.length,average:paid.length?Math.round(revenue/paid.length):0,pending:paid.filter(o=>o.displayFulfillmentStatus!=="FULFILLED").length,daily:Object.entries(daily).sort()};
+}
+async function inventory(env){
+ const rows=await paginate(async after=>(await shop(env,`query($after:String){productVariants(first:100,after:$after){pageInfo{hasNextPage endCursor} nodes{id title sku inventoryQuantity inventoryItem{tracked} product{title status}}}}`,{after})).productVariants);
+ return rows.filter(v=>v.product.status==="ACTIVE").map(v=>({name:v.product.title+" / "+v.title,sku:v.sku,stock:v.inventoryItem.tracked?v.inventoryQuantity:null}));
+}
+async function traffic(env,range){
+ if(!env.CF_ANALYTICS_TOKEN||!env.CF_ZONE_ID)throw Error("Cloudflare not configured");
+ const d=await gql("https://api.cloudflare.com/client/v4/graphql",{Authorization:"Bearer "+env.CF_ANALYTICS_TOKEN},`query($zone:String!,$start:Time!,$end:Time!){viewer{zones(filter:{zoneTag:$zone}){httpRequestsAdaptiveGroups(limit:1,filter:{datetime_geq:$start,datetime_leq:$end}){count sum{visits}}}}}`,{zone:env.CF_ZONE_ID,start:new Date(range.start).toISOString(),end:range.end});
+ const groups=d.viewer.zones[0]?.httpRequestsAdaptiveGroups;if(!groups)throw Error("Zone unavailable");
+ return {requests:groups[0]?.count??0,visits:groups[0]?.sum?.visits??0};
+}
+export default {async fetch(req,env){
+ if(!await authorized(req,env))return json({error:"Unauthorized"},403);
+ const url=new URL(req.url);
+ if(req.method!=="GET")return json({error:"Method not allowed"},405);
+ if(url.pathname==="/api/overview"){
+ const period=url.searchParams.get("period")||"today";if(!["today","week","month","year"].includes(period))return json({error:"Invalid period"},400);
+ const range=dateRange(period);const results=await Promise.allSettled([sales(env,range),inventory(env),traffic(env,range)]);
+ const data={range,updatedAt:new Date().toISOString()};
+ ["sales","inventory","traffic"].forEach((k,i)=>data[k]=results[i].status==="fulfilled"?{status:"ready",data:results[i].value}:{status:"unavailable"});
+ return json(data);
+ }
+ if(url.pathname.startsWith("/api/"))return json({error:"Not found"},404);
+ const res=await env.ASSETS.fetch(req);const headers=new Headers(res.headers);headers.set("Cache-Control","no-store");headers.set("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'");headers.set("X-Content-Type-Options","nosniff");return new Response(res.body,{status:res.status,headers});
+}};
