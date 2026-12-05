@@ -1,0 +1,274 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { colours, consoleImage } from "../public/catalogue.js";
+import { onRequestGet as getProducts } from "../functions/_shopify-products.js";
+import { onRequestGet as getCart, onRequestPost as postCart } from "../functions/api/cart.js";
+
+const domain = "shop.myshopify.com";
+const origin = "https://pocket-retro.test";
+const productId = n => "gid://shopify/Product/" + n;
+const variantId = n => "gid://shopify/ProductVariant/" + n;
+const id = "gid://shopify/Cart/mock?key=private";
+const cookie = "pr_shopify_cart=" + encodeURIComponent(id);
+const lineId = "gid://shopify/CartLine/example?cart=mock";
+const env = {
+  SHOPIFY_STORE_DOMAIN: domain,
+  SHOPIFY_STOREFRONT_PRIVATE_TOKEN: "fixture-only",
+  SHOPIFY_PRODUCT_IDS: JSON.stringify({ lite: productId(1), standard: productId(2), dual: productId(3), bundle: variantId(100) }),
+  SHOPIFY_STOREFRONT_ENABLED: "true", SHOPIFY_CART_ENABLED: "true",
+};
+const cad = amount => ({ amount, currencyCode: "CAD" });
+const fixtureVariant = (n, colour, amount, available = true) => ({
+  id: variantId(n), availableForSale: available, selectedOptions: [{ name: "Colour", value: colour }],
+  price: cad(amount), title: colour, product: { title: "R36S Standard Edition" },
+});
+const permitted = [
+  ["lite", "black white purple", "44.99"],
+  ["standard", "black white purple", "54.99"],
+  ["dual", "black white purple blue green red lake-blue yellow pink orange pure-white transparent-red", "64.99"],
+];
+const catalogueNodes = permitted.map(([, keys, price], i) => ({
+  id: productId(i + 1),
+  variants: { nodes: keys.split(" ").map((key, j) => fixtureVariant((i + 1) * 20 + j, colours[key][0], price, key !== "pink")) },
+}));
+const bundle = fixtureVariant(100, "Default Title", "14.99");
+const item = catalogueNodes[1].variants.nodes[0];
+
+function browserRequest(action, values = {}, session = true, requestOrigin = origin) {
+  return new Request(origin + "/api/cart", {
+    method: "POST",
+    headers: {
+      origin: requestOrigin, "content-type": "application/json",
+      "CF-Connecting-IP": "192.0.2.15",
+      ...(session ? { cookie } : {}),
+    },
+    body: JSON.stringify({ action, ...values }),
+  });
+}
+
+function cartFixture({ quantity = 1, codes = [], url = `https://${domain}/checkouts/test`,
+  variant = item, total = quantity * 54.99 } = {}) {
+  return {
+    id,
+    checkoutUrl: url,
+    totalQuantity: quantity,
+    discountCodes: codes,
+    cost: { subtotalAmount: cad((quantity * 54.99).toFixed(2)), totalAmount: cad(total.toFixed(2)) },
+    lines: { pageInfo: { hasNextPage: false }, nodes: quantity ? [{
+      id: lineId, quantity, cost: { totalAmount: cad(total.toFixed(2)) }, merchandise: variant,
+    }] : [] },
+  };
+}
+
+test("catalogue maps exactly the 18 supported configurations, live prices, and accessory IDs", async t => {
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(url, `https://${domain}/api/2026-04/graphql.json`);
+    assert.equal(options.headers["Shopify-Storefront-Private-Token"], env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN);
+    assert.deepEqual(JSON.parse(options.body).variables.ids, [productId(1), productId(2), productId(3), variantId(100)]);
+    const nodes = structuredClone(catalogueNodes);
+    nodes[0].variants.nodes.push(fixtureVariant(150, "Sapphire Blue", "44.99"));
+    nodes[1].variants.nodes[1].price = cad("53.25");
+    return Response.json({ data: { nodes: [...nodes, bundle] } });
+  });
+  const request = new Request(origin + "/api/products");
+  const response = await getProducts({ request, env });
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const data = await response.json();
+  assert.equal(data.products.length, 19);
+  for (const [i, [edition, keys, price]] of permitted.entries()) {
+    assert.deepEqual(data.products.filter(p => p.edition === edition).map(p => [
+      p.colour, p.id, p.price_cents, p.available,
+    ]), keys.split(" ").map((key, j) => [
+      key, variantId((i + 1) * 20 + j), key === "white" && edition === "standard" ? 5325 : Math.round(price * 100), key !== "pink",
+    ]));
+  }
+  assert.equal(data.products.find(p => p.accessory === "bundle").id, bundle.id);
+  assert.doesNotMatch(JSON.stringify(data), /fixture-only|checkoutUrl/);
+});
+
+test("missing secrets, unpublished products, ambiguous options, foreign currency and upstream failures", async t => {
+  const request = new Request(origin + "/api/products");
+  const unconfigured = await getProducts({ request, env: {} });
+  assert.deepEqual(await unconfigured.json(), { products: [], status: "unconfigured", cartEnabled: false });
+  const fetch = t.mock.method(globalThis, "fetch", async () => {
+    const nodes = structuredClone(catalogueNodes);
+    nodes[0].variants.nodes.push(fixtureVariant(151, "Vanta Black", "44.99"));
+    nodes[0].variants.nodes[1].price.currencyCode = "USD";
+    return Response.json({ data: { nodes: [nodes[0], null, null, null] } });
+  });
+  const partial = await getProducts({ request, env });
+  assert.deepEqual((await partial.json()).products.map(p => p.id), [variantId(22)]);
+  fetch.mock.mockImplementation(async () => { throw Error("network fixture"); });
+  const offline = await getProducts({ request, env });
+  assert.equal(offline.status, 503);
+  assert.deepEqual(await offline.json(), { products: [], status: "offline", cartEnabled: false });
+});
+
+test("cart creates, adds, updates, removes, verifies Shopify vouchers and carries an HttpOnly cart ID", async t => {
+  let current = cartFixture();
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    const { query, variables } = JSON.parse(options.body);
+    calls.push({ query, variables, headers: options.headers });
+    if (query.includes("PocketRetroCatalogue"))
+      return Response.json({ data: { nodes: [...catalogueNodes, bundle] } });
+    if (query.startsWith("\n  query")) return Response.json({ data: { cart: current } });
+    const op = Object.keys({
+      cartCreate: 1, cartLinesAdd: 1, cartLinesUpdate: 1, cartLinesRemove: 1, cartDiscountCodesUpdate: 1,
+    }).find(name => query.includes(name + "("));
+    assert.ok(op);
+    if (op === "cartLinesUpdate") current = cartFixture({ quantity: variables.lines[0].quantity });
+    if (op === "cartLinesRemove") current = cartFixture({ quantity: 0 });
+    return Response.json({ data: { [op]: { cart: current, userErrors: [], warnings: [] } } });
+  });
+
+  const created = await postCart({ request: browserRequest("add", { variantId: item.id, bundleId: bundle.id }, false), env });
+  assert.equal(created.status, 200);
+  assert.match(created.headers.get("set-cookie"), /HttpOnly; SameSite=Lax/);
+  assert.match(created.headers.get("set-cookie"), /Secure/);
+  assert.equal((await created.json()).cart.total, 5499);
+  assert.deepEqual(calls.at(-1).variables.input, {
+    buyerIdentity: { countryCode: "CA" },
+    lines: [{ merchandiseId: item.id, quantity: 1 }, { merchandiseId: bundle.id, quantity: 1 }],
+  });
+  assert.equal(calls.at(-1).headers["Shopify-Storefront-Buyer-IP"], "192.0.2.15");
+
+  current = cartFixture({ quantity: 2 });
+  const added = await postCart({ request: browserRequest("add", { variantId: item.id }), env });
+  assert.equal((await added.json()).cart.quantity, 2);
+  assert.match(calls.at(-1).query, /cartLinesAdd\(/);
+
+  const stale = await postCart({ request: browserRequest("update", { lineId, expectedQuantity: 1, quantity: 3 }), env });
+  assert.equal(stale.status, 409);
+  assert.equal((await stale.json()).cart.quantity, 2);
+  const updated = await postCart({ request: browserRequest("update", { lineId, expectedQuantity: 2, quantity: 3 }), env });
+  assert.equal((await updated.json()).cart.quantity, 3);
+  assert.deepEqual(calls.at(-1).variables, { cartId: id, lines: [{ id: lineId, quantity: 3 }] });
+
+  current = cartFixture({ codes: [{ code: "RETRO5", applicable: true }], total: 49.99 });
+  const applied = await postCart({ request: browserRequest("discount", { code: " RETRO5 " }), env });
+  const quote = await applied.json();
+  assert.equal(quote.cart.subtotal, 5499);
+  assert.equal(quote.cart.total, 4999);
+  assert.deepEqual(quote.cart.codes, [{ code: "RETRO5", applicable: true }]);
+  assert.deepEqual(calls.at(-1).variables.discountCodes, ["RETRO5"]);
+  assert.equal(quote.checkoutUrl, undefined);
+  assert.doesNotMatch(JSON.stringify(quote), /key=private/);
+
+  current = cartFixture({ codes: [{ code: "UNKNOWN", applicable: false }] });
+  const invalid = await postCart({ request: browserRequest("discount", { code: "UNKNOWN" }), env });
+  assert.deepEqual((await invalid.json()).cart.codes, [{ code: "UNKNOWN", applicable: false }]);
+
+  const result = await postCart({ request: browserRequest("remove", { lineId, expectedQuantity: 1 }), env });
+  assert.equal(result.status, 200);
+  assert.equal((await result.json()).cart.quantity, 0);
+  assert.deepEqual(calls.at(-1).variables.lineIds, [lineId]);
+});
+
+test("checkout, CSRF, unavailable lines, expired carts fail safely", async t => {
+  const enabled = { ...env, SHOPIFY_PURCHASING_ENABLED: "true" };
+  const blocked = await postCart({ request: browserRequest("checkout"), env });
+  assert.equal(blocked.status, 503);
+  assert.equal((await postCart({ request: browserRequest("add", { variantId: item.id }, true, "https://other.test"), env })).status, 403);
+
+  let current = cartFixture();
+  const fetch = t.mock.method(globalThis, "fetch", async (url, options) => {
+    const { query } = JSON.parse(options.body);
+    if (query.includes("PocketRetroCatalogue")) return Response.json({ data: { nodes: catalogueNodes } });
+    return Response.json({ data: { cart: current } });
+  });
+
+  const save = await getCart({ request: new Request(origin + "/api/cart", { headers: { cookie } }), env: enabled });
+  assert.equal((await save.json()).checkoutUrl, undefined);
+  assert.doesNotMatch(JSON.parse(fetch.mock.calls.at(-1).arguments[1].body).query, /checkoutUrl/);
+  const next = await postCart({ request: browserRequest("checkout"), env: enabled });
+  assert.equal((await next.json()).checkoutUrl, `https://${domain}/checkouts/test`);
+
+  current = cartFixture({ url: "https://different.example/checkout" });
+  assert.equal((await postCart({ request: browserRequest("checkout"), env: enabled })).status, 503);
+  current = cartFixture({ variant: { ...item, availableForSale: false } });
+  assert.equal((await postCart({ request: browserRequest("checkout"), env: enabled })).status, 409);
+  assert.equal((await postCart({ request: browserRequest("add", { variantId: variantId(68) }, false), env })).status, 409);
+
+  current = null;
+  const expired = await getCart({ request: new Request(origin + "/api/cart", { headers: { cookie } }), env });
+  assert.equal((await expired.json()).cart, null);
+  assert.match(expired.headers.get("set-cookie"), /Max-Age=0/);
+});
+
+test("mapping rejects malformed, duplicate and wrong-kind IDs before sending Shopify a request", async t => {
+  const fetch = t.mock.method(globalThis, "fetch");
+  const log = t.mock.method(console, "warn", () => {});
+  const request = new Request(origin + "/api/products");
+  for (const bad of ['{"lite":', { lite: [productId(1)] }, { lite: variantId(1) },
+    { lite: productId(1), dual: productId(1) }, { bundle: productId(1) }, { other: variantId(1) }]) {
+    assert.equal((await getProducts({ request, env: { ...env, SHOPIFY_PRODUCT_IDS: bad } })).status, 503);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+  assert.ok(log.mock.calls.every(call => JSON.parse(call.arguments[0]).category === "configuration"));
+});
+
+test("unpublished node errors do not discard other listings or expose upstream content", async t => {
+  const log = t.mock.method(console, "warn", () => {});
+  t.mock.method(globalThis, "fetch", async () => Response.json({
+    data: { nodes: [null, catalogueNodes[1], null, null] },
+    errors: [
+      { path: ["nodes", 0], extensions: { code: "NOT_FOUND" }, message: "fixture-sensitive" },
+      { path: ["nodes", 2], extensions: { code: "RESOURCE_NOT_FOUND" }, message: "fixture-sensitive" },
+    ],
+  }));
+  const response = await getProducts({
+    request: new Request(origin + "/api/products"),
+    env: { ...env, SHOPIFY_PRODUCT_IDS: JSON.parse(env.SHOPIFY_PRODUCT_IDS) },
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).products.length, 3);
+  assert.match(log.mock.calls[0].arguments[0], /unavailable_nodes/);
+  assert.doesNotMatch(log.mock.calls[0].arguments[0], /fixture-sensitive/);
+});
+
+test("Preview diagnostics independently probe shop and separate failure categories without leaking data", async t => {
+  const warning = t.mock.method(console, "warn", () => {});
+  const info = t.mock.method(console, "info", () => {});
+  const request = new Request("https://fixture.pages.dev/api/products");
+  const preview = { ...env, SHOPIFY_CART_ENABLED: "false", SHOPIFY_PURCHASING_ENABLED: "false", CF_PAGES_BRANCH: "preview" };
+  for (const [category, failCatalogue] of [
+    ["http_auth", () => new Response("fixture-sensitive", { status: 401 })],
+    ["http_redirect", () => new Response(null, { status: 302, headers: { location: "https://external.example" } })],
+    ["graphql_auth", () => Response.json({ errors: [{ message: "fixture-sensitive", extensions: { code: "ACCESS_DENIED" } }] })],
+    ["graphql", () => Response.json({ errors: [{ message: "fixture-sensitive" }] })],
+    ["invalid_response", () => new Response("fixture-sensitive")],
+    ["network", () => { throw new Error("fixture-sensitive"); }],
+  ]) {
+    const fetch = t.mock.method(globalThis, "fetch", async (url, options) => {
+      const payload = JSON.parse(options.body);
+      assert.equal(options.redirect, "manual");
+      if (payload.query.includes("PocketRetroCatalogue")) return failCatalogue();
+      assert.equal(payload.query, "query PocketRetroShop { shop { name } }");
+      assert.equal(payload.variables, undefined);
+      assert.equal(options.headers["Shopify-Storefront-Private-Token"], preview.SHOPIFY_STOREFRONT_PRIVATE_TOKEN);
+      return Response.json({ data: { shop: { name: "fixture-sensitive" } } });
+    });
+    let pending;
+    const response = await getProducts({ request, env: preview, waitUntil: promise => { pending = promise; } });
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { products: [], status: "offline", cartEnabled: false });
+    assert.equal(await pending, true);
+    assert.equal(fetch.mock.callCount(), 2);
+    const lastWarning = warning.mock.calls.at(-1).arguments[0];
+    const lastInfo = info.mock.calls.at(-1).arguments[0];
+    assert.equal(JSON.parse(lastWarning).category, category);
+    assert.equal(JSON.parse(lastInfo).category, "ok");
+    assert.doesNotMatch(lastWarning + lastInfo, /fixture-sensitive|fixture-only/);
+    fetch.mock.restore();
+  }
+});
+
+ test("console images reject mismatched Shopify defaults and distinguish red and white variants", () => {
+  const blue = {url:"https://cdn.shopify.com/blue.png",altText:"R36S Dual RAM Edition - Sapphire Blue"};
+  for (const colour of ["yellow","pink","pure-white","transparent-red"]) assert.equal(consoleImage("dual",colour,blue),"");
+  assert.equal(consoleImage("dual","blue",blue),blue.url);
+  assert.equal(consoleImage("dual","orange",blue),"/images/r36s-transparent-orange.webp");
+  assert.equal(consoleImage("lite","black"),"");
+  assert.equal(consoleImage("standard","black"),"/images/r36s-transparent-black.png");
+ });

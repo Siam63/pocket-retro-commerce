@@ -1,0 +1,340 @@
+import { accessories, imageURL, money } from '../catalogue.js';
+import { installEditionShop, renderEditionShop } from './edition-shop.js';
+import { installGallery, renderGallery } from './showcase-gallery.js';
+import { installPages } from './pages.js';
+
+const $ = (selector, root = document) => root.querySelector(selector);
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+let catalogue = { products: [], status: 'loading', cartEnabled: false };
+let cart = null;
+let cartEnabled = false;
+let purchasingEnabled = false;
+let busy = false;
+let cartError = '';
+let needsRefresh = false;
+let filter = 'accessories';
+let loadingCatalogue = false;
+let drawer;
+const pauseMessage = 'Checkout is paused while we prepare fulfillment and shipping.';
+
+function button(text, action) {
+  const node = element('button', '', text);
+  node.type = 'button';
+  node.addEventListener('click', action);
+  return node;
+}
+
+function installFilters() {
+  const tabs = element('div', 'pr-shop-filters');
+  tabs.setAttribute('role', 'group');
+  tabs.setAttribute('aria-label', 'Filter products');
+  tabs.innerHTML = `<button type="button" data-filter="consoles">Consoles</button>
+    <button type="button" data-filter="accessories">Accessories</button>`;
+  $('#products').before(tabs);
+  tabs.addEventListener('click', event => {
+    const choice = event.target.closest('[data-filter]');
+    if (!choice) return;
+    filter = choice.dataset.filter;
+    renderAccessories();
+  });
+}
+
+function renderAccessories() {
+  const grid = $('#products');
+  grid.replaceChildren();
+  const isAccessories = filter === 'accessories';
+  for (const tab of document.querySelectorAll('[data-filter]')) {
+    tab.setAttribute('aria-pressed', String(tab.dataset.filter === filter));
+  }
+  if (!isAccessories) {
+    const link = element('a', 'primary', 'Compare R36S editions');
+    link.href = '#pr-edition-shop';
+    grid.append(link);
+    return;
+  }
+  for (const [key, [title, description, photo]] of Object.entries(accessories)) {
+    const product = catalogue.products.find(item => item.accessory === key);
+    const card = element('article', 'product pr-holiday-card pr-accessory-card');
+    const image = element('img');
+    image.src = imageURL(product?.image) || '/images/' + photo;
+    image.alt = title;
+    image.loading = 'lazy';
+    const price = element('div', 'price', money(product?.price_cents));
+    const stock = element('span', product?.available ? 'stock' : 'stock sold',
+      product?.available ? 'Available' : product ? 'Sold out' : 'Currently unavailable');
+    const add = button('Add to cart', () => addToCart(product));
+    add.className = 'primary';
+    add.disabled = !(product?.available && catalogue.cartEnabled);
+    card.append(image, element('h3', '', title), element('p', '', description), price, stock, add);
+    grid.append(card);
+  }
+}
+
+async function refreshCatalogue() {
+  if (loadingCatalogue) return;
+  loadingCatalogue = true;
+  try {
+    const response = await fetch('/api/products', { cache: 'no-store', signal: AbortSignal.timeout(12000) });
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    if (!Array.isArray(data.products)) throw Error();
+    catalogue = data;
+  } catch {
+    catalogue = { products: [], status: 'offline', cartEnabled: false };
+  } finally {
+    loadingCatalogue = false;
+    renderEditionShop(catalogue);
+    renderAccessories();
+    renderGallery(catalogue.products);
+  }
+}
+
+function statusMessage() {
+  if (cartError) return cartError;
+  if (busy) return 'Updating your cart…';
+  if (cart?.lines.some(line => !line.available)) return 'Remove unavailable items before continuing.';
+  const discount = cart?.codes[0];
+  if (discount) return discount.applicable ? 'Voucher applied.' : 'This voucher does not apply to your cart.';
+  return purchasingEnabled ? '' : pauseMessage;
+}
+
+function installSummary(container, suffix) {
+  container.innerHTML = `
+    <div class="pr-drawer-voucher">
+      <form class="pr-cart-discount"><label for="pr-voucher-${suffix}">Discount code</label>
+        <div class="pr-drawer-code-row">
+          <input id="pr-voucher-${suffix}" type="text" maxlength="64" autocomplete="off">
+          <button type="submit">Apply</button>
+          <button class="pr-clear-code" type="button">Clear</button>
+        </div>
+      </form>
+    </div>
+    <div class="pr-cart-country"><label for="pr-country-${suffix}">Shipping destination</label>
+      <select id="pr-country-${suffix}" class="pr-country-select" style="width:100%;padding:10px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit">
+        <option value="CA">Canada</option><option value="US">United States</option>
+      </select>
+    </div>
+    <div class="pr-cart-totals"></div>
+    <button type="button" class="pr-drawer-checkout" disabled>Continue to Shopify checkout</button>
+    <p class="pr-shopify-message" role="status"></p>
+    <button type="button" class="pr-retry-cart" hidden>Refresh cart</button>
+    <p class="muted">Shopify confirms shipping, taxes and the final total at checkout.</p>`;
+  const form = $('.pr-cart-discount', container);
+  const input = $('input', form);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (input.value.trim()) requestCart({ action: 'discount', code: input.value });
+  });
+  $('.pr-clear-code', form).addEventListener('click', () => {
+    input.value = '';
+    requestCart({ action: 'discount', code: '' });
+  });
+  $('.pr-country-select', container).addEventListener('change', event => requestCart({ action: 'country', country: event.target.value }));
+  $('.pr-retry-cart', container).addEventListener('click', refreshCart);
+  $('.pr-drawer-checkout', container).addEventListener('click', () => requestCart({ action: 'checkout' }));
+}
+
+function installDrawer() {
+  const trigger = button('', () => {
+    drawer.showModal();
+    refreshCart();
+  });
+  trigger.id = 'pr-cart-open';
+  trigger.className = 'pr-cart-open';
+  trigger.setAttribute('aria-label', 'Open shopping cart');
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  trigger.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l4 15h11l3-10H6"/></svg>
+    <span id="pr-cart-count" aria-hidden="true" hidden></span>`;
+  $('body > header').append(trigger);
+  drawer = element('dialog', 'pr-cart-drawer');
+  drawer.id = 'pr-cart-drawer';
+  drawer.setAttribute('aria-labelledby', 'pr-drawer-heading');
+  drawer.innerHTML = `
+    <div class="pr-drawer-header"><div><span>POCKET RETRO</span><h2 id="pr-drawer-heading">Your cart</h2></div>
+      <button class="pr-drawer-close" type="button" aria-label="Close shopping cart">×</button></div>
+    <div class="pr-drawer-content"><div id="pr-drawer-items" class="pr-drawer-items"></div></div>
+    <div class="pr-drawer-bottom"></div>`;
+  document.body.append(drawer);
+  $('.pr-drawer-close', drawer).addEventListener('click', () => drawer.close());
+  drawer.addEventListener('click', event => {
+    if (event.target !== drawer) return;
+    const box = drawer.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)
+      drawer.close();
+  });
+  installSummary($('.pr-drawer-bottom', drawer), 'drawer');
+  installSummary($('#pr-checkout-summary'), 'page');
+}
+
+function lineControls(line) {
+  const group = element('div', 'pr-drawer-quantity');
+  const update = quantity => requestCart({
+    action: quantity ? 'update' : 'remove',
+    lineId: line.id,
+    expectedQuantity: line.quantity,
+    quantity,
+  });
+  const minus = button('−', () => update(line.quantity - 1));
+  const plus = button('+', () => update(line.quantity + 1));
+  minus.setAttribute('aria-label', 'Remove one ' + line.name);
+  plus.setAttribute('aria-label', 'Add one ' + line.name);
+  minus.disabled = busy || needsRefresh || !cartEnabled;
+  plus.disabled = busy || needsRefresh || !cartEnabled || !line.available || line.quantity >= 99;
+  group.append(minus, element('span', '', String(line.quantity)), plus);
+  const remove = button('Remove', () => update(0));
+  remove.className = 'pr-remove-line';
+  remove.setAttribute('aria-label', 'Remove ' + line.name);
+  remove.disabled = busy || needsRefresh || !cartEnabled;
+  const controls = element('div', 'pr-cart-line-controls');
+  controls.append(group, remove);
+  return controls;
+}
+
+function renderLines(container) {
+  container.replaceChildren();
+  if (!cart?.lines.length) {
+    container.append(element('p', 'pr-drawer-empty', 'Your cart is empty.'));
+    return;
+  }
+  for (const line of cart.lines) {
+    const row = element('article', 'pr-drawer-item');
+    const image = imageURL(line.image);
+    if (image) {
+      const photo = element('img');
+      photo.src = image;
+      photo.alt = '';
+      row.append(photo);
+    }
+    const body = element('div', 'pr-drawer-item-body');
+    body.append(element('strong', 'pr-drawer-item-name', line.name),
+      element('span', 'pr-drawer-item-price', money(line.total)));
+    if (!line.available) body.append(element('span', 'stock sold', 'Currently unavailable'));
+    body.append(lineControls(line));
+    row.append(body);
+    container.append(row);
+  }
+}
+
+function renderCart() {
+  const count = $('#pr-cart-count');
+  count.textContent = cart?.quantity || 0;
+  count.hidden = !cart?.quantity;
+  renderLines($('#cart'));
+  renderLines($('#pr-drawer-items'));
+  for (const summary of [$('#pr-checkout-summary'), $('.pr-drawer-bottom', drawer)]) {
+    const totals = $('.pr-cart-totals', summary);
+    totals.replaceChildren();
+    if (cart?.lines.length) {
+      const row = (label, amount, className = '') => {
+        const node = element('div', 'pr-drawer-summary-line ' + className);
+        node.append(element('span', '', label), element('strong', '', money(amount)));
+        totals.append(node);
+      };
+      row('Shopify subtotal', cart.subtotal, 'pr-subtotal-line');
+      row('Estimated total', cart.total, 'pr-total-line');
+      const destination = cart.country === 'US' ? 'United States' : 'Canada';
+      totals.append(element('p', 'muted', 'Shipping destination: ' + destination + '. Final shipping calculated at checkout.'));
+    }
+    const country = $('.pr-country-select', summary);
+    $('.pr-cart-country', summary).hidden = !cart?.lines.length;
+    country.value = cart?.country === 'US' ? 'US' : 'CA';
+    country.disabled = busy || needsRefresh || !cartEnabled || !cart?.lines.length;
+    const form = $('.pr-cart-discount', summary);
+    form.hidden = !cart?.lines.length;
+    const input = $('input', form);
+    if (document.activeElement !== input && !busy) input.value = cart?.codes[0]?.code || '';
+    $('button[type="submit"]', form).disabled = busy || needsRefresh || !cartEnabled;
+    $('.pr-clear-code', form).disabled = busy || needsRefresh || !cartEnabled || !cart?.codes.length;
+    $('.pr-drawer-checkout', summary).disabled = busy || needsRefresh || !cartEnabled || !purchasingEnabled ||
+      !cart?.lines.length || cart.total == null || cart.lines.some(line => !line.available || line.total == null);
+    $('.pr-shopify-message', summary).textContent = statusMessage();
+    $('.pr-retry-cart', summary).hidden = !cartError;
+  }
+}
+
+async function requestCart(body) {
+  if (busy) return 'Please wait for the current cart update.';
+  if (body && needsRefresh) return 'Refresh your cart before trying again.';
+  busy = true;
+  cartError = '';
+  renderCart();
+  const perform = async () => {
+    const response = await fetch('/api/cart', {
+      ...(body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(30000),
+    });
+    const data = await response.json();
+    if (Object.hasOwn(data, 'cart')) {
+      cart = data.cart;
+      cartEnabled = data.cartEnabled;
+      purchasingEnabled = data.purchasingEnabled;
+    }
+    if (!response.ok) {
+      needsRefresh = response.status === 502;
+      throw Error(data.error || 'Unable to update your cart.');
+    }
+    needsRefresh = false;
+    if (data.checkoutUrl) location.assign(data.checkoutUrl);
+    cartError = data.notice || '';
+  };
+  try {
+    if (navigator.locks) await navigator.locks.request('pocket-retro-shopify-cart', perform);
+    else await perform();
+  } catch (error) {
+    const connectionError = ['TypeError', 'TimeoutError', 'SyntaxError'].includes(error.name);
+    if (connectionError) needsRefresh = true;
+    cartError = connectionError
+      ? 'Unable to reach Shopify. Reopen your cart to refresh it before retrying.'
+      : error.message;
+  } finally {
+    busy = false;
+    renderCart();
+  }
+  return cartError;
+}
+
+function refreshCart() {
+  return requestCart();
+}
+
+async function addToCart(product, bundle) {
+  if (!product?.available || !catalogue.cartEnabled) return 'This selection is currently unavailable.';
+  // Open the cart before updating so warnings or connection failures are visible.
+  if (!drawer.open) drawer.showModal();
+  return requestCart({ action: 'add', variantId: product.id, bundleId: bundle?.id });
+}
+
+function init() {
+  installEditionShop(addToCart);
+  installGallery();
+  installFilters();
+  installDrawer();
+  installPages();
+  const syncRoute = () => {
+    if (location.pathname === '/accessories') filter = 'accessories';
+    renderAccessories();
+    if (location.pathname === '/checkout') refreshCart();
+  };
+  window.addEventListener('pr:route', syncRoute);
+  renderAccessories();
+  refreshCatalogue();
+  refreshCart();
+  window.addEventListener('focus', refreshCart);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshCatalogue(); });
+  window.setInterval(() => { if (!document.hidden) refreshCatalogue(); }, 90000);
+}
+
+if (document.readyState === 'loading' || document.readyState === 'interactive') {
+  document.addEventListener('DOMContentLoaded', init, { once: true });
+} else {
+  init();
+}

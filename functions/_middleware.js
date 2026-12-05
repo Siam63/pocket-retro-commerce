@@ -1,0 +1,32 @@
+import { shopifyStorefrontEnabled } from "./_commerce-mode.js";
+
+const storefrontPages = new Set([
+  "/", "/index.html", "/consoles", "/accessories", "/gallery", "/checkout",
+  "/reviews", "/faq", "/shipping-returns", "/contact", "/about"
+]);
+
+export async function onRequest(context) {
+  const { env, request } = context;
+  const url = new URL(request.url);
+  const pathname = url.pathname.replace(/\/$/, "") || "/";
+  const enabled = shopifyStorefrontEnabled(env);
+  // Catalogue-only transition: no new legacy reservations or PayPal orders.
+  // Leave capture available for already-created orders and preserve admin/history.
+  if (request.method === "POST" && ["/api/checkout", "/api/paypal/create"].includes(pathname)) {
+    return Response.json({ error: "Online ordering is temporarily paused. Contact Pocket Retro for restock updates." }, {
+      status: 503, headers: { "Cache-Control": "no-store" }
+    });
+  }
+  if (!enabled && (pathname === "/shopify-stage" || pathname.startsWith("/shopify-stage/"))) {
+    return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  if (!["GET", "HEAD"].includes(request.method) || !storefrontPages.has(pathname) || (!enabled && pathname === "/")) {
+    return context.next();
+  }
+  url.pathname = enabled ? "/shopify-stage/" : "/";
+  url.search = "";
+  const response = await env.ASSETS.fetch(new Request(url, request));
+  const headers = new Headers(response.headers);
+  headers.set("Cache-Control", "no-store");
+  return new Response(response.body, { status: response.status, headers });
+}

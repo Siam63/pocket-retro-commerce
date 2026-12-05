@@ -16,7 +16,7 @@
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const imagePath = str => typeof str === 'string' && /^\/(?!\/)[\w./%-]+$/.test(str) && !str.includes('..') ? str : '';
   const device = p => p && /\bR36S\b/i.test(p.name || '') && !/(silicone|case|screen protector|card reader)/i.test(p.name || '');
-  const st = {filter:'consoles', drawer:false, lastCart:{}, actionUntil:0, lastAction:'', estimateSeq:0, timer:0, toastTimer:0, quote:null};
+  const st = {filter:'consoles', search:'', drawer:false, lastCart:{}, actionUntil:0, lastAction:'', estimateSeq:0, timer:0, toastTimer:0, quote:null};
   const currentProducts = () => (typeof products !== 'undefined' && Array.isArray(products)) ? products : [];
   const currentCart = () => (typeof cart !== 'undefined' && cart) ? cart : {};
   const lines = () => Object.entries(currentCart()).filter(([id, qty]) => Number(qty) > 0)
@@ -73,7 +73,23 @@
     const section=$('#shop');if(!section||$('#pr-shop-filters'))return;
     const tabs=make('div','pr-shop-filters');tabs.id='pr-shop-filters';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Filter products');
     tabs.innerHTML='<button type="button" data-pr-filter="consoles" aria-pressed="true">Consoles</button><button type="button" data-pr-filter="accessories" aria-pressed="false">Accessories</button>';
-    const grid=$('#products');if(grid)grid.before(tabs);
+    const grid=$('#products');
+    if(grid) {
+      const label=make('label','pr-product-search','Search current stock');
+      const search=make('input');
+      search.type='search';
+      search.placeholder='Product name or colour';
+      search.value=st.search;
+      search.addEventListener('input',()=>{
+        st.search=search.value;
+        applyFilters();
+      });
+      label.append(search);
+      const status=make('p','pr-search-status');
+      status.id='pr-search-status';
+      status.setAttribute('role','status');
+      grid.before(tabs,label,status);
+    }
     tabs.addEventListener('click',e=>{
       const button=e.target.closest('[data-pr-filter]');if(!button)return;
       st.filter=button.dataset.prFilter;applyFilters();
@@ -81,15 +97,22 @@
   }
   function applyFilters() {
     $$('#pr-shop-filters [data-pr-filter]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.prFilter===st.filter)));
-    $$('#products .product').forEach(card=>{
+    const words=st.search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const cards=$$('#products .product');
+    let visible=0;
+    cards.forEach(card=>{
       const id=$('[data-add]',card)?.dataset.add;
       const p=currentProducts().find(x=>x.id===id);
-      card.hidden=p ? (device(p)?'consoles':'accessories')!==st.filter : false;
+      const searchable=String(p?.name||'').toLowerCase()+' '+String(p?.description||'').toLowerCase();
+      card.hidden=Boolean(p && (device(p)?'consoles':'accessories')!==st.filter) || words.some(word=>!searchable.includes(word));
+      if(!card.hidden)visible++;
     });
+    const status=$('#pr-search-status');
+    if(status)status.textContent=words.length && !visible && cards.length?'No products match your search in this category.':'';
     const desc=$('#shop .sectionhead p');
     if(desc)desc.textContent=st.filter==='accessories'
-      ?'Protect your console and keep your game library organized. Live stock is shown below.'
-      :'Choose your colour and RAM edition. Prices and availability update from live inventory.';
+      ?'Explore accessories and contact us for availability.'
+      :'Browse our catalogue. Online ordering is temporarily paused.';
   }
   function decorateProducts() {
     installFilters();

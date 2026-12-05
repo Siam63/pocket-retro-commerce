@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "include": [
+    "/", "/index.html", "/consoles", "/consoles/", "/accessories", "/accessories/",
+    "/gallery", "/gallery/", "/checkout", "/checkout/", "/reviews", "/reviews/",
+    "/faq", "/faq/", "/shipping-returns", "/shipping-returns/", "/contact", "/contact/",
+    "/about", "/about/", "/shopify-stage", "/shopify-stage/*", "/api/*"
+  ],
+  "exclude": []
+}

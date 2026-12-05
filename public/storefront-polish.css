@@ -93,3 +93,7 @@ body.pr-cart-opened{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.pr-cart-drawer,.pr-cart-backdrop{animation:none}.pr-cart-toast,.pr-shop-filters button{transition:none}.pr-shop-filters button:hover{transform:none}}
 @keyframes pr-slide-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
 @keyframes pr-fade{from{opacity:0}to{opacity:1}}
+
+.pr-product-search { display: grid; gap: .35rem; max-width: 24rem; margin-block: .5rem; }
+.pr-search-status:empty { display: none; }
+#products .product[hidden] { display: none !important; }
