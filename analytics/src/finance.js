@@ -12,16 +12,16 @@ export function cadCents(value) {
   return Number(match[1]) * 100 + Number((match[2] || "").padEnd(2, "0"));
 }
 
-class InputError extends Error {}
+export class InputError extends Error {}
 
-function field(value, label, max = 100) {
+export function field(value, label, max = 100) {
   if (typeof value !== "string" || !value.trim() || value.trim().length > max) {
     throw new InputError("Enter a valid " + label + ".");
   }
   return value.trim();
 }
 
-function dayField(value) {
+export function dayField(value) {
   if (typeof value !== "string" || !/^20\d\d-\d\d-\d\d$/.test(value) ||
       new Date(value).toJSON()?.slice(0, 10) !== value) {
     throw new InputError("Enter a valid date.");
@@ -39,7 +39,7 @@ export function monthStart(day, offset = 0) {
   return new Date(Date.UTC(year, month - 1 + offset, 1)).toISOString().slice(0, 10);
 }
 
-function parseEntry(body, today) {
+export function parseEntry(body, today) {
   if (!body || !kinds.has(body.kind)) throw new InputError("Choose an entry type.");
   const { kind } = body;
   const day = dayField(body.day);
@@ -58,10 +58,10 @@ function parseEntry(body, today) {
     if (items.reduce((sum, item) => sum + item.cents, 0) !== cents) throw new InputError("Line totals must equal the merchandise amount.");
     const tax = cadCents(field(body.tax, "tax"));
     const directCosts = cadCents(field(body.directCosts, "fees and shipping"));
-    return [kind, body.channel, field(body.reference, "transaction reference"), day, cents, { items, tax, directCosts }];
+    return [kind, body.channel, referenceField(body.reference), day, cents, { items, tax, directCosts }];
   }
   if (kind === "expense") {
-    return [kind, "operating", field(body.reference, "receipt reference"), day, cents, { category: field(body.category, "category") }];
+    return [kind, "operating", referenceField(body.reference), day, cents, { category: field(body.category, "category") }];
   }
   if (kind === "cost") {
     const sku = field(body.sku, "SKU").toUpperCase();
@@ -72,6 +72,40 @@ function parseEntry(body, today) {
     return [kind, "monthly", day, day, cents, {}];
   }
   return [kind, quarterStart(day), day, day, cents, {}];
+}
+
+export function referenceField(value) {
+  const reference = field(value, "transaction reference");
+  if (reference.toLowerCase().startsWith("@")) throw new InputError("References beginning with @ are reserved.");
+  if (!reference.replace(/^#+/,"")) throw new InputError("Enter a stable transaction reference.");
+  return reference;
+}
+
+export async function jsonInput(req, limit = 16_384) {
+  if (req.headers.get("Origin") !== new URL(req.url).origin ||
+      !/^application\/json(?:\s*;|$)/i.test(req.headers.get("Content-Type") || "")) {
+    throw new InputError("Same-origin JSON required.", { cause: 403 });
+  }
+  const reader = req.body?.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let size = 0;
+  let raw = "";
+  try {
+    while (reader) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) {
+        await reader.cancel();
+        throw new InputError("Entry is too large.", { cause: 413 });
+      }
+      raw += decoder.decode(value, { stream: true });
+    }
+    return JSON.parse(raw + decoder.decode());
+  } catch (error) {
+    if (error instanceof InputError) throw error;
+    throw new InputError("Invalid JSON entry.");
+  }
 }
 
 const readLedger = `SELECT id, kind, scope, reference, day, cents, payload, recorded_at, reversal_of,
@@ -91,27 +125,7 @@ export async function financeApi(req, db, actor, path) {
       return reply({ rows: rows.map(row => ({ ...row, payload: JSON.parse(row.payload) })), next: results.length > 50 ? rows.at(-1).id : null });
     }
     if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405);
-    if (req.headers.get("Origin") !== new URL(req.url).origin ||
-        !/^application\/json(?:\s*;|$)/i.test(req.headers.get("Content-Type") || "")) {
-      return reply({ error: "Same-origin JSON required." }, 403);
-    }
-    const reader = req.body?.getReader();
-    const decoder = new TextDecoder();
-    let size = 0;
-    let raw = "";
-    while (reader) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > 16_384) {
-        await reader.cancel();
-        return reply({ error: "Entry is too large." }, 413);
-      }
-      raw += decoder.decode(value, { stream: true });
-    }
-    let body;
-    try { body = JSON.parse(raw + decoder.decode()); }
-    catch { throw new InputError("Invalid JSON entry."); }
+    const body = await jsonInput(req);
     if (path === "/api/ledger/reverse") {
       if (!Number.isSafeInteger(body?.id) || body.id < 1) throw new InputError("Invalid entry ID.");
       const reason = field(body.reason, "correction reason", 250);
@@ -130,7 +144,7 @@ export async function financeApi(req, db, actor, path) {
     if (!result.meta.changes) return reply({ error: "That reference or effective date already exists." }, 409);
     return reply({ ok: true }, 201);
   } catch (error) {
-    if (error instanceof InputError) return reply({ error: error.message }, 400);
+    if (error instanceof InputError) return reply({ error: error.message }, error.cause || 400);
     console.warn("FINANCE_UNAVAILABLE", "ledger_operation");
     return reply({ error: "Finance database unavailable." }, 503);
   }
@@ -138,7 +152,7 @@ export async function financeApi(req, db, actor, path) {
 
 export async function activeLedger(db, start, end) {
   if (!db) throw Error("Finance unavailable");
-  const { results } = await db.prepare(`SELECT kind,scope,day,cents,payload FROM ledger l
+  const { results } = await db.prepare(`SELECT kind,scope,reference,day,cents,payload FROM ledger l
     WHERE reversal_of IS NULL AND NOT EXISTS (SELECT 1 FROM ledger r WHERE r.reversal_of=l.id)
     AND (kind='cost' OR day BETWEEN ? AND ?) ORDER BY day,id LIMIT 25001`).bind(start, end).all();
   if (results.length > 25000) throw Error("Finance reporting limit");
@@ -147,6 +161,7 @@ export async function activeLedger(db, start, end) {
 
 export function financialReport(rows, shopifyLines, start, end) {
   const products = new Map();
+  const channelGroups = new Map();
   const costs = new Map();
   const channels = { facebook: 0, ebay: 0, direct: 0 };
   let manualRevenue = 0, shopifyRevenue = 0, expenses = 0, directCosts = 0, cogs = 0, unknownCostUnits = 0;
@@ -157,24 +172,32 @@ export function financialReport(rows, shopifyLines, start, end) {
     versions.push(row);
     costs.set(row.scope, versions);
   }
-  function add(item, day) {
+  function add(item, day, channel, fees = 0) {
     const sku = item.sku || "";
     const key = sku || item.name;
-    const product = products.get(key) || { sku, name: item.name || sku, units: 0, cents: 0, missingCostUnits: 0, cogs: 0 };
+    const product = products.get(key) || { sku, name: item.name || sku, units: 0, cents: 0, missingCostUnits: 0, cogs: 0, fees:0 };
+    const channelGroup = channelGroups.get(channel) || { channel,units:0,cents:0,missingCostUnits:0,cogs:0,fees:0 };
     const unitCost = costs.get(sku)?.findLast(row => row.day <= day)?.cents;
     if (item.name) product.name = item.name;
     product.units += item.quantity;
     product.cents += item.cents;
+    product.fees += fees;
+    channelGroup.units += item.quantity;
+    channelGroup.cents += item.cents;
+    channelGroup.fees += fees;
     if (unitCost === undefined) {
       unknownCostUnits += item.quantity;
       product.missingCostUnits += item.quantity;
+      channelGroup.missingCostUnits += item.quantity;
     } else {
       const extendedCost = unitCost * item.quantity;
       cogs += extendedCost;
       product.cogs += extendedCost;
+      channelGroup.cogs += extendedCost;
       if (!Number.isSafeInteger(cogs)) throw Error("Cost total out of range");
     }
     products.set(key, product);
+    channelGroups.set(channel,channelGroup);
   }
   for (const row of rows) {
     if (row.day < start || row.day > end) continue;
@@ -184,23 +207,36 @@ export function financialReport(rows, shopifyLines, start, end) {
     channels[row.scope] += row.cents;
     manualRevenue += row.cents;
     directCosts += row.payload.directCosts;
-    for (const item of row.payload.items) add(item, row.day);
+    let remainingFees = row.payload.directCosts;
+    const { items } = row.payload;
+    for (const [index,item] of items.entries()) {
+      const fees = index === items.length-1 ? remainingFees : row.cents ?
+        Number(BigInt(row.payload.directCosts)*BigInt(item.cents)/BigInt(row.cents)) : 0;
+      remainingFees -= fees;
+      add(item,row.day,row.scope,fees);
+    }
   }
   for (const item of shopifyLines || []) {
     if (item.day < start || item.day > end) continue;
     shopifyRevenue += item.cents;
-    add(item, item.day);
+    add(item,item.day,"shopify");
   }
   const revenue = shopifyLines ? manualRevenue + shopifyRevenue : null;
   const grossProfit = revenue === null || unknownCostUnits ? null : revenue - cogs;
+  const contributionProfit = grossProfit === null ? null : grossProfit - directCosts;
+  const breakdown = group => ({
+    ...group, cogs:group.missingCostUnits ? null : group.cogs,
+    grossProfit:group.missingCostUnits ? null : group.cents-group.cogs,
+    contributionProfit:group.missingCostUnits ? null : group.cents-group.cogs-group.fees
+  });
   return {
     manualRevenue, manualOrders, channels, revenue, expenses, directCosts, unknownCostUnits,
     cogs: revenue === null || unknownCostUnits ? null : cogs, grossProfit,
     margin: grossProfit === null || revenue <= 0 ? null : grossProfit / revenue,
-    recordedProfit: grossProfit === null ? null : grossProfit - directCosts - expenses,
-    products: [...products.values()].map(product => ({
-      ...product, grossProfit: product.missingCostUnits ? null : product.cents - product.cogs
-    })).sort((a,b) => b.cents - a.cents)
+    contributionProfit,
+    recordedProfit: contributionProfit === null ? null : contributionProfit - expenses,
+    products: [...products.values()].map(breakdown).sort((a,b) => b.cents - a.cents),
+    channelBreakdown: [...channelGroups.values()].map(breakdown).sort((a,b) => b.cents-a.cents)
   };
 }
 

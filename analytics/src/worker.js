@@ -1,4 +1,7 @@
-import { activeLedger, cadCents, financeApi, financialReport, monthStart, quarterStart, taxReport, torontoDay } from "./finance.js";
+import { activeLedger, cadCents, financeApi, financialReport, InputError, monthStart, quarterStart, taxReport, torontoDay } from "./finance.js";
+import { importApi, referenceKey } from "./imports.js";
+import { inventoryValuation, procurementApi, procurementRows } from "./procurement.js";
+import { writeCsv } from "../public/csv.js";
 
 // All routes, including static assets, require a verified Access JWT.
 const json=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
@@ -97,10 +100,25 @@ async function shop(env,query,variables){
  const token=await shopifyToken(env);
  return gql("https://"+env.SHOPIFY_STORE_DOMAIN+"/admin/api/2026-10/graphql.json",{"X-Shopify-Access-Token":token},query,variables);
 }
-async function paginate(load){
+async function paginate(load,limit=100){
  let cursor=null,rows=[];
- for(let i=0;i<100;i++){const page=await load(cursor);rows.push(...page.nodes);if(!page.pageInfo.hasNextPage)return rows;cursor=page.pageInfo.endCursor;}
+ for(let i=0;i<limit;i++){const page=await load(cursor);rows.push(...page.nodes);if(!page.pageInfo.hasNextPage)return rows;cursor=page.pageInfo.endCursor;}
  throw Error("Pagination limit reached");
+}
+const orderReferencesQuery = `query ImportOrderReferences($after: String) {
+  orders(first: 100, after: $after) {
+    pageInfo { hasNextPage endCursor }
+    nodes { id name sourceIdentifier confirmationNumber }
+  }
+}`;
+
+async function shopifyReferences(env) {
+ await shopifyToken(env);
+ if (!tokenCache?.scopes.has("read_all_orders")) {
+  throw new InputError("Sales imports require Shopify read_all_orders to check historical duplicates.", { cause:503 });
+ }
+ const rows = await paginate(async after => (await shop(env,orderReferencesQuery,{after})).orders,30);
+ return new Set(rows.flatMap(order => [order.id,order.name,order.sourceIdentifier,order.confirmationNumber]).filter(Boolean).map(referenceKey));
 }
 function money(value) {
  if (value?.currencyCode !== "CAD") throw Error("Unsupported currency");
@@ -170,7 +188,7 @@ async function shopifyPerformance(env, start, end) {
  }
  const rows = await paginate(async after => (await shop(env,`query($after:String,$q:String!){
   orders(first:25,after:$after,query:$q){pageInfo{hasNextPage endCursor}
-  nodes{createdAt cancelledAt test tags displayFinancialStatus
+  nodes{name createdAt cancelledAt test tags displayFinancialStatus
    lineItems(first:30){pageInfo{hasNextPage} nodes{sku title currentQuantity priceAfterAllDiscountsBeforeTaxesSet{shopMoney{amount currencyCode}}}}
   }}}
  `,{after,q:"created_at:>='"+start+"' created_at:<'"+end+"' test:false"})).orders);
@@ -178,7 +196,7 @@ async function shopifyPerformance(env, start, end) {
   if (order.lineItems.pageInfo.hasNextPage) throw Error("Shopify line item limit");
   return order.lineItems.nodes.filter(item => item.currentQuantity > 0).map(item => ({
    sku:item.sku?.trim().toUpperCase(),name:item.title,quantity:item.currentQuantity,
-   cents:money(item.priceAfterAllDiscountsBeforeTaxesSet.shopMoney),day:torontoDay(order.createdAt)
+   cents:money(item.priceAfterAllDiscountsBeforeTaxesSet.shopMoney),day:torontoDay(order.createdAt),reference:order.name
   }));
  });
 }
@@ -207,11 +225,60 @@ async function financeOverview(env, period, range) {
  };
 }
 
+async function exportReport(env, url) {
+ const period = url.searchParams.get("period") || "month";
+ const kind = url.searchParams.get("kind");
+ if (!["today","week","month","year"].includes(period) || !["sales","expenses","summary"].includes(kind)) {
+  return json({ error:"Invalid export selection." },400);
+ }
+ const range = dateRange(period);
+ const start = range.start.slice(0,10);
+ const end = torontoDay(range.end);
+ try {
+  const rows = await activeLedger(env.FINANCE,start,end);
+  let csv;
+  if (kind === "expenses") {
+   csv = [["date","reference","category","amount_cad_cents"],
+    ...rows.filter(row => row.kind==="expense").map(row => [row.day,row.reference,row.payload.category,row.cents])];
+  } else {
+   const shopifyLines = await shopifyPerformance(env,range.start,range.end).catch(() => null);
+   if (kind === "sales") {
+    if (!shopifyLines) return json({ error:"Shopify coverage is incomplete for the selected sales export. Select a shorter reporting period." },503);
+    csv = [["date","channel","reference","sku","units","merchandise_cad_cents"],
+     ...rows.filter(row => row.kind==="sale").flatMap(row => row.payload.items.map(item =>
+      [row.day,row.scope,row.reference,item.sku,item.quantity,item.cents])),
+     ...shopifyLines.map(item => [item.day,"shopify",item.reference,item.sku,item.quantity,item.cents])];
+   } else {
+    const f = financialReport(rows,shopifyLines,start,end);
+    csv = [["start","end","shopify_coverage","revenue_cad_cents","manual_revenue_cad_cents","cogs_cad_cents",
+     "gross_profit_cad_cents","recorded_direct_costs_cad_cents","contribution_profit_cad_cents",
+     "recorded_expenses_cad_cents","profit_after_expenses_cad_cents","missing_cost_units"],
+     [start,end,shopifyLines ? "complete" : "unavailable",f.revenue,f.manualRevenue,f.cogs,f.grossProfit,
+      f.directCosts,f.contributionProfit,f.expenses,f.recordedProfit,f.unknownCostUnits]];
+   }
+  }
+  return new Response(writeCsv(csv),{ headers:{
+   "Content-Type":"text/csv; charset=utf-8","Content-Disposition":'attachment; filename="'+kind+'-'+period+'.csv"',
+   "Cache-Control":"no-store","X-Content-Type-Options":"nosniff"
+  } });
+ } catch {
+  console.warn("EXPORT_UNAVAILABLE","report");
+  return json({ error:"Export data unavailable." },503);
+ }
+}
+
 export default {async fetch(req,env){
  if(!await authorized(req,env))return json({error:"Unauthorized"},403);
  const url=new URL(req.url);
+ if(["/api/imports","/api/imports/preview","/api/imports/commit"].includes(url.pathname)){
+  return importApi(req,env.FINANCE,env.ACCESS_EMAIL,url.pathname,()=>shopifyReferences(env),json);
+ }
+ if(["/api/procurement","/api/procurement/receive","/api/procurement/reverse"].includes(url.pathname)){
+  return procurementApi(req,env.FINANCE,env.ACCESS_EMAIL,url.pathname,json);
+ }
  if(["/api/ledger","/api/ledger/reverse"].includes(url.pathname))return financeApi(req,env.FINANCE,env.ACCESS_EMAIL,url.pathname);
  if(req.method!=="GET")return json({error:"Method not allowed"},405);
+ if(url.pathname==="/api/export")return exportReport(env,url);
  if(url.pathname==="/api/overview"){
  const period=url.searchParams.get("period")||"today";if(!["today","week","month","year"].includes(period))return json({error:"Invalid period"},400);
  const range=dateRange(period);const results=await Promise.allSettled([sales(env,range),inventory(env),traffic(env,range),financeOverview(env,period,range)]);
@@ -224,6 +291,10 @@ export default {async fetch(req,env){
  console.warn("SOURCE_UNAVAILABLE",k,code);
  data[k]={status:"unavailable"};
  });
+ if(data.inventory.status==="ready" && env.FINANCE){
+  try { data.inventory.data=inventoryValuation(await procurementRows(env.FINANCE,true),data.inventory.data); }
+  catch { console.warn("PROCUREMENT_UNAVAILABLE","valuation"); }
+ }
  return json(data);
  }
  if(url.pathname.startsWith("/api/"))return json({error:"Not found"},404);
