@@ -1,20 +1,33 @@
 // All routes, including static assets, require a verified Access JWT.
 const json=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 const decode=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")),c=>c.charCodeAt(0));
+// Diagnostics contain only fixed reason codes, never JWTs, identities or credentials.
 async function authorized(req,env){
+ const deny=reason=>{console.warn("ACCESS_DENIED",reason);return false;};
  try {
  const issuer=env.ACCESS_TEAM_DOMAIN;
- if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(issuer||"")||!env.ACCESS_AUD||!env.ACCESS_EMAIL) return false;
+ if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(issuer||"")||!env.ACCESS_AUD||!env.ACCESS_EMAIL)return deny("configuration");
  const token=req.headers.get("Cf-Access-Jwt-Assertion");
- if(!token || token.split('.').length!==3)return false;
+ if(!token)return deny("missing_jwt_header");
+ if(token.split(".").length!==3)return deny("malformed_jwt");
  const [h,p,s]=token.split(".");
  const header=JSON.parse(new TextDecoder().decode(decode(h))), claims=JSON.parse(new TextDecoder().decode(decode(p)));
- if(header.alg!=="RS256"||claims.iss!==issuer||!Array.isArray(claims.aud)||!claims.aud.includes(env.ACCESS_AUD)||claims.email!==env.ACCESS_EMAIL||!(claims.exp>Date.now()/1000)||claims.nbf>Date.now()/1000) return false;
- const response=await fetch(issuer+"/cdn-cgi/access/certs",{redirect:"error",signal:AbortSignal.timeout(5000)});
- const {keys}=await response.json(); const jwk=keys.find(k=>k.kid===header.kid);
+ if(header.alg!=="RS256")return deny("algorithm");
+ if(claims.iss!==issuer)return deny("issuer");
+ if(!Array.isArray(claims.aud)||!claims.aud.includes(env.ACCESS_AUD))return deny("audience");
+ if(claims.email!==env.ACCESS_EMAIL)return deny("email");
+ if(!(claims.exp>Date.now()/1000)||claims.nbf>Date.now()/1000)return deny("token_time");
+ let response;
+ try{response=await fetch(issuer+"/cdn-cgi/access/certs",{redirect:"error",signal:AbortSignal.timeout(5000)});}catch{return deny("jwks_fetch");}
+ if(!response.ok)return deny("jwks_http");
+ const {keys}=await response.json();
+ if(!Array.isArray(keys))return deny("jwks_format");
+ const jwk=keys.find(k=>k.kid===header.kid);
+ if(!jwk)return deny("unknown_key");
  const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
- return crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,decode(s),new TextEncoder().encode(h+"."+p));
- }catch{return false;}
+ if(!await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,decode(s),new TextEncoder().encode(h+"."+p)))return deny("signature");
+ return true;
+ }catch{return deny("validation_exception");}
 }
 export function dateRange(period,now=new Date()){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
