@@ -1,4 +1,5 @@
 import { fail, json } from "../_lib.js";
+import { colours, editions, consoleImage, imageURL } from "../../public/catalogue.js";
 import { cadCents, catalogue, CommerceError, shopifyConfig, storefront, variantIdPattern } from "../_shopify.js";
 
 const cookieName = "pr_shopify_cart";
@@ -20,7 +21,7 @@ const fields = `
         cost { totalAmount { amount currencyCode } }
         merchandise {
           ... on ProductVariant {
-            id title availableForSale image { url }
+            id title availableForSale image { url altText }
             product { title }
           }
         }
@@ -67,6 +68,13 @@ function cartId(request) {
   }
 }
 
+function cartLineImage(variant) {
+  const edition = Object.keys(editions).find(key => variant.product.title === 'R36S ' + editions[key].name);
+  if (!edition) return imageURL(variant.image?.url);
+  const colour = editions[edition].colours.find(key => colours[key][0] === variant.title);
+  return consoleImage(edition, colour, variant.image);
+}
+
 function snapshot(cart) {
   if (!cart) return null;
   if (cart.lines.pageInfo.hasNextPage)
@@ -84,7 +92,7 @@ function snapshot(cart) {
         quantity: line.quantity,
         available: variant.availableForSale === true,
         name: [variant.product.title, variant.title === "Default Title" ? "" : variant.title].filter(Boolean).join(" · "),
-        image: variant.image?.url || "",
+        image: cartLineImage(variant),
         total: cadCents(line.cost.totalAmount),
       };
     }),

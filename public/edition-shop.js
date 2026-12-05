@@ -1,4 +1,4 @@
-import { colours, editions, imageURL, money } from './catalogue.js';
+import { colours, editions, imageURL, money, consoleImage } from './catalogue.js';
 
 const $ = selector => document.querySelector(selector);
 let current = 'standard';
@@ -110,7 +110,7 @@ function selectEdition(id) {
 function renderSelection() {
   const edition = editions[current];
   const product = selected();
-  const [label, , image] = colours[colour];
+  const [label] = colours[colour];
   document.querySelectorAll('#pr-edition-shop [data-edition]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.edition === current));
   });
@@ -133,7 +133,7 @@ function renderSelection() {
   rating.querySelector('.pr-ed-rating-count').textContent = `(${count})`;
   $('#pr-ed-dual-feature').hidden = !dual;
   const photo = $('#pr-ed-image');
-  const src = imageURL(product?.image) || (image ? '/images/' + image : '');
+  const src = product ? imageURL(product.image) : consoleImage(current, colour);
   photo.hidden = !src;
   $('#pr-ed-photo-empty').hidden = Boolean(src);
   if (src) {

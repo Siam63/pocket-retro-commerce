@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { colours } from "../public/catalogue.js";
+import { colours, consoleImage } from "../public/catalogue.js";
 import { onRequestGet as getProducts } from "../functions/api/products.js";
 import { onRequestGet as getCart, onRequestPost as postCart } from "../functions/api/cart.js";
 import { onRequestPost as legacyCheckout } from "../functions/api/checkout.js";
@@ -267,3 +267,12 @@ test("Preview diagnostics independently probe shop and separate failure categori
     fetch.mock.restore();
   }
 });
+
+ test("console images reject mismatched Shopify defaults and distinguish red and white variants", () => {
+  const blue = {url:"https://cdn.shopify.com/blue.png",altText:"R36S Dual RAM Edition - Sapphire Blue"};
+  for (const colour of ["yellow","pink","pure-white","transparent-red"]) assert.equal(consoleImage("dual",colour,blue),"");
+  assert.equal(consoleImage("dual","blue",blue),blue.url);
+  assert.equal(consoleImage("dual","orange",blue),"/images/r36s-transparent-orange.webp");
+  assert.equal(consoleImage("lite","black"),"");
+  assert.equal(consoleImage("standard","black"),"/images/r36s-transparent-black.png");
+ });

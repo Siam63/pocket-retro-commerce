@@ -1,4 +1,4 @@
-import { accessories, colours, editions, imageURL } from "../public/catalogue.js";
+import { accessories, colours, editions, imageURL, consoleImage } from "../public/catalogue.js";
 
 export const variantIdPattern = /^gid:\/\/shopify\/ProductVariant\/\d+$/;
 const productIdPattern = /^gid:\/\/shopify\/Product\/\d+$/;
@@ -105,7 +105,7 @@ export async function probeShop(config, request) {
 export const catalogueQuery = `
   query PocketRetroCatalogue($ids: [ID!]!) @inContext(country: CA) {
     nodes(ids: $ids) {
-      ... on ProductVariant { id availableForSale price { amount currencyCode } image { url } }
+      ... on ProductVariant { id availableForSale price { amount currencyCode } image { url altText } }
       ... on Product {
         id
         variants(first: 50) {
@@ -114,7 +114,7 @@ export const catalogueQuery = `
             availableForSale
             selectedOptions { name value }
             price { amount currencyCode }
-            image { url }
+            image { url altText }
           }
         }
       }
@@ -158,7 +158,7 @@ export async function catalogue(config, env, request) {
     const edition = editions[key];
     if (edition) {
       for (const colour of edition.colours) {
-        const [label, , image] = colours[colour];
+        const [label] = colours[colour];
         const matches = node.variants.nodes.filter(variant => variant?.selectedOptions?.some(option =>
           /^(color|colour)$/i.test(option.name.trim()) && option.value.trim().toLowerCase() === label.toLowerCase()));
         // Ambiguous colour mappings require a catalogue correction before sale.
@@ -170,7 +170,7 @@ export async function catalogue(config, env, request) {
           id: variant.id, edition: key, colour, name: `R36S ${edition.name} · ${label}`,
           description: edition.features.join(" · "), price_cents: price,
           available: variant.availableForSale === true,
-          image: imageURL(variant.image?.url) || (image ? "/images/" + image : ""),
+          image: consoleImage(key, colour, variant.image),
         });
       }
     } else {

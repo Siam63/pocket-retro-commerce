@@ -4,13 +4,13 @@ export const colours = {
   purple: ['Amethyst Purple', '#9466bd', 'r36s-transparent-purple.png'],
   blue: ['Sapphire Blue', '#327fcf', 'r36s-transparent-blue.png'],
   green: ['Emerald Green', '#309269', 'r36s-transparent-green.png'],
-  red: ['Volcanic Red', '#d84b57'],
+  red: ['Volcanic Red', '#d84b57', 'r36s-transparent-red.png'],
   'lake-blue': ['Lake Blue', '#20bce3', 'r36s-lake-blue-64gb.png'],
   yellow: ['Sunburst Yellow', '#f2c438'],
   pink: ['Rose Pink', '#eb8fae'],
   orange: ['Solar Orange', '#ef8122', 'r36s-transparent-orange.webp'],
   'pure-white': ['Pure White', '#fff'],
-  'transparent-red': ['Transparent Red', '#d94957', 'r36s-transparent-red.png'],
+  'transparent-red': ['Transparent Red', '#d94957'],
 };
 
 const core = ['black', 'white', 'purple'];
@@ -51,4 +51,17 @@ export function imageURL(value) {
       return url.href;
   } catch {}
   return '';
+}
+
+// Shopify can return the product's first image for a variant with no assigned photo.
+// Require an exact colour label in the image metadata before displaying it.
+export function consoleImage(edition, colour, image) {
+  const entry = colours[colour];
+  if (!entry || !Object.hasOwn(editions, edition)) return '';
+  const normalize = value => String(value || '').trim().toLowerCase();
+  const expected = normalize('R36S ' + editions[edition].name + ' - ' + entry[0]);
+  const actual = normalize(image?.altText);
+  const trusted = actual === expected || (edition === 'dual' && colour === 'orange' && actual === 'r36s standard edition - solar orange');
+  const url = trusted ? imageURL(image?.url) : '';
+  return url || (edition !== 'lite' && entry[2] ? '/images/' + entry[2] : '');
 }
