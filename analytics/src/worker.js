@@ -73,8 +73,12 @@ export async function shopifyToken(env){
  const entry={domain,id,secret,expires:0};
  tokenCache=entry;
  entry.pending=(async()=>{
-  const r=await boundedFetch("https://"+domain+"/admin/oauth/access_token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"},body:new URLSearchParams({grant_type:"client_credentials",client_id:id,client_secret:secret})});
-  if(!r.ok)throw Error("shopify_auth_http_"+r.status);
+  const r=await boundedFetch("https://"+domain+"/admin/oauth/access_token",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({grant_type:"client_credentials",client_id:id.trim(),client_secret:secret.trim()})});
+  if(!r.ok){
+  let reason="unknown";
+  try{const e=await r.json();const raw=String(e.error||"");if(["app_not_installed","invalid_client","invalid_grant","invalid_request","unauthorized_client","unsupported_grant_type","invalid_scope"].includes(raw))reason=raw;}catch{}
+  throw Error("shopify_auth_http_"+r.status+"_"+reason);
+ }
   const result=await r.json();
   if(typeof result.access_token!=="string"||!result.access_token||!Number.isFinite(Number(result.expires_in))||Number(result.expires_in)<=60)throw Error("Invalid Shopify token response");
   const scopes=new Set(String(result.scope||"").split(",").map(s=>s.trim()));
@@ -117,7 +121,7 @@ export function summarizeInventory(rows){
 }
 async function traffic(env,range){
  if(!env.CF_ANALYTICS_TOKEN||!env.CF_ZONE_ID)throw Error("Cloudflare not configured");
- const d=await gql("https://api.cloudflare.com/client/v4/graphql",{Authorization:"Bearer "+env.CF_ANALYTICS_TOKEN},`query($zone:String!,$start:Time!,$end:Time!){viewer{zones(filter:{zoneTag:$zone}){httpRequestsAdaptiveGroups(limit:1,filter:{datetime_geq:$start,datetime_leq:$end}){count sum{visits}}}}}`,{zone:env.CF_ZONE_ID,start:new Date(range.start).toISOString(),end:range.end});
+ const d=await gql("https://api.cloudflare.com/client/v4/graphql",{Authorization:"Bearer "+env.CF_ANALYTICS_TOKEN},`query($zone: string,$start: Time,$end: Time){viewer{zones(filter:{zoneTag:$zone}){httpRequestsAdaptiveGroups(limit:1,filter:{datetime_geq:$start,datetime_leq:$end,clientRequestHTTPHost:"shoppocketretro.com",requestSource:"eyeball"}){count sum{visits}}}}}`,{zone:env.CF_ZONE_ID,start:new Date(range.start).toISOString(),end:range.end});
  const groups=d.viewer.zones[0]?.httpRequestsAdaptiveGroups;if(!groups)throw Error("Zone unavailable");
  return {requests:groups[0]?.count??0,visits:groups[0]?.sum?.visits??0};
 }
@@ -133,7 +137,7 @@ export default {async fetch(req,env){
  const result=results[i];
  if(result.status==="fulfilled"){data[k]={status:"ready",data:result.value};return;}
  const message=result.reason?.message||"";
- const code=/^(transport_timeout|transport_failure|upstream_http_[0-9]{3}|shopify_auth_http_[0-9]{3}|upstream_graphql_error|Shopify not configured|Invalid Shopify token response|Unexpected Shopify permissions|Cloudflare not configured|Zone unavailable)$/.test(message)?message:"processing_error";
+ const code=/^(transport_timeout|transport_failure|upstream_http_[0-9]{3}|shopify_auth_http_[0-9]{3}_(?:unknown|app_not_installed|invalid_client|invalid_grant|invalid_request|unauthorized_client|unsupported_grant_type|invalid_scope)|upstream_graphql_error|Shopify not configured|Invalid Shopify token response|Unexpected Shopify permissions|Cloudflare not configured|Zone unavailable)$/.test(message)?message:"processing_error";
  console.warn("SOURCE_UNAVAILABLE",k,code);
  data[k]={status:"unavailable"};
  });
