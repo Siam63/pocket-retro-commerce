@@ -9,8 +9,13 @@ export async function importApi(req, db, actor, path, shopifyReferences, reply) 
   if (!db) return reply({ error:"Finance database unavailable." },503);
   try {
     if (req.method === "GET" && path === "/api/imports") {
-      const { results } = await db.prepare("SELECT id, kind, row_count, recorded_at FROM import_batches ORDER BY recorded_at DESC LIMIT 50").all();
-      return reply({ rows:results });
+      const before = new URL(req.url).searchParams.get("before");
+      if (before !== null && (!/^\d{1,15}$/.test(before) || Number(before) < 1)) throw new InputError("Invalid import audit cursor.");
+      const items = db.prepare(`SELECT rowid AS cursor,id,kind,row_count,recorded_at FROM import_batches
+        ${before === null ? "" : "WHERE rowid < ?"} ORDER BY rowid DESC LIMIT 51`);
+      const { results } = await (before === null ? items : items.bind(Number(before))).all();
+      const rows = results.slice(0,50);
+      return reply({ rows, next:results.length > 50 ? rows.at(-1).cursor : null });
     }
     if (req.method !== "POST" || path === "/api/imports") return reply({ error:"Method not allowed." },405);
     const { kind, csv, mapping, preview } = await jsonInput(req, 160_000) || {};

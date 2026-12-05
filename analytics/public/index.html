@@ -11,7 +11,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="/"><img src="/icon.svg" alt="">Pocket Retro <span>BI</span></a>
-    <nav aria-label="Dashboard sections"><a href="#overview">Overview</a><a href="#operations">Inventory</a><a href="#bookkeeping">Ledger</a></nav>
+    <nav aria-label="Dashboard sections"><a href="#overview">Overview</a><a href="#sales-section">Sales</a><a href="#finances">Finances</a><a href="#operations">Inventory</a><a href="#analytics-section">Analytics</a><a href="#tax-section">Tax</a><a href="#goals-section">Goals</a><a href="#settings">Settings</a></nav>
     <button id="refresh" type="button">Refresh</button>
   </header>
   <main id="overview">
@@ -24,16 +24,17 @@
         <button data-period="year" aria-pressed="false">Year</button>
       </nav>
     </header>
+    <div class="actions" id="quick-actions"></div>
     <section aria-label="Financial overview" id="metrics" class="metrics"></section>
     <div class="split">
-      <section class="panel"><h2>Shopify sales</h2><p id="sales-note"></p><div id="sales"></div><div id="chart"></div></section>
-      <section class="panel"><h2>Targets and comparison</h2><div id="targets"></div><h2>Storefront traffic</h2><div id="traffic"></div></section>
+      <section class="panel" id="sales-section"><h2>Shopify sales</h2><p id="sales-note"></p><div id="sales"></div><div id="chart"></div></section>
+      <section class="panel" id="goals-section"><h2>Targets and comparison</h2><div id="targets"></div><h2 id="analytics-section">Storefront traffic</h2><div id="traffic"></div></section>
     </div>
     <div class="split" id="operations">
-      <section class="panel"><h2>Console inventory</h2><p>Low stock is 1–2 units at the Shopify Shop location. DSers allocations reflect Shopify records.</p><div id="inventory"></div></section>
+      <section class="panel"><h2>Console inventory</h2><p>Low stock is 1–2 units at the Shopify Shop location. DSers allocations reflect Shopify records.</p><p><a href="#procurement">Manage purchases and incoming shipments</a></p><div id="inventory"></div></section>
       <section class="panel"><h2>Product performance</h2><p>Retained units and merchandise revenue by SKU. Manual sales leave Shopify inventory unchanged.</p><div id="products"></div></section>
     </div>
-    <section class="panel"><h2>GST/HST threshold</h2><p>Enter reconciled, cumulative taxable supplies before tax for each calendar quarter. Include all business channels, zero-rated supplies and associated businesses where applicable. Exclude financial services, capital property and goodwill.</p><div id="tax"></div><p><a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/when-register-charge.html">CRA registration rules</a></p></section>
+    <section class="panel" id="tax-section"><h2>GST/HST threshold</h2><p>Enter reconciled, cumulative taxable supplies before tax for each calendar quarter. Include all business channels, zero-rated supplies and associated businesses where applicable. Exclude financial services, capital property and goodwill.</p><div id="tax"></div><p><a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/when-register-charge.html">CRA registration rules</a></p></section>
     <section class="panel" id="bookkeeping">
       <h2>Record an entry</h2>
       <form id="entry">
@@ -53,6 +54,26 @@
       <form id="reverse" hidden><label>Correction reason<input name="reason" maxlength="250" required></label>
         <button type="submit">Confirm reversal</button><button type="button" id="cancel-reverse">Cancel</button></form>
       <p id="audit-status" role="status"></p>
+    </section>
+    <section id="finances" class="panel">
+      <h2>Financial reports</h2>
+      <p>Contribution profit deducts recorded per-order fees and shipping. Profit after expenses also deducts recorded operating expenses.</p>
+      <div id="channel-breakdown"></div>
+      <div class="actions" id="exports"></div><p id="export-status" role="status"></p>
+    </section>
+    <section id="procurement" class="panel">
+      <h2>Purchases and incoming shipments</h2>
+      <p>Record one SKU per purchase line with a unique reference. Valuation uses weighted-average cost from recorded receipts and Shopify Shop location availability. Manual entries leave Shopify inventory unchanged. The table shows the 200 most recent purchase events.</p>
+      <div id="purchase-controls"></div><p id="purchase-status" role="status"></p><div id="purchase-list"></div>
+    </section>
+    <section id="settings" class="panel">
+      <h2>Settings</h2><h3>Integration health</h3><div id="health"></div>
+      <p>Use your browser’s app menu to install where supported. Access sign-in and an internet connection are required.</p>
+      <h3>Import financial records</h3>
+      <p><a href="/templates/sales.csv" download>Sales template</a> · <a href="/templates/expenses.csv" download>Expenses template</a> · <a href="/templates/costs.csv" download>Product costs template</a></p>
+      <p>Use 1–250 rows per file and dates as YYYY-MM-DD. Sales CSVs support one SKU per transaction and use original marketplace references. Channel values are facebook, ebay and direct. Enter CAD amounts with a decimal point.</p>
+      <div id="import-controls"></div><div id="import-preview"></div>
+      <h3>Import audit</h3><div id="import-audit"></div>
     </section>
     <footer>CAD · America/Toronto</footer>
   </main>

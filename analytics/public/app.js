@@ -1,3 +1,5 @@
+import { initializeWorkspace } from "./workspace.js";
+
 const $ = id => document.getElementById(id);
 const clock = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", dateStyle: "medium", timeStyle: "short" });
 const currency = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
@@ -6,6 +8,8 @@ const number = new Intl.NumberFormat("en-CA");
 const cad = n => n == null ? "Unavailable" : currency.format(n / 100);
 const pretty = n => n == null ? "Unavailable" : number.format(n);
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto" }).format(new Date());
+const sources = { sales:"Shopify sales",inventory:"Shopify inventory",traffic:"Cloudflare traffic",finance:"Financial ledger" };
+const lastSuccess = new Map();
 const channels = { facebook: "Facebook Marketplace", ebay: "eBay", direct: "Direct" };
 const types = { sale: "Sale", expense: "Expense", cost: "Unit cost", target: "Revenue target", tax: "Taxable supplies" };
 let period = "today";
@@ -68,9 +72,17 @@ function render(data) {
   const stock = data.inventory.data;
   const finance = data.finance.data;
   const f = finance?.current;
+  list("health",["Source","Status","Last successful refresh"],Object.entries(sources).map(([key,label]) => {
+    const ready = data[key].status === "ready";
+    if (ready) lastSuccess.set(key,clock.format(new Date(data.updatedAt)));
+    const partial = key === "sales" && s?.partialHistory || key === "traffic" && t?.partial || key === "finance" && f?.revenue == null;
+    return [label,ready ? partial ? "Partial coverage" : "Ready" : "Unavailable",lastSuccess.get(key) || "None this session"];
+  }));
   $("metrics").replaceChildren(
     metric("Merchandise revenue", cad(f?.revenue), f?.revenue == null ? "Requires Shopify line-item coverage" : "Shopify and manual sales · before tax"),
     metric("Gross margin", f?.margin == null ? "Unavailable" : percent.format(f.margin), f?.unknownCostUnits ? pretty(f.unknownCostUnits) + " units missing a cost" : "Merchandise revenue less recorded COGS"),
+    metric("Gross profit", cad(f?.grossProfit)),
+    metric("Contribution profit", cad(f?.contributionProfit), "After recorded order costs"),
     metric("Profit after recorded costs", cad(f?.recordedProfit), "Includes recorded fees, shipping and expenses"),
     metric("Manual sales", cad(f?.manualRevenue), pretty(f?.manualOrders) + " recorded transactions")
   );
@@ -108,6 +120,8 @@ function render(data) {
     ["Target progress", target?.actual != null && target.cents > 0 ? percent.format(target.actual / target.cents) : "Unavailable"],
     ["Prior full period (" + previous.start + " to " + previous.end + ")", cad(previous.revenue)],
     ["Change vs. prior full period", cad(delta)],
+    ["Current reporting period", data.range.start.slice(0,10) + " to " + clock.format(new Date(data.range.end))],
+    ["Combined Shopify coverage", (f.revenue == null ? "Current unavailable" : "Current ready") + " · " + (previous.revenue == null ? "Prior unavailable" : "Prior ready")],
     ["Operating expenses", cad(f.expenses)], ["Recorded fees and shipping",cad(f.directCosts)],
     ...Object.entries(f.channels).map(([channel,cents]) => [channels[channel],cad(cents)])
   ]);
@@ -115,15 +129,20 @@ function render(data) {
     ["Estimated visits",pretty(t.visits)], ["HTTP requests",pretty(t.requests)],
     [t.partial ? "Partial coverage" : "Coverage", clock.format(new Date(t.start)) + " – " + clock.format(new Date(t.end))]
   ]);
-  list("inventory", ["Variant", "Local", "Status", "DSers", "Committed"],
+  list("inventory", ["Variant", "Local", "Status", "DSers", "Committed", "Incoming", "Local value"],
     stock && [...stock].sort((a,b) => (a.local ?? Infinity) - (b.local ?? Infinity)).map(v => {
       const state = v.stockState || (v.local == null ? "Unknown" : v.local <= 0 ? "Out of stock" : v.local <= 2 ? "Low stock" : "In stock");
       return [v.name + " · " + (v.sku || "No SKU") + " · " + v.status, pretty(v.local),
-        el("span",state,v.local != null && v.local <= 2 ? "warning" : ""),pretty(v.supplier),pretty(v.committed)];
+        el("span",state,v.local != null && v.local <= 2 ? "warning" : ""),pretty(v.supplier),pretty(v.committed),pretty(v.incoming),cad(v.valuation)];
     }), stock ? "No console variants" : "Unavailable");
-  list("products", ["Product", "Units", "Revenue", "Gross profit", "Missing cost"],
-    f?.products.map(p => [p.name === p.sku || !p.sku ? p.name : p.name + " · " + p.sku,pretty(p.units),cad(p.cents),cad(p.grossProfit),pretty(p.missingCostUnits)]),
-    f ? "No recorded product sales" : "Unavailable");
+  const columns = ["Units","Revenue","COGS","Gross profit","Contribution","Missing cost units"];
+  const breakdown = entry => [pretty(entry.units),cad(entry.cents),cad(entry.cogs),cad(entry.grossProfit),cad(entry.contributionProfit),pretty(entry.missingCostUnits)];
+  list("products",["Product",...columns],f?.products.map(p => [
+    p.name === p.sku || !p.sku ? p.name : p.name + " · " + p.sku,...breakdown(p)
+  ]),f ? "No recorded product sales" : "Unavailable");
+  list("channel-breakdown",["Channel",...columns],f?.channelBreakdown?.map(entry => [
+    channels[entry.channel] || "Shopify",...breakdown(entry)
+  ]),f?.channelBreakdown ? "No recorded sales" : "Unavailable");
   if (f?.revenue === null) $("products").prepend(el("p","Shopify product coverage unavailable. Showing manual sales."));
   const tax = finance?.tax;
   list("tax", ["Quarter beginning", "Recorded through", "Taxable supplies"], tax?.quarters.map(q => [q.start,q.recordedThrough || "Missing",cad(q.cents)]));
@@ -141,7 +160,11 @@ async function refresh() {
     $("status").textContent = "Updated " + clock.format(new Date(data.updatedAt)) +
       (missing.length ? " · Unavailable: " + missing.join(", ") : "");
   } catch (error) {
-    if (id === sequence) $("status").textContent = "Refresh failed. Any displayed figures are from the last successful refresh.";
+    if (id === sequence) {
+      $("status").textContent = "Refresh failed. Any displayed figures are from the last successful refresh.";
+      list("health",["Source","Status","Last successful refresh"],Object.entries(sources).map(([key,label]) =>
+        [label,"Refresh failed",lastSuccess.get(key) || "None this session"]));
+    }
   }
 }
 
@@ -300,6 +323,7 @@ document.querySelectorAll("[data-period]").forEach(button => button.onclick = ()
 });
 $("refresh").onclick = refresh;
 configureEntry();
+initializeWorkspace({ $,el,input,action,request,list,cad,pretty,today,clock,refresh,loadLedger,configureEntry,period:()=>period });
 refresh();
 loadLedger();
 setInterval(() => { if (!document.hidden) refresh(); }, 60000);

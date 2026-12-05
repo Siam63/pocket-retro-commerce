@@ -99,3 +99,38 @@ footer { color: var(--muted); font-size: .85rem; }
   td:not(:first-child)[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-size: .75rem; }
   #sales td::before, #targets td::before, #traffic td::before, #tax td::before { display: none; }
 }
+
+:root {
+  color-scheme: dark;
+  --bg: #101522;
+  --surface: #192237;
+  --ink: #edf2ff;
+  --muted: #b5c2df;
+  --accent: #a9b8ff;
+  --border: #34425c;
+}
+.topbar { background: #0b1020; }
+.brand { flex-shrink: 0; }
+.topbar nav { flex-wrap: wrap; gap: .45rem .9rem; flex: 1 1 auto; }
+.topbar nav a { color: var(--muted); text-decoration: none; padding: .32rem .18rem; }
+.topbar nav a:hover { color: white; text-decoration: underline; }
+button:hover { background: #283654; }
+.period [aria-pressed="true"], .primary { color: #111a36; background: var(--accent); border-color: var(--accent); }
+.primary:hover, .period [aria-pressed="true"]:hover { background: #c7d2ff; }
+.warning, .callout { color: #ffe2b3; background: #4b331f; }
+input, select { border-color: #657393; }
+h3 { font-size: 1rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-block: .5rem 1rem; }
+.report-form { margin-bottom: 1rem; }
+.report-form output { display: block; margin-block: .65rem; font-weight: 700; }
+#purchase-list, #import-preview, #import-audit, #channel-breakdown, #inventory, #products { overflow: auto; }
+#purchase-list button { white-space: nowrap; }
+@media (max-width: 620px) {
+  .topbar nav { order: 1; width: 100%; }
+  #quick-actions > button { flex: 1 1 8rem; }
+  #channel-breakdown table, #purchase-list table, #import-preview table { min-width: 36rem; }
+  .fields { grid-template-columns: 1fr; }
+}
+.confirmation { display: flex; align-items: center; gap: .4rem; }
+.confirmation input { width: auto; }
+#settings code { overflow-wrap: anywhere; }

@@ -1,4 +1,5 @@
-import { cadCents, dayField, field, InputError, jsonInput, referenceField, torontoDay } from "./finance.js";
+import { landedCost } from "../public/landed.js";
+import { dayField, field, InputError, jsonInput, referenceField, torontoDay } from "./finance.js";
 
 export function purchase(body) {
   const supplier = field(body.supplier,"supplier");
@@ -8,20 +9,10 @@ export function purchase(body) {
   if (day > torontoDay(Date.now())) throw new InputError("Purchase date must be today or earlier.");
   const expected = body.expected ? dayField(body.expected) : null;
   if (expected && expected < day) throw new InputError("Expected arrival must follow the purchase date.");
-  const quantity = Number(body.quantity);
-  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100000) throw new InputError("Enter a valid quantity.");
-  const { currency } = body;
-  if (!["CAD","USD","EUR","GBP"].includes(currency)) throw new InputError("Choose the invoice currency.");
-  const rate = /^(\d{1,3})(?:\.(\d{1,6}))?$/.exec(body.exchangeRate);
-  if (!rate) throw new InputError("Enter CAD per invoice currency unit, with up to six decimals.");
-  const exchangeRate = Number(rate[1]) * 1_000_000 + Number((rate[2] || "").padEnd(6,"0"));
-  if (!exchangeRate || (currency === "CAD" && exchangeRate !== 1_000_000)) throw new InputError("CAD invoices require a rate of 1. Use a positive rate.");
-  const invoice = cadCents(field(body.invoice,"invoice merchandise amount"));
-  const shipping = cadCents(field(body.shipping,"shipping in CAD"));
-  const duties = cadCents(field(body.duties,"duties in CAD"));
-  const landed = Number((BigInt(invoice)*BigInt(exchangeRate)+500000n)/1000000n) + shipping + duties;
-  return { sku,reference,day,payload:{ supplier,expected,quantity,currency,exchangeRate,invoice,shipping,duties,
-    landed,unitCost:Math.floor((landed + Math.floor(quantity/2))/quantity) } };
+  let cost;
+  try { cost = landedCost(body); }
+  catch (error) { throw new InputError(error.message); }
+  return { sku,reference,day,payload:{ supplier,expected,...cost } };
 }
 
 export function inventoryValuation(rows, stock) {
@@ -32,7 +23,7 @@ export function inventoryValuation(rows, stock) {
     if (row.received) {
       lot.cost += BigInt(row.payload.landed);
       lot.quantity += row.payload.quantity;
-    } else lot.incoming += row.payload.quantity;
+    } else if (!row.receipt_recorded) lot.incoming += row.payload.quantity;
     lots.set(row.sku,lot);
   }
   const skuCounts = new Map();
@@ -53,6 +44,7 @@ export function inventoryValuation(rows, stock) {
 export async function procurementRows(db, all = false) {
   const { results } = await db.prepare(`SELECT p.id,p.reference,p.sku,p.purchase_day,p.payload,p.recorded_at,p.reversal_of,p.receipt_of,
     EXISTS(SELECT 1 FROM procurement r WHERE r.reversal_of=p.id) AS reversed,
+    EXISTS(SELECT 1 FROM procurement r WHERE r.receipt_of=p.id) AS receipt_recorded,
     EXISTS(SELECT 1 FROM procurement r WHERE r.receipt_of=p.id AND
       NOT EXISTS(SELECT 1 FROM procurement v WHERE v.reversal_of=r.id)) AS received
     FROM procurement p ORDER BY p.id DESC LIMIT ?`).bind(all ? 10001 : 200).all();
