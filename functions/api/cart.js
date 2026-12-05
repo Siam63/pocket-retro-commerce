@@ -3,10 +3,13 @@ import { cadCents, catalogue, CommerceError, shopifyConfig, storefront, variantI
 
 const cookieName = "pr_shopify_cart";
 const limit = 50;
+const allowedCountries = new Set(["CA", "US"]);
+const initialCountry = request => request.cf?.country === "US" ? "US" : "CA";
 const fields = `
   fragment PocketRetroCartFields on Cart {
     id
     totalQuantity
+    buyerIdentity { countryCode }
     discountCodes { code applicable }
     cost { subtotalAmount { amount currencyCode } totalAmount { amount currencyCode } }
     lines(first: ${limit}) {
@@ -35,6 +38,7 @@ export const checkoutQuery = `
   ${fields}
 `;
 export const mutations = {
+  cartBuyerIdentityUpdate: ["$cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!", "cartId: $cartId, buyerIdentity: $buyerIdentity"],
   cartCreate: ["$input: CartInput!", "input: $input"],
   cartLinesAdd: ["$cartId: ID!, $lines: [CartLineInput!]!", "cartId: $cartId, lines: $lines"],
   cartLinesUpdate: ["$cartId: ID!, $lines: [CartLineUpdateInput!]!", "cartId: $cartId, lines: $lines"],
@@ -69,6 +73,7 @@ function snapshot(cart) {
     throw new CommerceError("This cart exceeds the storefront line limit. Contact Pocket Retro for help.", 409);
   return {
     quantity: cart.totalQuantity,
+    country: cart.buyerIdentity?.countryCode || "CA",
     codes: cart.discountCodes,
     subtotal: cadCents(cart.cost.subtotalAmount),
     total: cadCents(cart.cost.totalAmount),
@@ -139,8 +144,9 @@ export async function onRequestPost({ request, env }) {
     if (!config?.cartEnabled) return fail("The shopping cart is currently unavailable.", 503);
 
     const body = await request.json().catch(() => null);
-    const { action, variantId, bundleId, lineId, quantity, expectedQuantity, code } = body || {};
-    if (!["add", "update", "remove", "discount", "checkout"].includes(action) ||
+    const { action, variantId, bundleId, lineId, quantity, expectedQuantity, code, country } = body || {};
+    if (!["add", "update", "remove", "discount", "country", "checkout"].includes(action) ||
+        (action === "country" && !allowedCountries.has(country)) ||
         (action === "add" && (typeof variantId !== "string" || !variantIdPattern.test(variantId))) ||
         (bundleId !== undefined && (action !== "add" || typeof bundleId !== "string" || !variantIdPattern.test(bundleId))) ||
         (["update", "remove"].includes(action) && (typeof lineId !== "string" || lineId.length > 500 || !Number.isInteger(expectedQuantity) || expectedQuantity < 1)) ||
@@ -185,7 +191,10 @@ export async function onRequestPost({ request, env }) {
           existing.length + lines.filter(item => quantityFor(item) === 0).length > limit)
         return reply(config, cart, { error: "This selection would exceed the cart limit.", status: 409 });
       operation = cart ? "cartLinesAdd" : "cartCreate";
-      variables = cart ? { ...variables, lines } : { input: { buyerIdentity: { countryCode: "CA" }, lines } };
+      variables = cart ? { ...variables, lines } : { input: { buyerIdentity: { countryCode: initialCountry(request) }, lines } };
+    } else if (action === "country") {
+      operation = "cartBuyerIdentityUpdate";
+      variables.buyerIdentity = { countryCode: country };
     } else if (action === "discount") {
       operation = "cartDiscountCodesUpdate";
       variables.discountCodes = code.trim() ? [code.trim()] : [];

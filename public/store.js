@@ -115,6 +115,11 @@ function installSummary(container, suffix) {
         </div>
       </form>
     </div>
+    <div class="pr-cart-country"><label for="pr-country-${suffix}">Shipping destination</label>
+      <select id="pr-country-${suffix}" class="pr-country-select" style="width:100%;padding:10px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit">
+        <option value="CA">Canada</option><option value="US">United States</option>
+      </select>
+    </div>
     <div class="pr-cart-totals"></div>
     <button type="button" class="pr-drawer-checkout" disabled>Continue to Shopify checkout</button>
     <p class="pr-shopify-message" role="status"></p>
@@ -130,6 +135,7 @@ function installSummary(container, suffix) {
     input.value = '';
     requestCart({ action: 'discount', code: '' });
   });
+  $('.pr-country-select', container).addEventListener('change', event => requestCart({ action: 'country', country: event.target.value }));
   $('.pr-retry-cart', container).addEventListener('click', refreshCart);
   $('.pr-drawer-checkout', container).addEventListener('click', () => requestCart({ action: 'checkout' }));
 }
@@ -234,7 +240,13 @@ function renderCart() {
       };
       row('Shopify subtotal', cart.subtotal, 'pr-subtotal-line');
       row('Estimated total', cart.total, 'pr-total-line');
+      const destination = cart.country === 'US' ? 'United States' : 'Canada';
+      totals.append(element('p', 'muted', 'Shipping destination: ' + destination + '. Final shipping calculated at checkout.'));
     }
+    const country = $('.pr-country-select', summary);
+    $('.pr-cart-country', summary).hidden = !cart?.lines.length;
+    country.value = cart?.country === 'US' ? 'US' : 'CA';
+    country.disabled = busy || needsRefresh || !cartEnabled || !cart?.lines.length;
     const form = $('.pr-cart-discount', summary);
     form.hidden = !cart?.lines.length;
     const input = $('input', form);
