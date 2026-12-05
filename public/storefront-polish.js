@@ -111,8 +111,8 @@
     if(status)status.textContent=words.length && !visible && cards.length?'No products match your search in this category.':'';
     const desc=$('#shop .sectionhead p');
     if(desc)desc.textContent=st.filter==='accessories'
-      ?'Protect your console and keep your game library organized. Live stock is shown below.'
-      :'Browse the existing inventory. Prices and availability update from live stock.';
+      ?'Explore accessories and contact us for availability.'
+      :'Browse our catalogue. Online ordering is temporarily paused.';
   }
   function decorateProducts() {
     installFilters();

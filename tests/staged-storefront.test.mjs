@@ -47,3 +47,25 @@ test("edition matrix exposes 18 approved choices and leaves missing photos empty
   assert.match(localConsoleSources(consoleImage("dual","black")),/480w,.*960w/);
   assert.equal(localConsoleSources("https://cdn.shopify.com/fixture.png"),"");
 });
+
+
+test("catalogue release blocks new legacy orders in both modes without blocking existing payment capture or contact", async () => {
+  for (const enabled of [false,true]) {
+    const env = { SHOPIFY_STOREFRONT_ENABLED:String(enabled) };
+    for (const path of ["/api/checkout","/api/checkout/","/api/paypal/create"]) {
+      const response = await onRequest({
+        request:new Request("https://fixture.example"+path,{method:"POST"}),
+        env,next:()=>{throw Error("Order handler must not run");}
+      });
+      assert.equal(response.status,503);
+      assert.match((await response.json()).error,/temporarily paused/);
+    }
+    for (const path of ["/api/contact","/api/paypal/capture"]) {
+      const response=await onRequest({
+        request:new Request("https://fixture.example"+path,{method:"POST"}),
+        env,next:()=>new Response("allowed")
+      });
+      assert.equal(await response.text(),"allowed");
+    }
+  }
+});

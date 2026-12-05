@@ -31,6 +31,7 @@
   <script src="/nav-cleanup.js?v=1" defer></script>
   <link rel="stylesheet" href="/storefront-polish.css?v=2">
   <script defer src="/storefront-polish.js?v=2"></script>
+  <style>#pr-cart-open,#pr-cart-layer,#checkout > div:not(.pr-restock-inquiry),#checkout #orderForm,#pr-ed-bundle,#pr-ed-bundle + span,.pr-ed-bundle,header nav a[href="/checkout"],header nav a[href="#checkout"]{display:none!important}.pr-restock-inquiry{padding:1.25rem;margin:1rem auto;max-width:1120px;text-align:center;border:1px solid #52647c;border-radius:14px}.pr-restock-inquiry a{display:inline-block;margin:.5rem}.pr-restock-inquiry p{margin:.5rem 0}</style>
 </head>
 <body>
 <header>
@@ -50,17 +51,24 @@
         <a href="/admin.html">Admin</a>
     </nav>
 </header>
+<aside class="pr-restock-inquiry" aria-label="Restock update">
+  <strong>Restock in progress</strong>
+  <p>Our consoles are currently sold out. Browse all three editions and contact us with your preferred colour and quantity for restock updates. Online ordering is temporarily paused.</p>
+  <a class="primary" href="/contact">Contact us for availability</a>
+  <a href="https://www.instagram.com/pocket_retr0/">Message us on Instagram</a>
+</aside>
 <main>
     <section class="hero"><span class="eyebrow">RETRO GAMING, REIMAGINED</span>
         <h1>Play the classics.<br><span>Anywhere.</span></h1>
-        <p>R36S handheld consoles and accessories. Shop directly, with secure checkout and live availability.</p><a
+        <p>R36S handheld consoles and accessories. Explore the catalogue and contact us for restock updates.</p><a
                 class="primary" href="#shop">Explore consoles →</a></section>
     <section id="shop">
         <div class="sectionhead"><h2>Current stock and accessories</h2>
-            <p>Stock updates automatically as orders are reserved.</p></div>
+            <p>Online ordering is temporarily paused while we restock.</p></div>
         <div class="grid" id="products">Loading inventory…</div>
     </section>
     <section class="checkout" id="checkout">
+        <div class="pr-restock-inquiry"><h2>Online ordering is temporarily paused</h2><p>Contact us for availability. No payment or reservation is required to inquire.</p><a class="primary" href="/contact">Contact Pocket Retro</a></div>
         <div><h2>Your cart</h2>
             <div id="cart">Your cart is empty.</div>
             <strong id="total"></strong>
@@ -203,7 +211,7 @@
     <!-- END CUSTOMER REVIEWS -->
 
 
-    <footer>© Pocket Retro · <a href="mailto:REPLACE_SUPPORT_EMAIL">Contact support</a> · Shipping fees are displayed
+    <footer>© Pocket Retro · <a href="/contact">Contact support</a> · Shipping fees are displayed
         before payment.
     </footer>
 </main>

@@ -32,7 +32,7 @@ import { colours, editions, consoleImage, localConsoleSources, money } from "./c
     section.id = 'pr-edition-shop';
     section.innerHTML = `
       <div class="pr-ed-head"><span>CHOOSE YOUR R36S</span><h2>Three editions. Your favourite colour.</h2>
-      <p>Compare the announced editions and shop the stock currently available below.</p></div>
+      <p>Compare our three announced editions and ask us about restock availability. Specifications are pending supplier confirmation.</p></div>
       <div class="pr-ed-tabs" role="group" aria-label="R36S edition">
         ${Object.entries(editions).map(([key,edition]) => `<button type="button" data-edition="${key}" aria-pressed="${key === state.edition}">
           <strong>${edition.name}</strong><span class="${key === "dual" ? "pr-ed-fan-favourite" : "pr-ed-position"}">${edition.position}</span><em>${money(edition.price)}</em>
@@ -47,7 +47,7 @@ import { colours, editions, consoleImage, localConsoleSources, money } from "./c
         <p id="pr-ed-stock" role="status"></p>
         <label class="pr-ed-bundle"><input id="pr-ed-bundle" type="checkbox"><span><b>Carrying case + 2 screen protectors</b><small>Just $10 more · Save $4.99</small></span></label>
         <div class="pr-ed-buy"><strong id="pr-ed-price">—</strong><button class="primary" id="pr-ed-add" type="button" disabled>Add to cart</button></div>
-        <p id="pr-ed-message" role="status">Live stock and final prices are verified at checkout.</p></div>
+        <p id="pr-ed-message" role="status">Online ordering is temporarily paused.</p><a class="primary" href="/contact">Ask about this edition</a></div>
       </div>
       <div class="pr-ed-feature pr-dual-explainer" id="pr-ed-dual-feature" hidden>
         <div class="pr-dual-explainer__head"><span>UNDER THE SHELL</span><h3>What does Dual RAM mean?</h3><p>This edition uses two RAM chips on its circuit board. Here is the board layout shown in your hardware reference.</p></div>
@@ -121,7 +121,7 @@ import { colours, editions, consoleImage, localConsoleSources, money } from "./c
     const button=$('#pr-ed-add');button.disabled=!(p&&stock&&bundleOk);
     button.textContent=!stock?'Unavailable':!bundleOk?'Bundle unavailable':'Add to cart';
     $('#pr-ed-message').textContent=stock ? state.bundle&&!bundleOk?'The accessory bundle is currently out of stock.':
-      'Current stock price. Final totals are verified at checkout.' : 'Edition list price. See current stock for products you can order now.';
+      'Current stock price. Final totals are verified at checkout.' : 'Edition list price. Online ordering is paused; contact us for restock updates.';
   }
   async function refresh() {
     try {
