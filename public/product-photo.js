@@ -1,9 +1,15 @@
-import { colours, editions, imageURL, illustrativeCaption, isIllustrativeConsoleImage, localConsoleImage, localConsoleSources } from './catalogue.js';
+import { colours, editions, imageURL, illustrativeCaption, isConsolePhotoPending, isIllustrativeConsoleImage, localConsoleImage, localConsoleSources } from './catalogue.js?v=visual-hotfix-1';
 
 export function showProductPhoto(photo, { edition, colour, image, sizes, caption, empty }) {
   const fallback = localConsoleImage(edition, colour);
   const label = [editions[edition]?.name, colours[colour]?.[0]].filter(Boolean).join(' · ');
-  const preferred = imageURL(image) || fallback;
+  const url = imageURL(image);
+  const safeURL = edition ? (url === fallback || url.startsWith('https://cdn.shopify.com/') ? url : '') : url;
+  const preferred = isConsolePhotoPending(edition, colour) ? '' : safeURL || fallback;
+  if (empty) {
+    empty.style.setProperty('--photo-swatch', colours[colour]?.[1] || '#b8cde8');
+    empty.querySelector('[data-photo-colour]').textContent = colours[colour]?.[0] || '';
+  }
 
   function display(src, responsive = true) {
     const illustrative = isIllustrativeConsoleImage(edition, colour, src);

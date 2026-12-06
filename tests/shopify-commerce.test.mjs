@@ -270,8 +270,9 @@ test("Preview diagnostics independently probe shop and separate failure categori
 
  test("console images reject mismatched Shopify defaults and distinguish red and white variants", () => {
   const blue = {url:"https://cdn.shopify.com/blue.png",altText:"R36S Dual RAM Edition - Sapphire Blue"};
-  for (const [colour, file] of Object.entries({ yellow: "sunburst-yellow", pink: "rose-pink", "pure-white": "pure-white", "transparent-red": "transparent-red" })) {
-    assert.equal(consoleImage("dual", colour, blue), `/images/r36s-dual-${file}.webp`);
+  for (const [colour, name] of Object.entries({ yellow: "Sunburst Yellow", pink: "Rose Pink", "pure-white": "Pure White", "transparent-red": "Transparent Red" })) {
+    assert.equal(consoleImage("dual", colour, blue), "");
+    assert.equal(consoleImage("dual", colour, { url: blue.url, altText: "R36S Dual RAM Edition - " + name }), "");
   }
   assert.equal(consoleImage("dual","blue",blue),blue.url);
   assert.equal(consoleImage("dual","orange",blue),"/images/r36s-transparent-orange.webp");

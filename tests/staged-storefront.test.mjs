@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { onRequest } from "../functions/_middleware.js";
 import { onRequestGet as getCart, onRequestPost as postCart } from "../functions/api/cart.js";
+import { restockQuantity } from "../public/contact-form.js";
 import { readFileSync } from "node:fs";
-import { editions, consoleImage, localConsoleSources, isIllustrativeConsoleImage } from "../public/catalogue.js";
+import { editions, consoleImage, localConsoleSources, isIllustrativeConsoleImage, isConsolePhotoPending } from "../public/catalogue.js";
 
 test("storefront deep links preserve their URL and use the legacy page until Shopify browsing is enabled", async () => {
   for (const path of ["/faq", "/gallery/", "/checkout", "/consoles", "/accessories"]) {
@@ -39,20 +40,21 @@ test("Shopify URLs cannot activate shopping when the independent storefront swit
   }
 });
 
-test("all 18 variants have valid edition-specific assets and responsive derivatives", () => {
+test("all 18 variants map to exact-colour references or explicitly pending photos", () => {
   assert.deepEqual(Object.values(editions).map(edition => [edition.price, edition.colours.length]), [[4499,3],[5499,3],[6499,12]]);
   assert.equal(editions.standard.position, "Best Value");
   assert.equal(editions.dual.position, "Fan Favourite");
   const shared = ["r36s-transparent-black.png", "r36s-solid-white.png", "r36s-transparent-purple.png"];
   const dual = [...shared, "r36s-transparent-blue.png", "r36s-transparent-green.png",
-    "r36s-transparent-red.png", "r36s-lake-blue-64gb.png", "r36s-dual-sunburst-yellow.webp",
-    "r36s-dual-rose-pink.webp", "r36s-transparent-orange.webp", "r36s-dual-pure-white.webp",
-    "r36s-dual-transparent-red.webp"];
+    "r36s-transparent-red.png", "r36s-lake-blue-64gb.png", null, null,
+    "r36s-transparent-orange.webp", null, null];
   for (const [edition, names] of Object.entries({ lite: shared, standard: shared, dual })) {
-    assert.deepEqual(editions[edition].colours.map(colour => consoleImage(edition, colour)), names.map(name => "/images/" + name));
+    assert.deepEqual(editions[edition].colours.map(colour => consoleImage(edition, colour)), names.map(name => name ? "/images/" + name : ""));
     for (const colour of editions[edition].colours) {
       const image = consoleImage(edition, colour);
-      const expectedLabel = edition === "lite" || (edition === "dual" && dual.indexOf(image.split("/").at(-1)) >= 7);
+      assert.equal(isConsolePhotoPending(edition, colour), !image);
+      if (!image) continue;
+      const expectedLabel = edition === "lite" || (edition === "dual" && colour === "orange");
       assert.equal(isIllustrativeConsoleImage(edition, colour, image), expectedLabel);
       const derivatives = localConsoleSources(image).split(", ").map(entry => entry.split(" ")[0]);
       assert.equal(derivatives.length, 2);
@@ -71,6 +73,11 @@ test("restock banner exposes the approved heading and inquiry link", () => {
   const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
   assert.match(html, /<h2 id="pr-restock-title">Restock in Progress\.\.\.<\/h2>/);
   assert.match(html, /class="pr-restock-actions"[\s\S]*?href="\/contact\?inquiry=restock"/);
+});
+
+test("restock quantity defaults safely and accepts quantities from 1 through 20", () => {
+  for (const value of ["1", "4", "20"]) assert.equal(restockQuantity(value), value);
+  for (const value of [null, "", "0", "21", "2.5", "2e1", " 4", "-1"]) assert.equal(restockQuantity(value), "1");
 });
 
 test("catalogue release blocks new legacy orders in both modes without blocking existing payment capture or contact", async () => {

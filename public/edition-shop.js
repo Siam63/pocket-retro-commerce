@@ -1,5 +1,6 @@
-import { showProductPhoto } from './product-photo.js';
-import { colours, editions, money } from "./catalogue.js";
+import { restockInquiry } from './contact-form.js?v=visual-hotfix-1';
+import { showProductPhoto } from './product-photo.js?v=visual-hotfix-1';
+import { colours, editions, money } from "./catalogue.js?v=visual-hotfix-1";
 
 (() => {
   'use strict';
@@ -30,15 +31,19 @@ import { colours, editions, money } from "./catalogue.js";
         </button>`).join("")}
       </div>
       <div class="pr-ed-layout">
-        <div class="pr-ed-photo"><span id="pr-ed-tag">STANDARD EDITION</span><img id="pr-ed-image" alt="" loading="lazy" decoding="async" hidden><p id="pr-ed-photo-empty" hidden>Colour reference unavailable</p><small class="pr-ed-photo-caption" id="pr-ed-photo-caption" hidden></small></div>
+        <div class="pr-ed-photo"><span id="pr-ed-tag">STANDARD EDITION</span><img id="pr-ed-image" alt="" loading="lazy" decoding="async" hidden><div class="pr-ed-photo-empty" id="pr-ed-photo-empty" hidden>
+          <span class="pr-ed-photo-swatch" aria-hidden="true"></span>
+          <strong data-photo-colour></strong>
+          <p>Product image pending</p><small>Exact exterior pending supplier confirmation</small>
+        </div><small class="pr-ed-photo-caption" id="pr-ed-photo-caption" hidden></small></div>
         <div class="pr-ed-panel"><div id="pr-ed-kicker">STANDARD EDITION</div><h3 id="pr-ed-title">Choose your colour</h3>
         <div id="pr-ed-rating" class="pr-ed-rating" role="img" aria-label="4.8 out of 5 stars based on 47 ratings"><span class="pr-ed-rating-stars pr-ed-rating-stars-standard" aria-hidden="true">★★★★★</span><strong class="pr-ed-rating-score">4.8</strong><span class="pr-ed-rating-count">(47)</span></div>
         <p id="pr-ed-specs"></p><div class="pr-ed-select-label">Colour: <strong id="pr-ed-colour"></strong></div>
         <div id="pr-ed-swatches" class="pr-ed-swatches" role="group" aria-label="Console colour"></div>
         <p id="pr-ed-stock" role="status"></p>
         <div class="pr-ed-buy"><strong id="pr-ed-price">—</strong></div>
-        <a id="pr-ed-inquiry" class="primary" href="/contact?inquiry=restock">Ask about this configuration</a>
-        <p id="pr-ed-message" role="status">Online ordering is temporarily paused.</p><a class="primary" href="/contact">Ask about this edition</a></div>
+        ${restockInquiry}
+        <p id="pr-ed-message" role="status">Online ordering is temporarily paused.</p></div>
       </div>
       <div class="pr-ed-feature pr-dual-explainer" id="pr-ed-dual-feature" hidden>
         <div class="pr-dual-explainer__head"><span>UNDER THE SHELL</span><h3>What does Dual RAM mean?</h3><p>This edition uses two RAM chips on its circuit board. Here is the board layout shown in your hardware reference.</p></div>
@@ -74,7 +79,9 @@ import { colours, editions, money } from "./catalogue.js";
     if(restoreFocus)chips.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
     const [label]=colours[state.colour];
     $('#pr-ed-colour').textContent=label;
-    $('#pr-ed-inquiry').href='/contact?'+new URLSearchParams({inquiry:'restock',edition:state.edition,colour:state.colour});
+    const inquiry=$('#pr-ed-inquiry-form');
+    inquiry.elements.edition.value=state.edition;
+    inquiry.elements.colour.value=state.colour;
     $('#pr-ed-kicker').textContent=edition.name.toUpperCase();
     $('#pr-ed-tag').textContent=edition.name.toUpperCase();
     $('#pr-ed-title').textContent=edition.name+' · '+label;

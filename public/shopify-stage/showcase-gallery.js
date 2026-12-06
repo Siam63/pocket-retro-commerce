@@ -1,5 +1,5 @@
-import { showProductPhoto } from '../product-photo.js';
-import { colours, consoleImage, imageURL, money } from "../catalogue.js";
+import { showProductPhoto } from '../product-photo.js?v=visual-hotfix-1';
+import { colours, consoleImage, imageURL, isConsolePhotoPending, money } from "../catalogue.js?v=visual-hotfix-1";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const LIVE_IMAGES = [
@@ -88,7 +88,7 @@ export function renderGallery(products) {
   const ordered = ['purple','white','blue','green','black','red','lake-blue','orange','yellow','pink','pure-white','transparent-red'];
   slides = [];
   for (const colour of ordered) {
-    const matches = products.filter(product => product.colour === colour && imageURL(product.image));
+    const matches = products.filter(product => product.colour === colour && !isConsolePhotoPending(product.edition, colour) && imageURL(product.image));
     const product = matches.find(p => p.edition === 'standard') || matches[0];
     const edition = product?.edition || ['standard','dual','lite'].find(key => consoleImage(key, colour));
     if (!edition) continue;
