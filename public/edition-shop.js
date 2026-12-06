@@ -47,6 +47,7 @@ import { colours, editions, consoleImage, localConsoleSources, money } from "./c
         <p id="pr-ed-stock" role="status"></p>
         <label class="pr-ed-bundle"><input id="pr-ed-bundle" type="checkbox"><span><b>Carrying case + 2 screen protectors</b><small>Just $10 more · Save $4.99</small></span></label>
         <div class="pr-ed-buy"><strong id="pr-ed-price">—</strong><button class="primary" id="pr-ed-add" type="button" disabled>Add to cart</button></div>
+        <a id="pr-ed-inquiry" class="primary" href="/contact?inquiry=restock">Ask about this configuration</a>
         <p id="pr-ed-message" role="status">Online ordering is temporarily paused.</p><a class="primary" href="/contact">Ask about this edition</a></div>
       </div>
       <div class="pr-ed-feature pr-dual-explainer" id="pr-ed-dual-feature" hidden>
@@ -84,6 +85,7 @@ import { colours, editions, consoleImage, localConsoleSources, money } from "./c
     }
     const [label]=colours[state.colour];
     $('#pr-ed-colour').textContent=label;
+    $('#pr-ed-inquiry').href='/contact?'+new URLSearchParams({inquiry:'restock',edition:state.edition,colour:state.colour});
     $('#pr-ed-kicker').textContent=edition.name.toUpperCase();
     $('#pr-ed-tag').textContent=edition.name.toUpperCase();
     $('#pr-ed-title').textContent=edition.name+' · '+label;

@@ -1,0 +1,30 @@
+const origin = "https://shoppocketretro.com";
+const pages = {
+  "/": ["Pocket Retro | R36S Consoles and Accessories", "Explore the Pocket Retro R36S lineup, accessories and restock information."],
+  "/consoles": ["R36S Lite, Standard and Dual RAM | Pocket Retro", "Compare the three R36S editions, browse colours and ask about restock availability."],
+  "/accessories": ["R36S Accessories | Pocket Retro", "Browse carrying cases, screen protectors and other Pocket Retro R36S accessories."],
+  "/gallery": ["R36S Photo Gallery | Pocket Retro", "Browse R36S console colour references and lifestyle photography."],
+  "/reviews": ["Customer Reviews | Pocket Retro", "Read Pocket Retro customer reviews and browse their photos."],
+  "/faq": ["R36S Frequently Asked Questions | Pocket Retro", "Find answers about R36S editions, shipping, warranties and accessories."],
+  "/shipping-returns": ["Shipping and Returns | Pocket Retro", "Find Pocket Retro shipping, returns and hardware warranty information."],
+  "/contact": ["Contact and Restock Inquiries | Pocket Retro", "Ask Pocket Retro about R36S availability or get help with an existing order."],
+  "/about": ["About Pocket Retro", "Learn about Pocket Retro, a Canadian retro handheld and accessories business."],
+  "/checkout": ["Online Ordering Paused | Pocket Retro", "Browse the Pocket Retro catalogue and ask about restock availability."],
+};
+
+export function storefrontMetadata(response, pathname) {
+  if (!response.ok || !response.headers.get("Content-Type")?.includes("text/html")) return response;
+  const page = pathname === "/index.html" ? "/" : pathname;
+  const [title,description] = pages[page] || pages["/"];
+  const canonical = origin+(page === "/checkout" ? "/" : page);
+  const content = value => ({element:element=>element.setAttribute("content",value)});
+  if (page === "/checkout") response.headers.set("X-Robots-Tag","noindex");
+  return new HTMLRewriter()
+    .on("title",{element:element=>element.setInnerContent(title)})
+    .on('meta[name="description"]',content(description))
+    .on('meta[property="og:title"]',content(title))
+    .on('meta[property="og:description"]',content(description))
+    .on('meta[property="og:url"]',content(canonical))
+    .on('link[rel="canonical"]',{element:element=>element.setAttribute("href",canonical)})
+    .transform(response);
+}

@@ -1,0 +1,28 @@
+name: Storefront regression
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['functions/**', 'public/**', 'tests/**', 'schema.sql', 'wrangler.toml', '.github/workflows/storefront-regression.yml']
+  push:
+    branches: [main, 'codex/**']
+    paths: ['functions/**', 'public/**', 'tests/**', 'schema.sql', 'wrangler.toml', '.github/workflows/storefront-regression.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  storefront:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.22.0'
+      - run: node --test tests/*.mjs
+      - run: npx --yes wrangler@4.171.0 pages functions build functions --outdir "$RUNNER_TEMP/storefront-functions"

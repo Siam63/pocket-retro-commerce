@@ -66,3 +66,9 @@
   .pr-ed-tabs { grid-template-columns: 1fr; }
 }
 .pr-ed-position { color: #c0d9fa; font-size: .75rem; font-weight: 700; }
+
+#pr-ed-inquiry { display:inline-block; margin-top:1rem; }
+#contact-form fieldset { min-width:0; border:1px solid #52647c; border-radius:12px; padding:1rem; }
+#contact-form [hidden] { display:none !important; }
+.pr-restock-inquiry > strong { display:block; color:#f1f8ff; font-size:clamp(1.15rem,3vw,1.5rem); }
+.pr-restock-inquiry p { max-width:42rem; margin:.6rem auto; color:#cfdef3; }

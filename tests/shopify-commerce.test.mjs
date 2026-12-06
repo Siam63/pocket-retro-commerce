@@ -272,3 +272,28 @@ test("Preview diagnostics independently probe shop and separate failure categori
   assert.equal(consoleImage("lite","black"),"");
   assert.equal(consoleImage("standard","black"),"/images/r36s-transparent-black.png");
  });
+
+test("US buyer identity reaches Shopify and cart can recover after an upstream outage", async t => {
+  let offline = true;
+  const fixture = cartFixture();
+  const fetch = t.mock.method(globalThis,"fetch",async (url,options)=>{
+    if (offline) throw Error("synthetic network outage");
+    const { query,variables } = JSON.parse(options.body);
+    if (query.includes("cartBuyerIdentityUpdate")) {
+      assert.deepEqual(variables.buyerIdentity,{countryCode:"US"});
+      return Response.json({data:{cartBuyerIdentityUpdate:{
+        cart:{...fixture,buyerIdentity:{countryCode:"US"}},userErrors:[],warnings:[]
+      }}});
+    }
+    return Response.json({data:{cart:fixture}});
+  });
+  const failed = await postCart({env,request:browserRequest("country",{country:"US"})});
+  assert.equal(failed.status,502);
+  assert.equal(failed.headers.get("Set-Cookie"),null);
+  offline = false;
+  const recovered = await postCart({env,request:browserRequest("country",{country:"US"})});
+  assert.equal(recovered.status,200);
+  assert.equal((await recovered.json()).cart.country,"US");
+  assert.equal((await postCart({env,request:browserRequest("country",{country:"GB"})})).status,400);
+  assert.equal(fetch.mock.callCount(),3);
+});
