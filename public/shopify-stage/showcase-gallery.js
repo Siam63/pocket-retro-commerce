@@ -1,5 +1,5 @@
-import { showProductPhoto } from '../product-photo.js?v=visual-hotfix-1';
-import { colours, consoleImage, imageURL, isConsolePhotoPending, money } from "../catalogue.js?v=visual-hotfix-1";
+import { showProductPhoto } from '../product-photo.js?v=shared-console-1';
+import { colours, consoleImage, imageURL, isConsolePhotoPending, money } from "../catalogue.js?v=shared-console-1";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const LIVE_IMAGES = [

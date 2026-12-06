@@ -54,11 +54,19 @@ test("all 18 variants map to exact-colour references or explicitly pending photo
       const image = consoleImage(edition, colour);
       assert.equal(isConsolePhotoPending(edition, colour), !image);
       if (!image) continue;
-      const expectedLabel = edition === "lite" || (edition === "dual" && colour === "orange");
+      const expectedLabel = edition === "dual" && colour === "orange";
       assert.equal(isIllustrativeConsoleImage(edition, colour, image), expectedLabel);
       const derivatives = localConsoleSources(image).split(", ").map(entry => entry.split(" ")[0]);
       assert.equal(derivatives.length, 2);
       for (const path of [image, ...derivatives]) assert.ok(readFileSync(new URL("../public" + path, import.meta.url)).length);
+    }
+  }
+  for (const [edition, label] of [["lite", "Lite Edition"], ["standard", "Standard Edition"]]) {
+    for (const [colour, name] of [["black", "Vanta Black"], ["white", "Frost White"], ["purple", "Amethyst Purple"]]) {
+      assert.equal(consoleImage(edition, colour, {
+        url: "https://cdn.shopify.com/fixture.png",
+        altText: "R36S " + label + " - " + name,
+      }), consoleImage(edition === "lite" ? "standard" : "lite", colour));
     }
   }
   assert.equal(consoleImage("lite", "yellow"), "");

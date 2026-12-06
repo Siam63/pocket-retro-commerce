@@ -1,6 +1,6 @@
 # Storefront image audit
 
-The catalogue and Shopify storefront use the same edition and colour mapping in `public/catalogue.js`. The Shopify variant image takes priority only when its alt text identifies the exact edition and colour. When that image is missing, invalid or fails to load, the website uses the mapped local reference. Product-level fallback photos with a different label are rejected.
+The catalogue and Shopify storefront use the same edition and colour mapping in `public/catalogue.js`. Lite and Standard always use the same three local assets because the storefront owner confirmed their exteriors are identical. For Dual RAM, a Shopify variant image takes priority only when its alt text identifies the exact edition and colour. When that image is missing, invalid or fails to load, the website uses the mapped local reference. Product-level fallback photos with a different label are rejected.
 
 ## Local references by variant
 
@@ -8,9 +8,9 @@ Paths below are relative to `public/images/`. An existing exterior reference is 
 
 | Edition | Colour | File | Classification |
 | --- | --- | --- | --- |
-| Lite | Vanta Black | `r36s-transparent-black.png` | Illustrative cross-edition reference |
-| Lite | Frost White | `r36s-solid-white.png` | Illustrative cross-edition reference |
-| Lite | Amethyst Purple | `r36s-transparent-purple.png` | Illustrative cross-edition reference |
+| Lite | Vanta Black | `r36s-transparent-black.png` | Shared Lite and Standard exterior reference |
+| Lite | Frost White | `r36s-solid-white.png` | Shared Lite and Standard exterior reference |
+| Lite | Amethyst Purple | `r36s-transparent-purple.png` | Shared Lite and Standard exterior reference |
 | Standard | Vanta Black | `r36s-transparent-black.png` | Existing exterior reference |
 | Standard | Frost White | `r36s-solid-white.png` | Existing exterior reference |
 | Standard | Amethyst Purple | `r36s-transparent-purple.png` | Existing exterior reference |

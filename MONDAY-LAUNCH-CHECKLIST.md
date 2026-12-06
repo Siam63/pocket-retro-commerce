@@ -43,8 +43,8 @@ Target decision date is Monday, December 7, 2026. The date is internal. Customer
 
 ## Photos and replacement procedure
 
-- The storefront shows original exterior references for 14 configurations. Lite Vanta Black, Frost White and Amethyst Purple reuse labelled references. Dual RAM Solar Orange uses the original orange reference and rejects the mismatched Standard Shopify alt text. Dual RAM Sunburst Yellow, Rose Pink, Pure White and Transparent Red show branded pending-photo swatches until suitable photos are approved.
-- [ ] Obtain verified exterior photos or confirm the existing references for those eight combinations. Confirm edition, shell finish, colour and usage rights. Keep illustrative labels in place until each matching replacement is verified.
+- The storefront shows original exterior references for 14 configurations. Lite and Standard share the original Vanta Black, Frost White and Amethyst Purple assets following exterior confirmation. Dual RAM Solar Orange uses the original orange reference and rejects the mismatched Standard Shopify alt text. Dual RAM Sunburst Yellow, Rose Pink, Pure White and Transparent Red show branded pending-photo swatches until suitable photos are approved.
+- [ ] Obtain verified exterior photos or confirm the existing references for the four pending colours and Dual RAM Solar Orange. Confirm edition, shell finish, colour and usage rights. Keep illustrative labels in place until each matching replacement is verified.
 - [ ] Follow the source, responsive derivative, edition mapping and Shopify alt text procedure in [the storefront image audit](STOREFRONT-IMAGE-AUDIT.md).
 
 ## Reconcile inventory and DSers
