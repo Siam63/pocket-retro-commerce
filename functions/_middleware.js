@@ -1,3 +1,4 @@
+import { storefrontMetadata } from "./_storefront-seo.js";
 import { shopifyStorefrontEnabled } from "./_commerce-mode.js";
 
 const storefrontPages = new Set([
@@ -20,7 +21,7 @@ export async function onRequest(context) {
   if (!enabled && (pathname === "/shopify-stage" || pathname.startsWith("/shopify-stage/"))) {
     return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
-  if (!["GET", "HEAD"].includes(request.method) || !storefrontPages.has(pathname) || (!enabled && pathname === "/")) {
+  if (!["GET", "HEAD"].includes(request.method) || !storefrontPages.has(pathname)) {
     return context.next();
   }
   url.pathname = enabled ? "/shopify-stage/" : "/";
@@ -28,5 +29,5 @@ export async function onRequest(context) {
   const response = await env.ASSETS.fetch(new Request(url, request));
   const headers = new Headers(response.headers);
   headers.set("Cache-Control", "no-store");
-  return new Response(response.body, { status: response.status, headers });
+  return storefrontMetadata(new Response(response.body, { status: response.status, headers }), pathname);
 }

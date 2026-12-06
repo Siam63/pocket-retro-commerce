@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /api/
+Disallow: /admin
+Disallow: /shopify-stage/
+
+Sitemap: https://shoppocketretro.com/sitemap.xml
