@@ -36,7 +36,7 @@ const standardImages = {
 };
 
 const editionImages = {
-  lite: {},
+  lite: { ...standardImages },
   standard: standardImages,
   dual: {
     ...standardImages,
@@ -45,6 +45,10 @@ const editionImages = {
     red: 'r36s-transparent-red.png',
     'lake-blue': 'r36s-lake-blue-64gb.png',
     orange: 'r36s-transparent-orange.webp',
+    yellow: 'r36s-dual-sunburst-yellow.webp',
+    pink: 'r36s-dual-rose-pink.webp',
+    'pure-white': 'r36s-dual-pure-white.webp',
+    'transparent-red': 'r36s-dual-transparent-red.webp',
   },
 };
 
@@ -81,12 +85,23 @@ export function consoleImage(edition, colour, image) {
   if (!entry || !Object.hasOwn(editions, edition) || !editions[edition].colours.includes(colour)) return '';
   const normalize = value => String(value || '').trim().toLowerCase();
   const expected = normalize('R36S ' + editions[edition].name + ' - ' + entry[0]);
-  const actual = normalize(image?.altText);
-  const trusted = actual === expected || (edition === 'dual' && colour === 'orange' && actual === 'r36s standard edition - solar orange');
-  const url = trusted ? imageURL(image?.url) : '';
-  const localImage = editionImages[edition][colour];
-  return url || (localImage ? '/images/' + localImage : '');
+  const url = normalize(image?.altText) === expected ? imageURL(image?.url) : '';
+  return url || localConsoleImage(edition, colour);
 }
+
+export function localConsoleImage(edition, colour) {
+  const file = Object.hasOwn(editionImages, edition) && Object.hasOwn(editionImages[edition], colour)
+    ? editionImages[edition][colour] : '';
+  return file ? '/images/' + file : '';
+}
+
+export function isIllustrativeConsoleImage(edition, colour, url) {
+  return Boolean(url && url === localConsoleImage(edition, colour) &&
+    (edition === 'lite' || (edition === 'dual' &&
+      ['yellow', 'pink', 'pure-white', 'transparent-red', 'orange'].includes(colour))));
+}
+
+export const illustrativeCaption = 'Illustrative colour reference · supplier exterior confirmation pending';
 
 export function localConsoleSources(url) {
   const name = url?.startsWith('/images/') ? url.slice('/images/'.length) : '';

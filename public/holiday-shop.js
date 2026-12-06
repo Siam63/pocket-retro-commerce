@@ -107,19 +107,9 @@
   function installBanner(){
     if(document.getElementById('pr-holiday-banner'))return;
     const banner=document.createElement('div');banner.id='pr-holiday-banner';
-    banner.innerHTML='<a href="#shipping" class="pr-highlight-free-ship">FREE TRACKED SHIPPING ON ORDERS $100+ CAD</a><div class="pr-sale-timer" id="pr-sale-timer"><span>HOLIDAY SALE ENDS JAN 1</span><strong id="pr-timer-digits" aria-live="off">--d --h --m --s</strong></div>';
+    banner.innerHTML='<a href="#shipping" class="pr-highlight-free-ship">CANADIAN FREE-SHIPPING THRESHOLD: $100 CAD</a>';
     const announcements=document.getElementById('pr-announcements');
     if(announcements)announcements.after(banner);else document.querySelector('header')?.before(banner);
-    const update=()=>{
-      const timer=document.getElementById('pr-sale-timer'),digits=document.getElementById('pr-timer-digits');
-      if(!timer||!digits)return;
-      let n=Math.max(0,END-Date.now());if(!n){timer.hidden=true;return;}
-      const days=Math.floor(n/86400000);n%=86400000;
-      const hours=Math.floor(n/3600000);n%=3600000;
-      const minutes=Math.floor(n/60000);n%=60000;
-      digits.textContent=`${days}d ${String(hours).padStart(2,'0')}h ${String(minutes).padStart(2,'0')}m ${String(Math.floor(n/1000)).padStart(2,'0')}s`;
-    };
-    update();window.setInterval(update,1000);
   }
   function init(){
     window.PRHoliday={decorateEdition,decorateGallery,info,priceHTML};

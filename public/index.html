@@ -38,7 +38,7 @@
   <script src="/nav-cleanup.js?v=1" defer></script>
   <link rel="stylesheet" href="/storefront-polish.css?v=2">
   <script defer src="/storefront-polish.js?v=2"></script>
-  <style>#products [data-add],#pr-ed-add,#pr-config-add,#pr-bundle-add,#pr-cart-open,#pr-cart-layer,#checkout > div:not(.pr-restock-inquiry),#checkout #orderForm,#pr-ed-bundle,#pr-ed-bundle + span,.pr-ed-bundle,header nav a[href="/checkout"],header nav a[href="#checkout"]{display:none!important}.pr-restock-inquiry{padding:1.25rem;margin:1rem auto;max-width:1120px;text-align:center;border:1px solid #557ba6;border-radius:14px;background:linear-gradient(120deg,#142c49,#10233a)}.pr-restock-inquiry a{display:inline-block;margin:.5rem}.pr-restock-inquiry p{margin:.5rem auto;text-align:center;max-width:42rem}</style>
+  <style>#products [data-add],#pr-ed-add,#pr-config-add,#pr-bundle-add,#pr-cart-open,#pr-cart-layer,#checkout > div:not(.pr-restock-inquiry),#checkout #orderForm,#pr-ed-bundle,#pr-ed-bundle + span,.pr-ed-bundle,header nav a[href="/checkout"],header nav a[href="#checkout"]{display:none!important}.pr-restock-inquiry{padding:1.25rem;margin:1rem auto;max-width:1120px;text-align:center;border:1px solid #557ba6;border-radius:14px;background:linear-gradient(120deg,#142c49,#10233a)}.pr-restock-inquiry a{display:inline-block;margin:.5rem}.pr-restock-inquiry p{margin:.5rem auto;text-align:center}.pr-restock-banner{display:grid;justify-items:center;gap:.8rem;margin-inline:auto}.pr-restock-banner p{margin:0;width:100%;max-width:none;text-wrap:balance}.pr-restock-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.65rem 1rem}.pr-restock-actions a{margin:0;min-height:44px;display:inline-flex;justify-content:center;align-items:center}@media(max-width:460px){.pr-restock-actions{flex-direction:column}.pr-restock-banner{padding:1rem .75rem}}</style>
 </head>
 <body>
 <header>
@@ -58,11 +58,13 @@
         <a href="/admin.html">Admin</a>
     </nav>
 </header>
-<aside class="pr-restock-inquiry" aria-label="Restock update">
-  <strong>Restock in Progress...</strong>
+<aside class="pr-restock-inquiry pr-restock-banner" aria-labelledby="pr-restock-title">
+  <h2 id="pr-restock-title">Restock in Progress...</h2>
   <p>Our consoles are currently sold out. Browse all three editions and tell us your preferred colour and quantity. We’ll reply when we can confirm availability.</p>
-  <a class="primary" href="/contact?inquiry=restock">Ask about restock availability</a>
-  <a href="https://www.instagram.com/pocket_retr0/">Message us on Instagram</a>
+  <div class="pr-restock-actions">
+    <a class="primary" href="/contact?inquiry=restock">Ask about restock availability</a>
+    <a href="https://www.instagram.com/pocket_retr0/">Message us on Instagram</a>
+  </div>
 </aside>
 <main>
     <section class="hero"><span class="eyebrow">RETRO GAMING, REIMAGINED</span>
@@ -70,9 +72,9 @@
         <p>R36S handheld consoles and accessories. Explore the catalogue and contact us for restock updates.</p><a
                 class="primary" href="#shop">Explore consoles →</a></section>
     <section id="shop">
-        <div class="sectionhead"><h2>Current stock and accessories</h2>
+        <div class="sectionhead"><h2>Consoles and accessories</h2>
             <p>Online ordering is temporarily paused while we restock.</p></div>
-        <div class="grid" id="products">Loading inventory…</div>
+        <div class="grid" id="products">Loading catalogue…</div>
     </section>
     <section class="checkout" id="checkout">
         <div class="pr-restock-inquiry"><h2>Online ordering is temporarily paused</h2><p>Contact us for availability. No payment or reservation is required to inquire.</p><a class="primary" href="/contact?inquiry=restock">Ask about restock availability</a></div>

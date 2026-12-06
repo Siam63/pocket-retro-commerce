@@ -1,3 +1,4 @@
+import { showProductPhoto } from '../product-photo.js';
 import { accessories, imageURL, money } from '../catalogue.js';
 import { installEditionShop, renderEditionShop } from './edition-shop.js';
 import { installGallery, renderGallery } from './showcase-gallery.js';
@@ -206,16 +207,18 @@ function renderLines(container) {
   }
   for (const line of cart.lines) {
     const row = element('article', 'pr-drawer-item');
-    const image = imageURL(line.image);
-    if (image) {
-      const photo = element('img');
-      photo.src = image;
-      photo.alt = '';
-      row.append(photo);
-    }
     const body = element('div', 'pr-drawer-item-body');
     body.append(element('strong', 'pr-drawer-item-name', line.name),
       element('span', 'pr-drawer-item-price', money(line.total)));
+    if (line.image || line.edition) {
+      const photo = element('img');
+      photo.loading = 'lazy';
+      photo.decoding = 'async';
+      const caption = element('small');
+      showProductPhoto(photo, { ...line, sizes: '90px', caption });
+      row.append(photo);
+      body.append(caption);
+    }
     if (!line.available) body.append(element('span', 'stock sold', 'Currently unavailable'));
     body.append(lineControls(line));
     row.append(body);

@@ -70,7 +70,7 @@
     const items=[
       ['◈','Ready for nostalgia','Classic handheld gaming in a portable format.'],
       ['▣','3.5-inch IPS screen','A sharp display in a compact console.'],
-      ['✦','Weekly shipping','Pocket Retro ships orders every Friday.'],
+      ['✦','Shipping questions','Contact us about delivery or tracking for an existing order.'],
       ['⌖','Local pickup','Pickup is available in Ajax, Ontario.']
     ];
     for(const [icon,head,desc] of items){

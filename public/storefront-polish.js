@@ -75,7 +75,7 @@
     tabs.innerHTML='<button type="button" data-pr-filter="consoles" aria-pressed="true">Consoles</button><button type="button" data-pr-filter="accessories" aria-pressed="false">Accessories</button>';
     const grid=$('#products');
     if(grid) {
-      const label=make('label','pr-product-search','Search current stock');
+      const label=make('label','pr-product-search','Search the catalogue');
       const search=make('input');
       search.type='search';
       search.placeholder='Product name or colour';
@@ -119,10 +119,9 @@
     $$('#products .product').forEach(card=>{
       const btn=$('[data-add]',card);if(!btn)return;
       const p=currentProducts().find(x=>x.id===btn.dataset.add);if(!p)return;
-      const count=Math.max(0,Number(p.stock)||0);
       const label=$('.stock',card);
-      if(label){label.textContent=count?count+' AVAILABLE':'SOLD OUT';label.classList.toggle('sold',!count)}
-      btn.textContent=count?'Add to Cart':'SOLD OUT';btn.disabled=!count;
+      if(label){label.textContent='Ask about availability';label.classList.remove('sold')}
+      btn.disabled=true;
       card.setAttribute('data-product-kind',device(p)?'consoles':'accessories');
     });
     applyFilters();

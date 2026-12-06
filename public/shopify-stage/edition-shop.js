@@ -1,4 +1,5 @@
-import { colours, editions, imageURL, money, consoleImage, localConsoleSources } from '../catalogue.js';
+import { showProductPhoto } from '../product-photo.js';
+import { colours, editions, money } from '../catalogue.js';
 
 const $ = selector => document.querySelector(selector);
 let current = 'standard';
@@ -20,8 +21,8 @@ export function installEditionShop(add) {
         <small>${edition.position}</small><em></em></button>`).join('')}
     </div>
     <div class="pr-ed-layout">
-      <div class="pr-ed-photo"><span id="pr-ed-tag"></span><img id="pr-ed-image" loading="lazy" hidden>
-      <p id="pr-ed-photo-empty" hidden>Photo coming soon</p></div>
+      <div class="pr-ed-photo"><span id="pr-ed-tag"></span><img id="pr-ed-image" decoding="async" loading="lazy" hidden>
+      <p id="pr-ed-photo-empty" hidden>Colour reference unavailable</p><small class="pr-ed-photo-caption" id="pr-ed-photo-caption" hidden></small></div>
       <div class="pr-ed-panel"><div id="pr-ed-kicker"></div><h3 id="pr-ed-title"></h3>
         <div id="pr-ed-rating" class="pr-ed-rating" role="img"><span class="pr-ed-rating-stars" aria-hidden="true">★★★★★</span>
         <strong class="pr-ed-rating-score"></strong><span class="pr-ed-rating-count"></span></div>
@@ -33,7 +34,7 @@ export function installEditionShop(add) {
           <span><b>Add carrying case + 2 screen protectors</b><small id="pr-ed-bundle-price"></small></span>
         </label>
         <div class="pr-ed-buy"><strong id="pr-ed-price">—</strong><button class="primary" id="pr-ed-add" type="button" disabled>Add to cart</button></div>
-        <p id="pr-ed-message" role="status"></p>
+        <a class="primary" id="pr-ed-inquiry" hidden>Ask about this configuration</a><p id="pr-ed-message" role="status"></p>
       </div>
     </div>
     <h3 class="pr-ed-comparison-heading">Compare R36S editions</h3>
@@ -57,7 +58,8 @@ export function installEditionShop(add) {
   $('#pr-ed-add').addEventListener('click', async () => {
     const product = selected();
     if (!product || $('#pr-ed-add').disabled) return;
-    $('#pr-ed-add').disabled = true;
+    $('#pr-ed-add').hidden = !catalogue.cartEnabled;
+  $('#pr-ed-add').disabled = true;
     const bundle = $('#pr-ed-bundle').checked ? availableBundle() : undefined;
     const result = await addToCart(product, bundle);
     renderSelection();
@@ -121,6 +123,15 @@ function renderSelection() {
   $('#pr-ed-kicker').textContent = edition.position;
   $('#pr-ed-tag').textContent = edition.name;
   $('#pr-ed-title').textContent = edition.name + ' · ' + label;
+  if (current !== 'lite' && ['purple', 'blue'].includes(colour)) {
+    const badge = document.createElement('span');
+    badge.className = 'pr-best-seller';
+    badge.textContent = 'Best Seller!';
+    $('#pr-ed-title').append(badge);
+  }
+  const inquiry = $('#pr-ed-inquiry');
+  inquiry.href = '/contact?' + new URLSearchParams({ inquiry: 'restock', edition: current, colour });
+  inquiry.hidden = catalogue.cartEnabled;
   $('#pr-ed-specs').textContent = edition.features.join(' · ');
   const rating = $('#pr-ed-rating');
   const dual = current === 'dual';
@@ -132,22 +143,10 @@ function renderSelection() {
   rating.querySelector('.pr-ed-rating-score').textContent = score;
   rating.querySelector('.pr-ed-rating-count').textContent = `(${count})`;
   $('#pr-ed-dual-feature').hidden = !dual;
-  const photo = $('#pr-ed-image');
-  const src = product ? imageURL(product.image) : consoleImage(current, colour);
-  photo.hidden = !src;
-  $('#pr-ed-photo-empty').hidden = Boolean(src);
-  if (src) {
-    const sources = localConsoleSources(src);
-    if (sources) {
-      photo.srcset = sources;
-      photo.sizes = '(max-width: 700px) 92vw, 45vw';
-    } else photo.removeAttribute('srcset');
-    photo.src = src;
-    photo.alt = label + ' R36S handheld';
-  } else {
-    photo.removeAttribute('src');
-    photo.removeAttribute('srcset');
-  }
+  showProductPhoto($('#pr-ed-image'), {
+    edition: current, colour, image: product?.image, sizes: '(max-width: 760px) 85vw, 43vw',
+    caption: $('#pr-ed-photo-caption'), empty: $('#pr-ed-photo-empty'),
+  });
   const stock = $('#pr-ed-stock');
   stock.dataset.available = String(Boolean(product?.available));
   stock.textContent = product ? (product.available ? 'Available' : 'Sold out')
@@ -158,7 +157,8 @@ function renderSelection() {
   option.closest('label').hidden = !(bundle && catalogue.cartEnabled);
   if (!bundle) option.checked = false;
   $('#pr-ed-bundle-price').textContent = bundle ? money(bundle.price_cents) : '';
-  $('#pr-ed-price').textContent = money(product?.price_cents);
+  $('#pr-ed-price').textContent = money(product?.price_cents ?? edition.price);
+  $('#pr-ed-add').hidden = !catalogue.cartEnabled;
   $('#pr-ed-add').disabled = !(product?.available && catalogue.cartEnabled);
   $('#pr-ed-message').textContent = catalogue.cartEnabled
     ? 'Shipping, discounts and final totals are confirmed at checkout.'

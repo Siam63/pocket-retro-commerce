@@ -126,7 +126,11 @@ test("cart creates, adds, updates, removes, verifies Shopify vouchers and carrie
   assert.equal(created.status, 200);
   assert.match(created.headers.get("set-cookie"), /HttpOnly; SameSite=Lax/);
   assert.match(created.headers.get("set-cookie"), /Secure/);
-  assert.equal((await created.json()).cart.total, 5499);
+  const createdCart = (await created.json()).cart;
+  assert.equal(createdCart.total, 5499);
+  assert.equal(createdCart.lines[0].image, consoleImage("standard", "black"));
+  assert.equal(createdCart.lines[0].edition, "standard");
+  assert.equal(createdCart.lines[0].colour, "black");
   assert.deepEqual(calls.at(-1).variables.input, {
     buyerIdentity: { countryCode: "CA" },
     lines: [{ merchandiseId: item.id, quantity: 1 }, { merchandiseId: bundle.id, quantity: 1 }],
@@ -266,10 +270,15 @@ test("Preview diagnostics independently probe shop and separate failure categori
 
  test("console images reject mismatched Shopify defaults and distinguish red and white variants", () => {
   const blue = {url:"https://cdn.shopify.com/blue.png",altText:"R36S Dual RAM Edition - Sapphire Blue"};
-  for (const colour of ["yellow","pink","pure-white","transparent-red"]) assert.equal(consoleImage("dual",colour,blue),"");
+  for (const [colour, file] of Object.entries({ yellow: "sunburst-yellow", pink: "rose-pink", "pure-white": "pure-white", "transparent-red": "transparent-red" })) {
+    assert.equal(consoleImage("dual", colour, blue), `/images/r36s-dual-${file}.webp`);
+  }
   assert.equal(consoleImage("dual","blue",blue),blue.url);
   assert.equal(consoleImage("dual","orange",blue),"/images/r36s-transparent-orange.webp");
-  assert.equal(consoleImage("lite","black"),"");
+  assert.equal(consoleImage("lite", "black"), "/images/r36s-transparent-black.png");
+  assert.equal(consoleImage("dual", "orange", { url: blue.url, altText: "R36S Standard Edition - Solar Orange" }), "/images/r36s-transparent-orange.webp");
+  assert.equal(consoleImage("dual", "orange", { url: blue.url, altText: "R36S Dual RAM Edition - Solar Orange" }), blue.url);
+  assert.equal(consoleImage("dual", "blue", { ...blue, url: "https://unverified.example/image.png" }), "/images/r36s-transparent-blue.png");
   assert.equal(consoleImage("standard","black"),"/images/r36s-transparent-black.png");
  });
 
