@@ -45,12 +45,14 @@ const editionImages = {
     red: 'r36s-transparent-red.png',
     'lake-blue': 'r36s-lake-blue-64gb.png',
     orange: 'r36s-transparent-orange.webp',
-    yellow: 'r36s-dual-sunburst-yellow.webp',
-    pink: 'r36s-dual-rose-pink.webp',
-    'pure-white': 'r36s-dual-pure-white.webp',
-    'transparent-red': 'r36s-dual-transparent-red.webp',
   },
 };
+
+const pendingDualPhotos = new Set(['yellow', 'pink', 'pure-white', 'transparent-red']);
+
+export function isConsolePhotoPending(edition, colour) {
+  return edition === 'dual' && pendingDualPhotos.has(colour);
+}
 
 const localImageNames = new Set(Object.values(editionImages).flatMap(Object.values));
 
@@ -82,7 +84,7 @@ export function imageURL(value) {
 // Require an exact colour label in the image metadata before displaying it.
 export function consoleImage(edition, colour, image) {
   const entry = colours[colour];
-  if (!entry || !Object.hasOwn(editions, edition) || !editions[edition].colours.includes(colour)) return '';
+  if (!entry || !Object.hasOwn(editions, edition) || !editions[edition].colours.includes(colour) || isConsolePhotoPending(edition, colour)) return '';
   const normalize = value => String(value || '').trim().toLowerCase();
   const expected = normalize('R36S ' + editions[edition].name + ' - ' + entry[0]);
   const url = normalize(image?.altText) === expected ? imageURL(image?.url) : '';
@@ -97,8 +99,7 @@ export function localConsoleImage(edition, colour) {
 
 export function isIllustrativeConsoleImage(edition, colour, url) {
   return Boolean(url && url === localConsoleImage(edition, colour) &&
-    (edition === 'lite' || (edition === 'dual' &&
-      ['yellow', 'pink', 'pure-white', 'transparent-red', 'orange'].includes(colour))));
+    (edition === 'lite' || (edition === 'dual' && colour === 'orange')));
 }
 
 export const illustrativeCaption = 'Illustrative colour reference · supplier exterior confirmation pending';

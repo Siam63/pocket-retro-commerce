@@ -1,5 +1,6 @@
-import { showProductPhoto } from '../product-photo.js';
-import { colours, editions, money } from '../catalogue.js';
+import { restockInquiry } from '../contact-form.js?v=visual-hotfix-1';
+import { showProductPhoto } from '../product-photo.js?v=visual-hotfix-1';
+import { colours, editions, money } from '../catalogue.js?v=visual-hotfix-1';
 
 const $ = selector => document.querySelector(selector);
 let current = 'standard';
@@ -22,7 +23,11 @@ export function installEditionShop(add) {
     </div>
     <div class="pr-ed-layout">
       <div class="pr-ed-photo"><span id="pr-ed-tag"></span><img id="pr-ed-image" decoding="async" loading="lazy" hidden>
-      <p id="pr-ed-photo-empty" hidden>Colour reference unavailable</p><small class="pr-ed-photo-caption" id="pr-ed-photo-caption" hidden></small></div>
+      <div class="pr-ed-photo-empty" id="pr-ed-photo-empty" hidden>
+          <span class="pr-ed-photo-swatch" aria-hidden="true"></span>
+          <strong data-photo-colour></strong>
+          <p>Product image pending</p><small>Exact exterior pending supplier confirmation</small>
+        </div><small class="pr-ed-photo-caption" id="pr-ed-photo-caption" hidden></small></div>
       <div class="pr-ed-panel"><div id="pr-ed-kicker"></div><h3 id="pr-ed-title"></h3>
         <div id="pr-ed-rating" class="pr-ed-rating" role="img"><span class="pr-ed-rating-stars" aria-hidden="true">★★★★★</span>
         <strong class="pr-ed-rating-score"></strong><span class="pr-ed-rating-count"></span></div>
@@ -34,7 +39,7 @@ export function installEditionShop(add) {
           <span><b>Add carrying case + 2 screen protectors</b><small id="pr-ed-bundle-price"></small></span>
         </label>
         <div class="pr-ed-buy"><strong id="pr-ed-price">—</strong><button class="primary" id="pr-ed-add" type="button" disabled>Add to cart</button></div>
-        <a class="primary" id="pr-ed-inquiry" hidden>Ask about this configuration</a><p id="pr-ed-message" role="status"></p>
+        ${restockInquiry}<p id="pr-ed-message" role="status"></p>
       </div>
     </div>
     <h3 class="pr-ed-comparison-heading">Compare R36S editions</h3>
@@ -129,8 +134,9 @@ function renderSelection() {
     badge.textContent = 'Best Seller!';
     $('#pr-ed-title').append(badge);
   }
-  const inquiry = $('#pr-ed-inquiry');
-  inquiry.href = '/contact?' + new URLSearchParams({ inquiry: 'restock', edition: current, colour });
+  const inquiry = $('#pr-ed-inquiry-form');
+  inquiry.elements.edition.value = current;
+  inquiry.elements.colour.value = colour;
   inquiry.hidden = catalogue.cartEnabled;
   $('#pr-ed-specs').textContent = edition.features.join(' · ');
   const rating = $('#pr-ed-rating');

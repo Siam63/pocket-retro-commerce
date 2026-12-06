@@ -1,4 +1,17 @@
-import { colours, editions } from "./catalogue.js";
+import { colours, editions } from "./catalogue.js?v=visual-hotfix-1";
+
+export const restockInquiry = `
+  <form class="pr-ed-inquiry-form" id="pr-ed-inquiry-form" action="/contact" method="get">
+    <input type="hidden" name="inquiry" value="restock">
+    <input type="hidden" name="edition"><input type="hidden" name="colour">
+    <label for="pr-ed-quantity">Preferred quantity</label>
+    <input id="pr-ed-quantity" name="quantity" type="number" min="1" max="20" step="1" value="1" required>
+    <button id="pr-ed-inquiry" class="primary" type="submit">Ask about this configuration</button>
+  </form>`;
+
+export function restockQuantity(value) {
+  return /^(?:[1-9]|1[0-9]|20)$/.test(value ?? '') ? String(value) : '1';
+}
 
 export function createContactPage() {
   const section = document.createElement("section");
@@ -24,7 +37,7 @@ export function createContactPage() {
     </form>`;
 
   const form = section.querySelector("form");
-  const { kind,edition,colour,subject,description } = form.elements;
+  const { kind,edition,colour,quantity,subject,description } = form.elements;
   const fields = section.querySelector("#restock-preferences");
   const label = section.querySelector("#contact-description");
   const status = form.querySelector("[role=status]");
@@ -48,6 +61,7 @@ export function createContactPage() {
   const query = new URLSearchParams(location.search);
   if (query.get("inquiry") === "restock") {
     kind.value = "restock";
+    quantity.value = restockQuantity(query.get("quantity"));
     if (Object.hasOwn(editions,query.get("edition"))) edition.value = query.get("edition");
   }
   updateColours(query.get("colour") || "");

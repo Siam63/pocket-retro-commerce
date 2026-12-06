@@ -1,8 +1,8 @@
-import { showProductPhoto } from '../product-photo.js';
-import { accessories, imageURL, money } from '../catalogue.js';
-import { installEditionShop, renderEditionShop } from './edition-shop.js';
-import { installGallery, renderGallery } from './showcase-gallery.js';
-import { installPages } from './pages.js';
+import { showProductPhoto } from '../product-photo.js?v=visual-hotfix-1';
+import { accessories, imageURL, money } from '../catalogue.js?v=visual-hotfix-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=visual-hotfix-1';
+import { installGallery, renderGallery } from './showcase-gallery.js?v=visual-hotfix-1';
+import { installPages } from './pages.js?v=visual-hotfix-1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 function element(tag, className, text) {

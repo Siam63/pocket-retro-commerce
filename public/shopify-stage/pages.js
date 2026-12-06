@@ -1,4 +1,4 @@
-import { createContactPage } from "../contact-form.js";
+import { createContactPage } from "../contact-form.js?v=visual-hotfix-1";
 
 const routes={ '/consoles':['shop','pr-edition-shop'], '/accessories':['shop'], '/gallery':['pr-gallery'], '/checkout':['checkout'], '/reviews':['reviews'], '/faq':['faq-page'], '/shipping-returns':['shipping'], '/contact':['contact-page'], '/about':['about-page']};
 const labels=['Consoles','Accessories','Gallery','Checkout','Reviews','FAQ','Shipping & Returns','Contact Us','About Us'];
