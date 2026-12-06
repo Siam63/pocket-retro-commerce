@@ -1,7 +1,7 @@
 import { renderEditionRating } from './edition-rating.js?v=edition-details-1';
 import { restockInquiry } from './contact-form.js?v=shared-console-1';
 import { showProductPhoto } from './product-photo.js?v=shared-console-1';
-import { colours, editions, isBestSeller, money } from "./catalogue.js?v=edition-details-1";
+import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } from "./catalogue.js?v=dual-polish-1";
 
 (() => {
   'use strict';
@@ -46,6 +46,7 @@ import { colours, editions, isBestSeller, money } from "./catalogue.js?v=edition
         ${restockInquiry}
         <p id="pr-ed-message" role="status">Online ordering is temporarily paused.</p></div>
       </div>
+      <p class="pr-ed-disclaimer pr-ed-exterior-reference">${exteriorReferenceDisclaimer}</p>
       <div class="pr-ed-feature pr-dual-explainer" id="pr-ed-dual-feature" hidden>
         <div class="pr-dual-explainer__head"><span>UNDER THE SHELL</span><h3>What does Dual RAM mean?</h3><p>This edition uses two RAM chips on its circuit board. Here is the board layout shown in your hardware reference.</p></div>
         <div class="pr-dual-explainer__grid">
@@ -53,8 +54,7 @@ import { colours, editions, isBestSeller, money } from "./catalogue.js?v=edition
           <figure><img src="/images/dual-ram-chip-promo.webp" alt="Dual RAM Edition R36S promotional illustration showing its dual-chip board design" loading="lazy"><figcaption><strong>ArkOS 2.0 · Dual RAM Edition</strong><span>Illustrative promotional image; internal components are shown for explanation.</span></figcaption></figure>
         </div>
         <p class="pr-dual-explainer__note">Dual RAM describes the two RAM chips fitted to the motherboard, not two removable memory-card slots. Confirm the exact supplied hardware on arrival.</p>
-      </div>
-      <p class="pr-ed-disclaimer">Images show exterior colour references. Internal RAM-chip configuration depends on the edition you select. Game libraries can vary by supplied card.</p>`;
+      </div>`;
     ($('#colours') || $('#shop')).before(section);
     section.querySelectorAll('[data-edition]').forEach(button => {
       button.addEventListener('click', () => choose(button.dataset.edition,state.colour));

@@ -1,7 +1,7 @@
 import { renderEditionRating } from '../edition-rating.js?v=edition-details-1';
 import { restockInquiry } from '../contact-form.js?v=shared-console-1';
 import { showProductPhoto } from '../product-photo.js?v=shared-console-1';
-import { colours, editions, isBestSeller, money } from '../catalogue.js?v=edition-details-1';
+import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } from '../catalogue.js?v=dual-polish-1';
 
 const $ = selector => document.querySelector(selector);
 let current = 'standard';
@@ -43,11 +43,7 @@ export function installEditionShop(add) {
         ${restockInquiry}<p id="pr-ed-message" role="status"></p>
       </div>
     </div>
-    <h3 class="pr-ed-comparison-heading">Compare R36S editions</h3>
-    <div class="pr-ed-comparison">
-      ${Object.values(editions).map(edition => `<div><strong>${edition.name}</strong>
-        <ul>${edition.features.map(feature => `<li>${feature}</li>`).join('')}<li>${edition.colours.length} colours</li></ul></div>`).join('')}
-    </div>
+      <p class="pr-ed-disclaimer pr-ed-exterior-reference">${exteriorReferenceDisclaimer}</p>
       <div class="pr-ed-feature pr-dual-explainer" id="pr-ed-dual-feature" hidden>
         <div class="pr-dual-explainer__head"><span>UNDER THE SHELL</span><h3>What does Dual RAM mean?</h3><p>Dual RAM refers to two RAM chips on the circuit board. The example below shows where the chips sit on an R36S board.</p></div>
         <div class="pr-dual-explainer__grid">
@@ -56,6 +52,11 @@ export function installEditionShop(add) {
         </div>
         <p class="pr-dual-explainer__note">The supplier advertises a V30 motherboard for this edition. The board shown above illustrates chip placement.</p>
       </div>
+    <h3 class="pr-ed-comparison-heading">Compare R36S editions</h3>
+    <div class="pr-ed-comparison">
+      ${Object.values(editions).map(edition => `<div><strong>${edition.name}</strong>
+        <ul>${edition.features.map(feature => `<li>${feature}</li>`).join('')}<li>${edition.colours.length} colours</li></ul></div>`).join('')}
+    </div>
     <p class="pr-ed-disclaimer">Storage capacity and any included game licences are pending verification.</p>`;
   $('#shop').before(section);
   section.querySelectorAll('[data-edition]').forEach(button => {
@@ -126,7 +127,7 @@ function renderSelection() {
     button.setAttribute('aria-pressed', String(button.dataset.colour === colour));
   });
   $('#pr-ed-colour').textContent = label;
-  $('#pr-ed-kicker').textContent = edition.position || edition.name;
+  $('#pr-ed-kicker').textContent = current === 'dual' ? edition.name : edition.position;
   $('#pr-ed-tag').textContent = edition.name;
   $('#pr-ed-title').textContent = edition.name + ' · ' + label;
   if (isBestSeller(current, colour)) {

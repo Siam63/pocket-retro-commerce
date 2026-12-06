@@ -26,11 +26,13 @@ export const editions = {
     features: ['RK3326 chipset', 'ArkOS firmware', 'PSP emulation support'],
   },
   dual: {
-    name: 'Dual RAM Edition', price: 6499, colours: Object.keys(colours),
+    name: 'Dual RAM Edition', position: 'Baller Edition', price: 6499, colours: Object.keys(colours),
     rating: { score: '5.0', count: 104 }, bestSeller: 'blue',
     features: ['V30 motherboard', 'Two RAM chips', 'ArkOS 2.0'],
   },
 };
+
+export const exteriorReferenceDisclaimer = 'Images show exterior colour references. Internal RAM-chip configuration depends on the edition you select. Game libraries can vary by supplied card.';
 
 export function isBestSeller(edition, colour) {
   return Boolean(colour && editions[edition]?.bestSeller === colour);
