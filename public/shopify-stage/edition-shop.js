@@ -1,5 +1,5 @@
 import { renderEditionRating } from '../edition-rating.js?v=edition-details-1';
-import { restockInquiry } from '../contact-form.js?v=shared-console-1';
+import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=1';
 import { showProductPhoto } from '../product-photo.js?v=shared-console-1';
 import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } from '../catalogue.js?v=dual-polish-1';
 
@@ -11,6 +11,12 @@ let addToCart;
 
 export function installEditionShop(add) {
   addToCart = add;
+  const params = new URLSearchParams(location.search);
+  const edition = params.get('edition'), requestedColour = params.get('colour');
+  if (Object.hasOwn(editions, edition) && editions[edition].colours.includes(requestedColour)) {
+    current = edition;
+    colour = requestedColour;
+  }
   const section = document.createElement('section');
   section.id = 'pr-edition-shop';
   section.className = 'pr-edition-shop';
@@ -40,7 +46,7 @@ export function installEditionShop(add) {
           <span><b>Add carrying case + 2 screen protectors</b><small id="pr-ed-bundle-price"></small></span>
         </label>
         <div class="pr-ed-buy"><strong id="pr-ed-price">—</strong><button class="primary" id="pr-ed-add" type="button" disabled>Add to cart</button></div>
-        ${restockInquiry}<p id="pr-ed-message" role="status"></p>
+        ${restockNotify}<p id="pr-ed-message" role="status"></p>
       </div>
     </div>
       <p class="pr-ed-disclaimer pr-ed-exterior-reference">${exteriorReferenceDisclaimer}</p>
@@ -136,10 +142,9 @@ function renderSelection() {
     badge.textContent = 'Best Seller';
     $('#pr-ed-title').append(badge);
   }
-  const inquiry = $('#pr-ed-inquiry-form');
-  inquiry.elements.edition.value = current;
-  inquiry.elements.colour.value = colour;
-  inquiry.hidden = catalogue.cartEnabled;
+  updateRestockNotify($('[data-restock-signup]'), { edition: current, colour,
+    label: edition.name + ' · ' + label, source: 'shopify',
+    hidden: Boolean(product?.available && catalogue.cartEnabled && catalogue.purchasingEnabled) });
   $('#pr-ed-specs').textContent = edition.features.join(' · ');
   renderEditionRating($('#pr-ed-rating'), edition.rating);
   const dual = current === 'dual';

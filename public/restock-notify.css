@@ -1,0 +1,14 @@
+.pr-restock-signup{margin-top:1rem;border:1px solid #5278a3;border-radius:14px;background:#0d213b;padding:1rem;min-width:0}
+.pr-restock-signup[hidden]{display:none!important}
+.pr-restock-signup h4{color:#f2f7ff;margin:0 0 .4rem;font-size:1.12rem}
+.pr-restock-signup p{color:#c3d6ee;font-size:.85rem;line-height:1.5;margin:.5rem 0}
+.pr-restock-fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:.65rem}
+.pr-restock-fields label{display:flex;flex-direction:column;gap:.35rem;min-width:0}
+.pr-restock-signup input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}
+.pr-restock-signup .pr-restock-consent{display:flex;align-items:flex-start;gap:.55rem;color:#d2e3f5;font-size:.85rem;margin:.65rem 0}
+.pr-restock-signup input[type=checkbox]{width:auto;margin-top:.2rem}
+.pr-restock-signup button{margin-top:.35rem;min-height:44px}
+.pr-restock-confirmation:not(:empty){color:#e1efff;background:#1a3656;border-radius:10px;padding:.7rem;margin-top:.7rem;font-size:.85rem}
+.pr-restock-confirmation[data-success]{border:1px solid #69c69a}
+@media(max-width:460px){.pr-restock-fields{grid-template-columns:minmax(0,1fr)}}
+.pr-restock-signup [hidden]{display:none!important}

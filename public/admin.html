@@ -7,6 +7,7 @@
     <link href="/style.css" rel="stylesheet">
     <script defer src="/admin.js"></script>
   <script defer src="/admin-enhancements.js?v=1"></script>
+  <script type="module" src="/admin-restock.js?v=1"></script>
 </head>
 <body>
 <header><a class="brand" href="/">🐉 POCKET <em>RETRO</em></a>
@@ -19,6 +20,25 @@
     </section>
     <section><h2>Recent orders</h2>
         <div id="orders">Loading…</div>
+    </section>
+    <section id="admin-restock">
+        <h2>Restock Notifications</h2>
+        <p role="status" aria-live="polite">Loading restock demand…</p>
+        <ul data-demand></ul>
+        <form>
+            <label>Edition <select name="edition"><option value="">All</option></select></label>
+            <label>Colour <select name="colour"><option value="">All</option></select></label>
+            <label>Status <select name="status"><option value="">All</option><option>active</option><option>notified</option><option>unsubscribed</option></select></label>
+            <button type="submit">Apply filters</button>
+        </form>
+        <p><a data-export>Export filtered CSV</a> <button type="button" data-prev disabled>Previous</button> <button type="button" data-next disabled>Next</button></p>
+        <div style="overflow:auto"><table><thead><tr><th>Email</th><th>SKU</th><th>Market</th><th>Quantity</th><th>Subscription</th>
+          <th>Delivery</th><th>Attempts</th><th>Failure</th><th>Consent</th><th>Sent</th><th>Unsubscribed</th></tr></thead><tbody></tbody></table></div>
+        <h3>Notification preview and manual dispatch</h3>
+        <label>SKU <select data-dispatch-sku><option value="">Choose a SKU</option></select></label>
+        <p><a data-preview target="_blank" rel="noopener">Open email preview</a></p>
+        <label>Type SEND RESTOCK followed by the SKU <input data-dispatch-confirm autocomplete="off"></label>
+        <button type="button" data-dispatch>Dispatch verified alerts</button>
     </section>
     <footer>Changes are saved directly to the live inventory.</footer>
 </main>

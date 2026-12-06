@@ -104,6 +104,13 @@ Keep these production Pages settings off or unset until final sign-off. Use the 
 - Previously issued Shopify checkout URLs may continue to work. Use approved Shopify-side publication or sales-channel controls to stop new purchases from those links and coordinate in-flight orders. Keep supplier auto-ordering off.
 - Roll back to the recorded known-good Pages deployment if required. Verify flags and Access after rollback. Keep the current production DB binding, preserve payment history and do not roll back data merely to roll back code.
 
+## Variant-specific restock demand
+
+- Collect only new, explicit variant opt-ins. Keep manual and automatic dispatch off until supplier verification, checkout acceptance, approved sender identification, and controlled email delivery and cancellation are verified.
+- [ ] Confirm exact release SKUs, physical/supplier quantities, location and market coverage, and the verified product photos. Keep supplier auto-ordering and supplier payments disabled.
+- [ ] Approve the email provider, DNS, sender address and scoped permissions. Verify the Shopify webhook, a scheduled SKU sweep, and provider acceptance in an isolated test before turning on dispatch.
+- Diagnose retries, review protected admin records and keep potential demand separate from revenue. See [the restock operations guide](RESTOCK-NOTIFICATIONS.md) for the migration, endpoints, flags and emergency controls.
+
 ## Daily operations
 
 Check contact inbox and confirmed availability; reply only to the requested inquiry. Reconcile new Shopify orders, payments and fulfillment exceptions, supplier allocations and tracking. Compare physical and committed stock by SKU, check refunds and outstanding vouchers, and review BI source health. Record any rate, inventory or payment changes and keep configuration evidence with the release record.
