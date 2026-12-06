@@ -1,3 +1,5 @@
+import { isBestSeller } from './catalogue.js?v=edition-details-1';
+
 /* Pocket Retro: storefront carousel (no frameworks, no extra API or DB schema).
  * Console images, price, stock and availability come from /api/products.
  * Lifestyle images are optional, illustrative static media, not product variants.
@@ -53,9 +55,9 @@
     $('.pr-gallery-count',gallery).textContent=`${current+1} / ${slides.length}`;
     const badge=$('.pr-gallery-badge',gallery);
     badge.hidden=item.kind==='lifestyle';
-    const bestseller=item.kind==='console'&&['purple','blue'].includes(item.colour);
+    const bestseller=item.kind==='console'&&isBestSeller(String(item.product.id).endsWith('-dual')?'dual':'standard',item.colour);
     badge.classList.toggle('pr-bestseller',bestseller);
-    badge.textContent=bestseller?'BEST SELLER!':item.kind==='console'?'COLOUR PREVIEW':item.kind==='accessory'?'THE EXTRAS':'';
+    badge.textContent=bestseller?'Best Seller':item.kind==='console'?'COLOUR PREVIEW':item.kind==='accessory'?'THE EXTRAS':'';
     const price=$('.pr-gallery-price',gallery);
     const stock=$('.pr-gallery-stock',gallery);
     if(item.product){

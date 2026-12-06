@@ -1,6 +1,7 @@
+import { renderEditionRating } from './edition-rating.js?v=edition-details-1';
 import { restockInquiry } from './contact-form.js?v=shared-console-1';
 import { showProductPhoto } from './product-photo.js?v=shared-console-1';
-import { colours, editions, money } from "./catalogue.js?v=shared-console-1";
+import { colours, editions, isBestSeller, money } from "./catalogue.js?v=edition-details-1";
 
 (() => {
   'use strict';
@@ -27,7 +28,7 @@ import { colours, editions, money } from "./catalogue.js?v=shared-console-1";
       <p>Compare our three announced editions and ask us about restock availability. Specifications are pending supplier confirmation.</p></div>
       <div class="pr-ed-tabs" role="group" aria-label="R36S edition">
         ${Object.entries(editions).map(([key,edition]) => `<button type="button" data-edition="${key}" aria-pressed="${key === state.edition}">
-          <strong>${edition.name}</strong><span class="${key === "dual" ? "pr-ed-fan-favourite" : "pr-ed-position"}">${edition.position}</span><em>${money(edition.price)}</em>
+          <strong>${edition.name}</strong>${edition.position ? `<span class="pr-ed-position">${edition.position}</span>` : ""}${edition.badge ? `<span class="pr-ed-fan-favourite">${edition.badge}</span>` : ""}<em>${money(edition.price)}</em>
         </button>`).join("")}
       </div>
       <div class="pr-ed-layout">
@@ -37,7 +38,7 @@ import { colours, editions, money } from "./catalogue.js?v=shared-console-1";
           <p>Product image pending</p><small>Exact exterior pending supplier confirmation</small>
         </div><small class="pr-ed-photo-caption" id="pr-ed-photo-caption" hidden></small></div>
         <div class="pr-ed-panel"><div id="pr-ed-kicker">STANDARD EDITION</div><h3 id="pr-ed-title">Choose your colour</h3>
-        <div id="pr-ed-rating" class="pr-ed-rating" role="img" aria-label="4.8 out of 5 stars based on 47 ratings"><span class="pr-ed-rating-stars pr-ed-rating-stars-standard" aria-hidden="true">★★★★★</span><strong class="pr-ed-rating-score">4.8</strong><span class="pr-ed-rating-count">(47)</span></div>
+        <div id="pr-ed-rating" class="pr-ed-rating" role="img"><span class="pr-ed-rating-stars" aria-hidden="true">★★★★★</span><strong class="pr-ed-rating-score"></strong><span class="pr-ed-rating-count"></span></div>
         <p id="pr-ed-specs"></p><div class="pr-ed-select-label">Colour: <strong id="pr-ed-colour"></strong></div>
         <div id="pr-ed-swatches" class="pr-ed-swatches" role="group" aria-label="Console colour"></div>
         <p id="pr-ed-stock" role="status"></p>
@@ -85,13 +86,8 @@ import { colours, editions, money } from "./catalogue.js?v=shared-console-1";
     $('#pr-ed-kicker').textContent=edition.name.toUpperCase();
     $('#pr-ed-tag').textContent=edition.name.toUpperCase();
     $('#pr-ed-title').textContent=edition.name+' · '+label;
-    const rating=$('#pr-ed-rating');
-    rating.hidden=state.edition==='lite';
-    rating.setAttribute('aria-label', dual?'5 out of 5 stars based on 104 ratings':'4.8 out of 5 stars based on 47 ratings');
-    rating.querySelector('.pr-ed-rating-stars').classList.toggle('pr-ed-rating-stars-standard',!dual);
-    rating.querySelector('.pr-ed-rating-score').textContent=dual?'5.0':'4.8';
-    rating.querySelector('.pr-ed-rating-count').textContent=dual?'(104)':'(47)';
-    if(state.edition!=='lite' && ['purple','blue'].includes(state.colour))$('#pr-ed-title').append(create('span','pr-best-seller','Best Seller!'));
+    renderEditionRating($('#pr-ed-rating'),edition.rating);
+    if(isBestSeller(state.edition,state.colour))$('#pr-ed-title').append(create('span','pr-best-seller','Best Seller'));
     $('#pr-ed-specs').textContent=edition.features.join(' · ');
     showProductPhoto($('#pr-ed-image'), {
       edition: state.edition, colour: state.colour, sizes: '(max-width: 760px) 85vw, 43vw',

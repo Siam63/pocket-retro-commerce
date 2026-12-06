@@ -7,7 +7,7 @@
     {
       id: 'consoles', title: 'Consoles & Gaming', note: 'Picking the right edition and getting started',
       entries: [
-        ['What is the difference between Lite, Standard and Dual RAM?', 'Lite is the affordable option with a 3.5-inch display and supplier-advertised HDMI output. Standard adds an RK3326 chipset, supplier-advertised ArkOS firmware and PSP emulation support. Premium Dual RAM uses two RAM chips, ArkOS 2.0 and a supplier-advertised V30 motherboard.', '/consoles', 'Compare editions'],
+        ['What is the difference between Lite, Standard and Dual RAM?', 'Lite is the affordable option with a 3.5-inch display and HDMI output. Standard adds an RK3326 chipset, ArkOS firmware and PSP emulation support. Premium Dual RAM uses two RAM chips, ArkOS 2.0 and a V30 motherboard.', '/consoles', 'Compare editions'],
         ['Does Dual RAM mean the console has two SD card slots?', 'No. Dual RAM refers to two RAM chips on the device motherboard. It does not mean two removable SD card slots.'],
         ['What storage and games are included?', 'Physical storage capacity and any included game licences are pending verification.'],
         ['How do I get started with an R36S?', 'Charge the device as directed and follow the setup instructions for your edition. Contact us if you need help getting started.'],
