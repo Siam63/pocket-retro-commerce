@@ -2,14 +2,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
-import { subscribe, unsubscribe, restockProducts } from "../functions/_restock.js";
+import { subscribe, unsubscribe, restockProducts, emailUnsubscribeToken, restockHash } from "../functions/_restock.js";
 import { aggregateResponse, restockAggregate } from "../functions/_restock-report.js";
 import { reconcileRestock } from "../functions/_restock-engine.js";
 import { onRequestPost as inventoryEvent } from "../functions/api/restock/shopify-inventory.js";
 import { onRequestGet as admin } from "../functions/api/admin/restock/index.js";
+import { onRequestGet as reconcilePlan } from "../functions/api/restock/reconcile.js";
 import { onRequestPost as dispatch } from "../functions/api/admin/restock/dispatch.js";
 
 const migration = readFileSync(new URL("../migrations/0001_restock_subscriptions.sql", import.meta.url), "utf8");
+const signalsMigration = readFileSync(new URL("../migrations/0002_restock_inventory_signal.sql", import.meta.url), "utf8");
 const source = "https://fixture.example";
 const secret = "fixture-secret-never-used-outside-local-tests";
 const first = restockProducts[0];
@@ -21,6 +23,7 @@ function db() {
   sqlite.exec("PRAGMA foreign_keys=ON; CREATE TABLE contact_messages(id TEXT); INSERT INTO contact_messages VALUES ('legacy');");
   sqlite.exec(migration);
   sqlite.exec(migration);
+  sqlite.exec(signalsMigration);
   const DB = {
     prepare(sql) {
       const statement=sqlite.prepare(sql);
@@ -75,6 +78,8 @@ test("syntax, consent, variant, anti-abuse, same-origin and normalized duplicate
   ]);
   assert.equal(a.status,200);
   assert.equal(b.status,200);
+  assert.deepEqual(await a.json(), { ok:true });
+  assert.deepEqual(await b.json(), { ok:true });
   assert.equal((await restockAggregate(env.DB)).subscriptions,1);
   for(let i=0;i<46;i++)assert.equal((await subscribe(post(fixture),env)).status,200);
   assert.equal((await subscribe(post(fixture),env)).status,429);
@@ -82,13 +87,23 @@ test("syntax, consent, variant, anti-abuse, same-origin and normalized duplicate
 });
 
 test("opaque cancellation is idempotent and permits renewed consent", async () => {
-  const env=db();
-  const {cancellationPath}=await (await subscribe(post(fixture),env)).json();
-  const key=cancellationPath.split("#")[1];
+  const env={...db(),RESTOCK_UNSUBSCRIBE_SECRET:secret};
+  assert.deepEqual(await (await subscribe(post(fixture),env)).json(),{ok:true});
+  const id=env.sqlite.prepare("SELECT id FROM restock_subscriptions").get().id;
+  const key=id + "." + await emailUnsubscribeToken(env,id);
+  const legacyToken=crypto.randomUUID()+crypto.randomUUID();
+  env.sqlite.prepare("UPDATE restock_subscriptions SET unsubscribe_hash=? WHERE id=?")
+    .run(await restockHash(legacyToken),id);
+  await unsubscribe(post({ key:id+"."+"0".repeat(64) }),env);
+  assert.equal((await restockAggregate(env.DB)).subscriptions,1);
   for(let i=0;i<2;i++)assert.equal((await unsubscribe(post({key}),env)).status,200);
   assert.equal((await restockAggregate(env.DB)).subscriptions,0);
   assert.equal((await subscribe(post(fixture),env)).status,200);
   assert.equal((await restockAggregate(env.DB)).subscriptions,1);
+  const current=env.sqlite.prepare("SELECT id FROM restock_subscriptions WHERE status='active'").get().id;
+  env.sqlite.prepare("UPDATE restock_subscriptions SET unsubscribe_hash=? WHERE id=?").run(await restockHash(legacyToken),current);
+  assert.equal((await unsubscribe(post({key:current+"."+legacyToken}),env)).status,200);
+  assert.equal((await restockAggregate(env.DB)).subscriptions,0);
 });
 
 test("aggregate, admin, manual dispatch and signed Shopify event endpoints reject unauthorized requests", async () => {
@@ -99,14 +114,39 @@ test("aggregate, admin, manual dispatch and signed Shopify event endpoints rejec
   const ok=await aggregateResponse(new Request(source,{headers:{Authorization:"Bearer "+secret}}),env);
   assert.equal(ok.status,200);
   assert.equal((await ok.json()).conversions,null);
-  const make=signature=>new Request(source,{method:"POST",body:"{}",headers:{
+  const payload = '{"inventory_item_id":12345,"location_id":67890}';
+  const make=signature=>new Request(source,{method:"POST",body:payload,headers:{
     "X-Shopify-Hmac-Sha256":signature,"X-Shopify-Shop-Domain":"fixture.myshopify.com",
     "X-Shopify-Topic":"inventory_levels/update","X-Shopify-Event-Id":"event-fixture-1234"}});
   assert.equal((await inventoryEvent({request:make("bad"),env})).status,401);
   const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
-  const sign=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode("{}")))));
+  const sign=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(payload)))));
   for(let i=0;i<2;i++)assert.equal((await inventoryEvent({request:make(sign),env})).status,202);
   assert.equal(env.sqlite.prepare("SELECT count(*) n FROM restock_inventory_events").get().n,1);
+  assert.equal(env.sqlite.prepare("SELECT inventory_item_id FROM restock_inventory_events").get().inventory_item_id,"12345");
+  assert.equal(env.sqlite.prepare("SELECT location_id FROM restock_inventory_events").get().location_id,"67890");
+});
+
+test("authenticated reconcile plan prioritizes matching signed event receipts and includes the periodic fallback", async () => {
+  const secondary = restockProducts[1];
+  const env={...db(),RESTOCK_RECONCILE_KEY:secret,RESTOCK_DISPATCH_ENABLED:"true",RESTOCK_AUTO_ENABLED:"true",
+    CF_PAGES_BRANCH:"main",SHOPIFY_STOREFRONT_ENABLED:"true",SHOPIFY_CART_ENABLED:"true",SHOPIFY_PURCHASING_ENABLED:"true",
+    SHOPIFY_STORE_DOMAIN:"fixture.myshopify.com",SHOPIFY_STOREFRONT_PRIVATE_TOKEN:secret,
+    RESTOCK_PRODUCTION_SHOP:"fixture.myshopify.com",RESTOCK_ADMIN_READ_TOKEN:secret,RESTOCK_EMAIL_SEND_KEY:secret,
+    RESTOCK_EMAIL_FROM:"fixture@example.test",RESTOCK_SENDER_MAILING_ADDRESS:"Fixture",RESTOCK_UNSUBSCRIBE_SECRET:secret,
+    RESTOCK_VERIFIED_RELEASES:JSON.stringify({
+      [first.sku]:{inventoryItemId:"1",locationId:"gid://shopify/Location/3"},
+      [secondary.sku]:{inventoryItemId:"2",locationId:"gid://shopify/Location/3"},
+    })};
+  for(const product of [first,secondary]) await subscribe(post({...fixture,edition:product.edition,colour:product.colour}),env);
+  env.sqlite.prepare("INSERT INTO restock_inventory_events(id,received_at,inventory_item_id,location_id) VALUES (?,?,?,?)")
+    .run("fixture",Math.floor(Date.now()/1000),"2","3");
+  const request = new Request(source,{ headers:{Authorization:"Bearer "+secret} });
+  assert.equal((await reconcilePlan({request:new Request(source),env})).status,401);
+  assert.equal((await reconcilePlan({request,env:{...env,RESTOCK_AUTO_ENABLED:"false"}})).status,409);
+  const result = await reconcilePlan({request,env});
+  assert.deepEqual(await result.json(),{skus:[secondary.sku,first.sku]});
+  assert.equal(env.sqlite.prepare("SELECT count(*) n FROM restock_outbox").get().n,0);
 });
 
 test("verified stock queues a bounded batch, rechecks before sending, and retries with stable subscription ID", async () => {

@@ -1,0 +1,25 @@
+#admin-restock{--restock-border:#51749d;--restock-muted:#bacfe7;--restock-panel:#122d4b;color:#eef6ff;border:1px solid var(--restock-border);border-radius:18px;background:#0c2038;padding:clamp(14px,3vw,30px);min-width:0}
+#admin-restock h2,#admin-restock h3{color:#f5f9ff;margin-top:0}
+.restock-admin-note,#admin-restock [data-load-status]{color:var(--restock-muted)}
+.restock-admin-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:12px;margin:16px 0}
+.restock-admin-metrics div,.restock-admin-dispatch{border:1px solid var(--restock-border);border-radius:13px;padding:14px;background:var(--restock-panel)}
+.restock-admin-metrics dt{color:var(--restock-muted);font-size:.85rem}
+.restock-admin-metrics dd{margin:4px 0 0;color:#f5faff;font-size:1.3rem;font-weight:750;font-variant-numeric:tabular-nums}
+#admin-restock .restock-admin-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));align-items:end;gap:10px;margin:16px 0}
+#admin-restock label{display:grid;gap:4px;min-width:0;margin:0}
+#admin-restock input,#admin-restock select{width:100%;box-sizing:border-box;min-width:0}
+.restock-admin-toolbar,.restock-admin-pages{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.restock-admin-toolbar{justify-content:space-between}
+#admin-restock button,.restock-admin-button{display:inline-flex;align-items:center;min-height:42px;padding:8px 12px;border:1px solid var(--restock-border);border-radius:9px;color:#ecf6ff;background:#173653;text-decoration:none;box-sizing:border-box;font:inherit;cursor:pointer}
+#admin-restock button:disabled,#admin-restock a:not([href]){opacity:.55;cursor:default}
+#admin-restock button:focus-visible,#admin-restock a:focus-visible,#admin-restock .restock-admin-table:focus-visible{outline:2px solid #8dccff;outline-offset:2px}
+.restock-admin-table{overflow:auto;margin:12px 0;border:1px solid var(--restock-border);border-radius:12px;max-width:100%}
+.restock-admin-table table{width:100%;min-width:760px;border-collapse:collapse;background:#102943}
+.restock-admin-table th,.restock-admin-table td{padding:10px;text-align:left;vertical-align:top;border-bottom:1px solid #345979}
+.restock-admin-table th{font-size:.85rem;color:var(--restock-muted)}
+.restock-admin-table td{overflow-wrap:anywhere}
+.restock-admin-table small{display:block;color:var(--restock-muted)}
+.restock-admin-status{display:inline-block;border-radius:12px;background:#284a69;padding:3px 8px}
+.restock-admin-status[data-status=active],.restock-admin-status[data-status=sent]{color:#beffd9;background:#174e42}
+.restock-admin-status[data-status=failed],.restock-admin-status[data-status=uncertain]{color:#ffe0dc;background:#6b2d39}
+.restock-admin-dispatch>[data-dispatch]{margin-top:10px}

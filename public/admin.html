@@ -7,7 +7,8 @@
     <link href="/style.css" rel="stylesheet">
     <script defer src="/admin.js"></script>
   <script defer src="/admin-enhancements.js?v=1"></script>
-  <script type="module" src="/admin-restock.js?v=1"></script>
+  <script type="module" src="/admin-restock.js?v=2"></script>
+  <link rel="stylesheet" href="/admin-restock.css?v=1">
 </head>
 <body>
 <header><a class="brand" href="/">🐉 POCKET <em>RETRO</em></a>
@@ -21,24 +22,47 @@
     <section><h2>Recent orders</h2>
         <div id="orders">Loading…</div>
     </section>
-    <section id="admin-restock">
-        <h2>Restock Notifications</h2>
-        <p role="status" aria-live="polite">Loading restock demand…</p>
-        <ul data-demand></ul>
-        <form>
-            <label>Edition <select name="edition"><option value="">All</option></select></label>
-            <label>Colour <select name="colour"><option value="">All</option></select></label>
-            <label>Status <select name="status"><option value="">All</option><option>active</option><option>notified</option><option>unsubscribed</option></select></label>
-            <button type="submit">Apply filters</button>
+    <section id="admin-restock" aria-labelledby="restock-heading">
+        <h2 id="restock-heading">Restock Notifications</h2>
+        <p class="restock-admin-note">Potential sales value reflects requested units at listed CAD prices. It is separate from realized revenue.</p>
+        <p data-load-status role="status" aria-live="polite">Loading restock demand…</p>
+        <dl class="restock-admin-metrics">
+            <div><dt>Active subscribers</dt><dd data-metric="customers">—</dd></div>
+            <div><dt>Requested units</dt><dd data-metric="units">—</dd></div>
+            <div><dt>Potential sales value</dt><dd data-metric="potentialCents">—</dd></div>
+            <div><dt>Queued notifications</dt><dd data-metric="queued">—</dd></div>
+            <div><dt>Successfully submitted emails</dt><dd data-metric="sent">—</dd></div>
+            <div><dt>Failed or uncertain</dt><dd data-metric="failed">—</dd></div>
+        </dl>
+        <details><summary>Requested units by SKU</summary><ul data-demand></ul></details>
+        <form class="restock-admin-filters">
+            <label>Edition <select name="edition"><option value="">All editions</option></select></label>
+            <label>Colour <select name="colour"><option value="">All colours</option></select></label>
+            <label>Status <select name="status"><option value="">All statuses</option><option>active</option><option>notified</option><option>unsubscribed</option></select></label>
+            <button class="primary" type="submit">Apply filters</button>
         </form>
-        <p><a data-export>Export filtered CSV</a> <button type="button" data-prev disabled>Previous</button> <button type="button" data-next disabled>Next</button></p>
-        <div style="overflow:auto"><table><thead><tr><th>Email</th><th>SKU</th><th>Market</th><th>Quantity</th><th>Subscription</th>
-          <th>Delivery</th><th>Attempts</th><th>Failure</th><th>Consent</th><th>Sent</th><th>Unsubscribed</th></tr></thead><tbody></tbody></table></div>
-        <h3>Notification preview and manual dispatch</h3>
-        <label>SKU <select data-dispatch-sku><option value="">Choose a SKU</option></select></label>
-        <p><a data-preview target="_blank" rel="noopener">Open email preview</a></p>
-        <label>Type SEND RESTOCK followed by the SKU <input data-dispatch-confirm autocomplete="off"></label>
-        <button type="button" data-dispatch>Dispatch verified alerts</button>
+        <div class="restock-admin-toolbar">
+            <a class="restock-admin-button" data-export>Export filtered CSV</a>
+            <div class="restock-admin-pages"><button type="button" data-prev disabled>Previous</button>
+                <span data-page>Page 1</span><button type="button" data-next disabled>Next</button></div>
+        </div>
+        <div class="restock-admin-table" tabindex="0" role="region" aria-label="Restock subscriptions">
+            <table><thead><tr><th>Subscriber</th><th>SKU</th><th>Requested</th><th>Subscription</th>
+              <th>Delivery</th><th>Consent and history</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="restock-admin-dispatch">
+            <h3>Notification preview and dispatch</h3>
+            <label>SKU <select data-dispatch-sku><option value="">Choose a SKU</option></select></label>
+            <div class="restock-admin-toolbar">
+                <button type="button" data-preview disabled>Open email preview</button>
+                <button type="button" data-test-email disabled>Send TEST email</button>
+                <button type="button" data-shopify-status>Check Shopify connection</button>
+            </div>
+            <p class="restock-admin-note">Test delivery uses the configured test inbox and leaves subscriptions untouched.</p>
+            <label>Type SEND RESTOCK followed by the SKU <input data-dispatch-confirm autocomplete="off"></label>
+            <button type="button" data-dispatch disabled>Dispatch verified alerts</button>
+            <p data-action-status role="status" aria-live="polite"></p>
+        </div>
     </section>
     <footer>Changes are saved directly to the live inventory.</footer>
 </main>

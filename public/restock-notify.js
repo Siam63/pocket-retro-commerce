@@ -45,14 +45,9 @@ export function updateRestockNotify(root, selection) {
         });
         const data = await response.json();
         if (!response.ok || !data.ok) throw new Error(data.error || 'Unable to save your request.');
-        status.textContent = 'You’re on the list for ' + selected.label + '. If you already subscribed, your existing request still applies. We’ll only contact you about this variant.';
+        status.textContent = 'Request received for ' + selected.label + '. If you already subscribed, your existing request still applies. We’ll only contact you about this variant.';
         status.dataset.success = 'true';
-        if (typeof data.cancellationPath === 'string' && data.cancellationPath.startsWith('/restock-unsubscribe.html#')) {
-          const cancel = document.createElement('a');
-          cancel.href = data.cancellationPath;
-          cancel.textContent = 'Save the cancellation link for a new request';
-          status.append(document.createElement('br'), cancel);
-        }
+        status.append(' Any alert we send will include a cancellation link. Contact us if you want to cancel sooner.');
         form.elements.consent.checked = false;
       } catch (e) {
         status.textContent = e.message;
