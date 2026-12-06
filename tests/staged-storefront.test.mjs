@@ -89,6 +89,20 @@ test("edition rating, favourite and best seller metadata match the approved cont
   }
 });
 
+test("both storefronts present the same three tracked shipping rates in order", () => {
+  for (const script of ["store-enhancements.js", "shopify-stage/store-enhancements.js"]) {
+    const source = readFileSync(new URL("../public/" + script, import.meta.url), "utf8");
+    const grid = source.match(/<div class="pr-shipping-grid">([\s\S]*?)<\/div>/)[1];
+    const cards = [...grid.matchAll(/<span>([^<]+)<\/span><strong>([^<]+)<\/strong><p>([^<]+)<\/p>/g)];
+    assert.deepEqual(cards.map(card => card.slice(1)), [
+      ["CANADA", "$12 CAD", "Flat Rate - Tracked Shipping"],
+      ["UNITED STATES", "$15 CAD", "Flat Rate - Tracked Shipping"],
+      ["INTERNATIONAL", "$24 CAD", "Flat Rate - Tracked Shipping"],
+    ]);
+    assert.match(source, /Canadian free-shipping threshold is \$100 CAD/);
+  }
+});
+
 test("restock banner exposes the approved heading and inquiry link", () => {
   const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
   assert.match(html, /<h2 id="pr-restock-title">Restock in Progress\.\.\.<\/h2>/);
