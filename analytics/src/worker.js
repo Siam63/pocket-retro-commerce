@@ -1,3 +1,4 @@
+import { restockDemand } from "./restock.js";
 import { activeLedger, cadCents, financeApi, financialReport, InputError, monthStart, quarterStart, taxReport, torontoDay } from "./finance.js";
 import { importApi, referenceKey } from "./imports.js";
 import { inventoryValuation, procurementApi, procurementRows } from "./procurement.js";
@@ -278,6 +279,10 @@ export default {async fetch(req,env){
  }
  if(["/api/ledger","/api/ledger/reverse"].includes(url.pathname))return financeApi(req,env.FINANCE,env.ACCESS_EMAIL,url.pathname);
  if(req.method!=="GET")return json({error:"Method not allowed"},405);
+ if(url.pathname==="/api/restock-demand"){
+  const data=await restockDemand(env);
+  return data ? json(data) : json({error:"Restock demand unavailable"},503);
+ }
  if(url.pathname==="/api/export")return exportReport(env,url);
  if(url.pathname==="/api/overview"){
  const period=url.searchParams.get("period")||"today";if(!["today","week","month","year"].includes(period))return json({error:"Invalid period"},400);

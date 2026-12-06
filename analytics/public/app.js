@@ -327,3 +327,27 @@ initializeWorkspace({ $,el,input,action,request,list,cad,pretty,today,clock,refr
 refresh();
 loadLedger();
 setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+
+async function loadRestockDemand() {
+  try {
+    const data = await request("/api/restock-demand");
+    const groups = { LITE: "Lite", STD: "Standard", DUAL: "Dual RAM" };
+    list("restock-totals", ["Measure", "Total"], [
+      ["Unique waiting customers", pretty(data.customers)], ["Active subscriptions", pretty(data.subscriptions)],
+      ["Requested units", pretty(data.units)], ["Potential merchandise value", cad(data.potentialCents)],
+      ["Queued", pretty(data.queued)], ["Sent", pretty(data.sent)], ["Failed or uncertain", pretty(data.failed)],
+    ]);
+    list("restock-variants", ["Edition", "Colour SKU", "Active subscriptions", "Requested units", "Potential CAD"],
+      data.byVariant.map(row => {
+        const [, , edition, colour] = row.sku.split("-");
+        return [groups[edition], colour + " · " + row.sku, pretty(row.subscriptions), pretty(row.units), cad(row.potentialCents)];
+      }), "No active requests");
+    $("restock-status").textContent = "Updated " + new Date().toLocaleTimeString();
+  } catch {
+    $("restock-status").textContent = "Restock demand is unavailable.";
+    $("restock-totals").replaceChildren();
+    $("restock-variants").replaceChildren();
+  }
+}
+$("restock-refresh").onclick = loadRestockDemand;
+loadRestockDemand();

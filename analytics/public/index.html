@@ -11,7 +11,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="/"><img src="/icon.svg" alt="">Pocket Retro <span>BI</span></a>
-    <nav aria-label="Dashboard sections"><a href="#overview">Overview</a><a href="#sales-section">Sales</a><a href="#finances">Finances</a><a href="#operations">Inventory</a><a href="#analytics-section">Analytics</a><a href="#tax-section">Tax</a><a href="#goals-section">Goals</a><a href="#settings">Settings</a></nav>
+    <nav aria-label="Dashboard sections"><a href="#overview">Overview</a><a href="#sales-section">Sales</a><a href="#finances">Finances</a><a href="#operations">Inventory</a><a href="#analytics-section">Analytics</a><a href="#tax-section">Tax</a><a href="#goals-section">Goals</a><a href="#restock-demand">Restock Demand</a><a href="#settings">Settings</a></nav>
     <button id="refresh" type="button">Refresh</button>
   </header>
   <main id="overview">
@@ -65,6 +65,14 @@
       <h2>Purchases and incoming shipments</h2>
       <p>Record one SKU per purchase line with a unique reference. Valuation uses weighted-average cost from recorded receipts and Shopify Shop location availability. Manual entries leave Shopify inventory unchanged. The table shows the 200 most recent purchase events.</p>
       <div id="purchase-controls"></div><p id="purchase-status" role="status"></p><div id="purchase-list"></div>
+    </section>
+    <section id="restock-demand" class="panel">
+      <h2>Restock Demand</h2>
+      <p>Active requests and potential merchandise value at listed CAD prices. They are separate from orders and realized revenue.</p>
+      <p id="restock-status" role="status">Loading restock demand…</p>
+      <div id="restock-totals"></div><div id="restock-variants"></div>
+      <p>Notification conversion is unavailable until checkout attribution is verified.</p>
+      <button type="button" id="restock-refresh">Refresh restock demand</button>
     </section>
     <section id="settings" class="panel">
       <h2>Settings</h2><h3>Integration health</h3><div id="health"></div>
