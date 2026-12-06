@@ -1,5 +1,5 @@
 import { renderEditionRating } from './edition-rating.js?v=edition-details-1';
-import { restockInquiry } from './contact-form.js?v=shared-console-1';
+import { restockNotify, updateRestockNotify } from './restock-notify.js?v=1';
 import { showProductPhoto } from './product-photo.js?v=shared-console-1';
 import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } from "./catalogue.js?v=dual-polish-1";
 
@@ -43,7 +43,7 @@ import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } f
         <div id="pr-ed-swatches" class="pr-ed-swatches" role="group" aria-label="Console colour"></div>
         <p id="pr-ed-stock" role="status"></p>
         <div class="pr-ed-buy"><strong id="pr-ed-price">—</strong></div>
-        ${restockInquiry}
+        ${restockNotify}
         <p id="pr-ed-message" role="status">Online ordering is temporarily paused.</p></div>
       </div>
       <p class="pr-ed-disclaimer pr-ed-exterior-reference">${exteriorReferenceDisclaimer}</p>
@@ -80,9 +80,8 @@ import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } f
     if(restoreFocus)chips.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
     const [label]=colours[state.colour];
     $('#pr-ed-colour').textContent=label;
-    const inquiry=$('#pr-ed-inquiry-form');
-    inquiry.elements.edition.value=state.edition;
-    inquiry.elements.colour.value=state.colour;
+    updateRestockNotify($('[data-restock-signup]'), { edition: state.edition, colour: state.colour,
+      label: edition.name + ' · ' + label, source: 'catalogue' });
     $('#pr-ed-kicker').textContent=edition.name.toUpperCase();
     $('#pr-ed-tag').textContent=edition.name.toUpperCase();
     $('#pr-ed-title').textContent=edition.name+' · '+label;
@@ -101,6 +100,12 @@ import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } f
 
   }
   function init() {
+    const params = new URLSearchParams(location.search);
+    const edition = params.get('edition'), colour = params.get('colour');
+    if (Object.hasOwn(editions, edition) && editions[edition].colours.includes(colour)) {
+      state.edition = edition;
+      state.colour = colour;
+    }
     install();render();
     window.addEventListener('pr:select-colour',event=>{
       const colour=event.detail?.colour;

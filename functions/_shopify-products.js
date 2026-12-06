@@ -9,7 +9,7 @@ export async function onRequestGet({ env, request, waitUntil }) {
   }
   try {
     const products = await catalogue(config, env, request);
-    return json({ products, status: "ready", cartEnabled: config.cartEnabled });
+    return json({ products, status: "ready", cartEnabled: config.cartEnabled, purchasingEnabled: config.purchasingEnabled });
   } catch (error) {
     if (!error.diagnostic) logShopify("catalogue", "unexpected");
     // Run an independent read-only check in branch previews. It never writes to Shopify or D1.
