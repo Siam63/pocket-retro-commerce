@@ -14,7 +14,7 @@
         ['Which retro gaming systems can the R36S play?', 'The R36S uses emulators for a variety of classic platforms. Performance and compatibility depend on the system, game and firmware; not every title is guaranteed to run perfectly. Contact us if you have a specific platform in mind.', '/contact', 'Ask about compatibility'],
         ['Can I add or remove games?', 'Yes. You can manage compatible game files using the console microSD card and a computer with a suitable reader. Back up your card first and only add games you are entitled to use.'],
         ['Can I save my game progress?', 'Many included emulators support in-game saves or save states, depending on the game and platform. Save features vary between systems.'],
-        ['Does every colour come in all three editions?', 'No. Lite and Standard are offered in Vanta Black, Frost White and Amethyst Purple. The Dual RAM lineup also includes Lake Blue and Solar Orange. Check the edition selector for the full list and current stock.', '/consoles', 'View colours'],
+        ['Does every colour come in all three editions?', 'No. Lite and Standard are offered in Vanta Black, Frost White and Amethyst Purple. The Dual RAM lineup also includes Lake Blue and Solar Orange. Check the edition selector for the full list and ask us about availability.', '/consoles', 'View colours'],
         ['Do I need Wi-Fi to play?', 'Most games already included on the memory card are designed for offline play. Any network-based features depend on the particular device configuration and accessories.'],
         ['Can I use my own microSD card?', 'You can use compatible cards, but setting up the operating system and game files requires care. Make a backup before changing cards, as incompatible or incorrectly prepared cards can prevent the console from booting.']
       ]
@@ -22,10 +22,10 @@
     {
       id: 'shipping', title: 'Shipping & Orders', note: 'Costs, tracking, pickup and delivery',
       entries: [
-        ['Do you ship internationally?', 'Yes. Pocket Retro offers tracked shipping within Canada, to the United States and to international destinations.'],
-        ['How much does shipping cost?', 'Flat tracked shipping is $10 CAD within Canada, $15 CAD to the United States, and $22 CAD internationally. Shipping is confirmed at checkout.', '/shipping-returns', 'Shipping details'],
-        ['Do you offer free shipping?', 'Yes. Qualifying orders of $100 CAD or more receive free tracked shipping. The threshold is based on the merchandise subtotal after eligible product discounts and applied vouchers.'],
-        ['When will my order ship?', 'We generally dispatch shipments on Fridays. Dispatch timing can depend on payment confirmation, inventory availability, holidays and processing. Tracking is shared when your package is dispatched.'],
+        ['Do you ship internationally?', 'Shipping is planned for Canada and the United States. Contact us to ask about a destination while ordering is paused.'],
+        ['How much does shipping cost?', 'Planned standard rates are $12 CAD within Canada and $15 CAD to the United States. Online ordering is temporarily paused.', '/shipping-returns', 'Shipping details'],
+        ['Do you offer free shipping?', 'The planned Canadian free-shipping threshold is $100 CAD. Online ordering is currently paused.'],
+        ['When will my order ship?', 'For an existing order, contact us with your order details. New orders are paused while we restock.'],
         ['How long does delivery take?', 'Delivery times vary based on your destination, carrier service and customs processing where applicable. Use the tracking information to follow your shipment after dispatch.'],
         ['Will I receive a tracking number?', 'Yes. Our shipping options are tracked. Your tracking details are provided after your order is dispatched.'],
         ['Can I pick up my order locally?', 'Local pickup can be arranged in Ajax, Ontario. Contact us before ordering to coordinate availability and a pickup time.', '/contact', 'Arrange pickup'],
@@ -46,10 +46,10 @@
     {
       id: 'accessories', title: 'Accessories & Savings', note: 'Bundles, add-ons and special offers',
       entries: [
-        ['Do you offer accessory bundle deals?', 'Yes. With an eligible console purchase, you can add the carrying-case-and-two-screen-protector set for $10 CAD extra, saving $4.99 compared with its $14.99 individual price. The offer depends on availability.', '/consoles', 'Shop bundles'],
+        ['Do you offer accessory bundle deals?', 'Yes. With an eligible console purchase, you can add the carrying-case-and-two-screen-protector set for $10 CAD extra, saving $4.99 compared with its $14.99 individual price. The offer depends on availability.', '/consoles', 'View editions'],
         ['What does the No Box discount mean?', 'Selected consoles labeled No Box qualify for an extra 10% discount because they are supplied without their original retail packaging. This is a product-specific offer, not a shipping or checkout option.'],
-        ['How does the $5 referral reward work?', 'Refer a friend to Pocket Retro. After their qualifying purchase is completed and verified, you can claim a single-use $5 CAD voucher for a future purchase. Enter an eligible voucher at checkout.', '/shipping-returns', 'Referral information'],
-        ['Can I buy accessories without purchasing a console?', 'Absolutely. Cases, screen protectors, SD card readers and other accessories can be purchased separately, subject to stock. Use the Accessories filter in the shop.', '/consoles', 'Browse accessories'],
+        ['How does the $5 referral reward work?', 'Refer a friend to Pocket Retro. After their qualifying purchase is completed and verified, you can claim a single-use $5 CAD voucher for a future purchase. Contact us about an existing voucher while ordering is paused.', '/shipping-returns', 'Referral information'],
+        ['Can I buy accessories without purchasing a console?', 'You can browse cases, screen protectors and SD card readers now. Ask us about availability while ordering is paused.', '/consoles', 'Browse accessories'],
         ['Are accessories compatible with every handheld?', 'Our R36S accessories are intended for the listed device and dimensions. Check each product description before ordering, especially if your handheld is a different model.']
       ]
     },

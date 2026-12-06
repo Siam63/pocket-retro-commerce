@@ -10,11 +10,9 @@
    const bar=E('aside','pr-announcements');bar.id='pr-announcements';
    bar.setAttribute('aria-label','Pocket Retro offers and updates');
    const items=[
-     ['Free tracked shipping on orders $100 CAD+','#shipping'],
-     ['Case + 2 protectors for $10 with any device','#pr-edition-shop'],
-     ['Dual RAM Edition · Now available in our catalogue · Stock currently sold out','#pr-edition-shop'],
-     ['Selected No Box consoles · Extra 10% off','#shop'],
-     ['Refer a friend: Earn a $5 store voucher','#referrals']
+     ['Restock in progress · Ask about availability','/contact?inquiry=restock'],
+     ['Explore all three R36S editions','#pr-edition-shop'],
+     ['Canadian free-shipping threshold: $100 CAD','#shipping']
    ];
    const track=E('div','pr-announcement-track');
    const makeGroup=(clone)=>{
@@ -38,14 +36,14 @@
    wrap.innerHTML=`
      <div class="pr-policy-heading"><span>DELIVERY & PEACE OF MIND</span><h2>Shipping, returns & support</h2><p>Clear pricing, tracked shipping and straightforward hardware coverage.</p></div>
      <div class="pr-shipping-grid">
-       <article><span>CANADA</span><strong>$10</strong><p>Flat tracked shipping</p></article>
-       <article><span>UNITED STATES</span><strong>$15</strong><p>Flat tracked shipping</p></article>
-       <article><span>INTERNATIONAL</span><strong>$22</strong><p>Flat tracked shipping</p></article>
+       <article><span>CANADA</span><strong>$12 CAD</strong><p>Flat tracked shipping</p></article>
+       <article><span>UNITED STATES</span><strong>$15 CAD</strong><p>Flat tracked shipping</p></article>
+
      </div>
-     <p class="pr-free-ship">Free tracked shipping when your order subtotal reaches $100 CAD, after product discounts, after eligible product discounts and applied vouchers. Prices in CAD.</p>
+     <p class="pr-free-ship">The planned Canadian free-shipping threshold is $100 CAD. Online ordering is paused while we restock. Contact us to ask about delivery to your address.</p>
      <div class="pr-policy-grid"><article id="returns"><h3>Damaged or defective on arrival?</h3><p>If your item arrives damaged or defective, you are entitled to a 100% refund upon providing video evidence of the issue. Please contact us so we can review the issue and arrange the refund. Your statutory consumer rights are not affected.</p></article>
      <article id="warranty"><h3>1-year hardware guarantee</h3><p>Every device includes a one-year guarantee against manufacturing-related hardware defects, including faulty buttons and display defects such as dead pixels. SD card and SD card-related issues are excluded.</p><p>Accidental damage, drops, liquid damage, and modified or altered devices are not covered by this voluntary hardware guarantee. This does not limit rights provided by applicable law.</p></article></div>
-     <div class="pr-referrals" id="referrals"><div><span>SHARE THE NOSTALGIA</span><h3>Refer a friend. Get $5.</h3><p>Refer someone to Pocket Retro. Once their purchase is completed, claim a single-use $5 voucher for any product in our store. Vouchers are issued after we verify the referral sale, and may be entered at checkout.</p></div><a href="#checkout">Redeem at checkout</a></div>`;
+     <div class="pr-referrals" id="referrals"><div><span>SHARE THE NOSTALGIA</span><h3>Refer a friend. Get $5.</h3><p>Refer someone to Pocket Retro. Once their purchase is completed, claim a single-use $5 voucher for any product in our store. Vouchers are issued after we verify the referral sale. Contact us about an existing voucher while ordering is paused.</p></div><a href="/contact">Ask about a voucher</a></div>`;
    reference.before(wrap);
    const nav=$('header nav');if(nav&&!nav.querySelector('a[href="#shipping"]')){
       const link=E('a','','Shipping & Returns');link.href='#shipping';nav.append(link);

@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { onRequest } from "../functions/_middleware.js";
 import { onRequestGet as getCart, onRequestPost as postCart } from "../functions/api/cart.js";
-import { editions, consoleImage, localConsoleSources } from "../public/catalogue.js";
+import { readFileSync } from "node:fs";
+import { editions, consoleImage, localConsoleSources, isIllustrativeConsoleImage } from "../public/catalogue.js";
 
 test("storefront deep links preserve their URL and use the legacy page until Shopify browsing is enabled", async () => {
   for (const path of ["/faq", "/gallery/", "/checkout", "/consoles", "/accessories"]) {
@@ -38,16 +39,39 @@ test("Shopify URLs cannot activate shopping when the independent storefront swit
   }
 });
 
-test("edition matrix exposes 18 approved choices and leaves missing photos empty", () => {
+test("all 18 variants have valid edition-specific assets and responsive derivatives", () => {
   assert.deepEqual(Object.values(editions).map(edition => [edition.price, edition.colours.length]), [[4499,3],[5499,3],[6499,12]]);
   assert.equal(editions.standard.position, "Best Value");
   assert.equal(editions.dual.position, "Fan Favourite");
-  for (const colour of editions.lite.colours) assert.equal(consoleImage("lite",colour),"");
-  for (const colour of ["yellow","pink","pure-white","transparent-red"]) assert.equal(consoleImage("dual",colour),"");
-  assert.match(localConsoleSources(consoleImage("dual","black")),/480w,.*960w/);
+  const shared = ["r36s-transparent-black.png", "r36s-solid-white.png", "r36s-transparent-purple.png"];
+  const dual = [...shared, "r36s-transparent-blue.png", "r36s-transparent-green.png",
+    "r36s-transparent-red.png", "r36s-lake-blue-64gb.png", "r36s-dual-sunburst-yellow.webp",
+    "r36s-dual-rose-pink.webp", "r36s-transparent-orange.webp", "r36s-dual-pure-white.webp",
+    "r36s-dual-transparent-red.webp"];
+  for (const [edition, names] of Object.entries({ lite: shared, standard: shared, dual })) {
+    assert.deepEqual(editions[edition].colours.map(colour => consoleImage(edition, colour)), names.map(name => "/images/" + name));
+    for (const colour of editions[edition].colours) {
+      const image = consoleImage(edition, colour);
+      const expectedLabel = edition === "lite" || (edition === "dual" && dual.indexOf(image.split("/").at(-1)) >= 7);
+      assert.equal(isIllustrativeConsoleImage(edition, colour, image), expectedLabel);
+      const derivatives = localConsoleSources(image).split(", ").map(entry => entry.split(" ")[0]);
+      assert.equal(derivatives.length, 2);
+      for (const path of [image, ...derivatives]) assert.ok(readFileSync(new URL("../public" + path, import.meta.url)).length);
+    }
+  }
+  assert.equal(consoleImage("lite", "yellow"), "");
+  assert.equal(consoleImage("standard", "orange"), "");
+  assert.equal(consoleImage("unsupported", "black"), "");
+  assert.equal(consoleImage("dual", "constructor"), "");
   assert.equal(localConsoleSources("https://cdn.shopify.com/fixture.png"),"");
 });
 
+
+test("restock banner exposes the approved heading and inquiry link", () => {
+  const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.match(html, /<h2 id="pr-restock-title">Restock in Progress\.\.\.<\/h2>/);
+  assert.match(html, /class="pr-restock-actions"[\s\S]*?href="\/contact\?inquiry=restock"/);
+});
 
 test("catalogue release blocks new legacy orders in both modes without blocking existing payment capture or contact", async () => {
   for (const enabled of [false,true]) {

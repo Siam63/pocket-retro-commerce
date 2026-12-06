@@ -69,11 +69,11 @@ function cartId(request) {
   }
 }
 
-function cartLineImage(variant) {
+function cartLinePhoto(variant) {
   const edition = Object.keys(editions).find(key => variant.product.title === 'R36S ' + editions[key].name);
-  if (!edition) return imageURL(variant.image?.url);
+  if (!edition) return { image: imageURL(variant.image?.url) };
   const colour = editions[edition].colours.find(key => colours[key][0] === variant.title);
-  return consoleImage(edition, colour, variant.image);
+  return { edition, colour, image: consoleImage(edition, colour, variant.image) };
 }
 
 function snapshot(cart) {
@@ -93,7 +93,7 @@ function snapshot(cart) {
         quantity: line.quantity,
         available: variant.availableForSale === true,
         name: [variant.product.title, variant.title === "Default Title" ? "" : variant.title].filter(Boolean).join(" · "),
-        image: cartLineImage(variant),
+        ...cartLinePhoto(variant),
         total: cadCents(line.cost.totalAmount),
       };
     }),

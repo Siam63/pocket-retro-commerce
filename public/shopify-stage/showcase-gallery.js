@@ -1,4 +1,5 @@
-import { colours, imageURL, money } from "../catalogue.js";
+import { showProductPhoto } from '../product-photo.js';
+import { colours, consoleImage, imageURL, money } from "../catalogue.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const LIVE_IMAGES = [
@@ -19,14 +20,21 @@ function setSlide(i, user=false) {
   current=(i+slides.length)%slides.length;
   const item=slides[current];
   const visual=$('.pr-gallery-stage',gallery), photo=$('.pr-gallery-photo',gallery);
-  const previousSource=photo.getAttribute('src');
   const path=imageURL(item.src);
-  photo.classList.remove('pr-photo-arrive');
-  photo.alt=item.alt || item.label;
   $('.pr-gallery-layout',gallery).dataset.photoOnly=String(item.kind==='lifestyle'&&!item.label);
   visual.dataset.kind=item.kind;
-  if(path && path!==previousSource){photo.src=path;void photo.offsetWidth;photo.classList.add('pr-photo-arrive');}
-  photo.hidden=!path;
+  const caption=$('.pr-gallery-image-caption',gallery);
+  if(item.kind==='console'){
+    showProductPhoto(photo,{edition:item.edition,colour:item.colour,image:path,sizes:'(max-width: 760px) 90vw, 50vw',caption});
+  }else{
+    photo.onerror=null;
+    photo.removeAttribute('sizes');
+    photo.removeAttribute('srcset');
+    photo.src=path;
+    photo.alt=item.alt || item.label;
+    photo.hidden=!path;
+    caption.hidden=true;
+  }
   $('.pr-gallery-title',gallery).textContent=item.label;
   $('.pr-gallery-description',gallery).textContent=item.detail;
   $('.pr-gallery-count',gallery).textContent=`${current+1} / ${slides.length}`;
@@ -47,7 +55,7 @@ function setSlide(i, user=false) {
     link.textContent='Choose this colour';
     link.href='#pr-edition-shop';
     link.dataset.colour=item.colour;
-    link.dataset.edition=item.product?.edition || '';
+    link.dataset.edition=item.edition;
   } else {link.textContent='Browse editions'; link.href='#pr-edition-shop';link.dataset.colour=item.colour||'';link.dataset.edition='';}
   gallery.querySelectorAll('.pr-gallery-thumb').forEach((button,index)=>{
     const selected=index===current;
@@ -62,7 +70,9 @@ function updateThumbs(){
   const strip=$('.pr-gallery-thumbs',gallery);strip.replaceChildren();
   for(let i=0;i<slides.length;i++){
     const item=slides[i];const btn=$el('button','pr-gallery-thumb');btn.type='button';btn.dataset.index=i;
-    const image=$el('img','','');image.loading='lazy';image.decoding='async';image.src=imageURL(item.src);image.alt='';
+    const image=$el('img','','');image.loading='lazy';image.decoding='async';if(item.kind==='console')showProductPhoto(image,{edition:item.edition,colour:item.colour,image:item.src,sizes:'90px'});
+    else image.src=imageURL(item.src);
+    image.alt='';
     btn.append(image);if(item.shortLabel)btn.append($el('span','',item.shortLabel));
     btn.addEventListener('click',()=>setSlide(i,true));strip.append(btn);
   }
@@ -80,10 +90,11 @@ export function renderGallery(products) {
   for (const colour of ordered) {
     const matches = products.filter(product => product.colour === colour && imageURL(product.image));
     const product = matches.find(p => p.edition === 'standard') || matches[0];
-    const src = product?.image || (colours[colour][2] ? '/images/' + colours[colour][2] : '');
-    if (!src) continue;
+    const edition = product?.edition || ['standard','dual','lite'].find(key => consoleImage(key, colour));
+    if (!edition) continue;
+    const src = product?.image || consoleImage(edition, colour);
     const label = colourLabel(colour);
-    slides.push({kind:'console', colour, product, src, shortLabel:label, label:`${label} R36S`,
+    slides.push({kind:'console', edition, colour, product, src, shortLabel:label, label:`${label} R36S`,
       detail:product?.name || 'Browse editions to see availability for this colour.'});
   }
   for (const photo of LIVE_IMAGES) slides.push({ ...photo, kind:'lifestyle', shortLabel:photo.label });
@@ -105,7 +116,9 @@ export function installGallery(){
   const layout=$el('div','pr-gallery-layout');
   const stage=$el('div','pr-gallery-stage');
   const image=$el('img','pr-gallery-photo');image.decoding='async';image.alt='R36S handheld';
-  stage.append(image,$el('span','pr-gallery-badge','COLOUR PREVIEW'));
+  const caption=$el('small','pr-gallery-image-caption');
+  caption.hidden=true;
+  stage.append(image,$el('span','pr-gallery-badge','COLOUR PREVIEW'),caption);
   const buttonGroup=$el('div','pr-gallery-controls');
   const prev=$el('button','pr-gallery-arrow','‹');prev.type='button';prev.setAttribute('aria-label','Previous photo');
   const next=$el('button','pr-gallery-arrow','›');next.type='button';next.setAttribute('aria-label','Next photo');
