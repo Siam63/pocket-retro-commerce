@@ -42,7 +42,7 @@ test("Shopify URLs cannot activate shopping when the independent storefront swit
 
 test("all 18 variants map to exact-colour references or explicitly pending photos", () => {
   assert.deepEqual(Object.values(editions).map(edition => [edition.price, edition.colours.length]), [[4499,3],[5499,3],[6499,12]]);
-  assert.equal(editions.standard.position, "Best Value");
+  assert.deepEqual(Object.values(editions).map(edition => edition.position), ["Affordable", "Best Value", "Baller Edition"]);
 
   const shared = ["r36s-transparent-black.png", "r36s-solid-white.png", "r36s-transparent-purple.png"];
   const dual = [...shared, "r36s-transparent-blue.png", "r36s-transparent-green.png",
