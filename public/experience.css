@@ -30,6 +30,20 @@ header .header-logo{max-width:200px;max-height:90px;width:auto;height:auto;objec
 header nav {display:flex;align-items:center;justify-content:flex-end;gap:8px}
 header nav a {color:#34435a;font-weight:650;font-size:14px;white-space:nowrap;padding:11px 13px;border-radius:11px;transition:background .2s,color .2s}
 header nav a:hover,header nav a:focus-visible {background:#edf3ff;color:var(--pr-blue)}
+@media (min-width:761px) {
+  header nav a { transition:background .2s,color .2s,scale .15s ease-out; }
+  header nav a:focus-visible { scale:1.18; }
+}
+@media (min-width:761px) and (hover:hover) {
+  header nav a:hover { scale:1.18; }
+}
+@media (max-width:760px) {
+  header nav a { line-height:1.5rem; }
+  header nav a:focus-visible { font-size:18px; }
+}
+@media (max-width:760px) and (hover:hover) {
+  header nav a:hover { font-size:18px; }
+}
 header nav a[href*="admin"]{display:none}
 header nav a[href="#checkout"]{background:#e7efff;color:#1855c8}
 main{max-width:1260px!important;padding:0 25px!important;margin:auto}
