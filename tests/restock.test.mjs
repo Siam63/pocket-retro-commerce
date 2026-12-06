@@ -132,15 +132,19 @@ test("verified stock queues a bounded batch, rechecks before sending, and retrie
   assert.equal(initial.queued,1);
   assert.equal(initial.sent,0);
   assert.equal((await restockAggregate(env.DB)).queued,1);
-  const failed=await reconcileRestock(env,req,first.sku,{eligibility,send,now:now+5});
+  const renewed=async(...args)=>{
+    const status=await eligibility(...args);
+    return status && { ...status, release:"replacement-release" };
+  };
+  const failed=await reconcileRestock(env,req,first.sku,{eligibility:renewed,send,now:now+5});
   assert.equal(failed.sent,0);
   assert.equal((await restockAggregate(env.DB)).failed,1);
-  const premature=await reconcileRestock(env,req,first.sku,{eligibility,send,now:now+20});
+  const premature=await reconcileRestock(env,req,first.sku,{eligibility:renewed,send,now:now+20});
   assert.equal(premature.sent,0);
-  const retried=await reconcileRestock(env,req,first.sku,{eligibility,send,now:now+200});
+  const retried=await reconcileRestock(env,req,first.sku,{eligibility:renewed,send,now:now+200});
   assert.equal(retried.sent,1);
   assert.equal(ids.length,2);
   assert.equal(ids[0],ids[1]);
   assert.equal((await restockAggregate(env.DB)).sent,1);
-  assert.equal((await reconcileRestock(env,req,first.sku,{eligibility,send,now:now+300})).sent,0);
+  assert.equal((await reconcileRestock(env,req,first.sku,{eligibility:renewed,send,now:now+300})).sent,0);
 });

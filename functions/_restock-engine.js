@@ -83,14 +83,19 @@ export async function enqueueRestock(db, product, market, approved, now) {
         sum(s.quantity) OVER (ORDER BY s.created_at,s.id) AS running_units
       FROM restock_subscriptions s
       WHERE s.sku=? AND s.market=? AND s.status='active'
-        AND NOT EXISTS (SELECT 1 FROM restock_outbox o WHERE o.subscription_id=s.id)
+        AND NOT EXISTS (
+          SELECT 1 FROM restock_outbox o WHERE o.subscription_id=s.id
+            AND NOT (o.status='queued' AND o.attempts=0 AND o.release_key<>?)
+        )
     )
     WHERE running_units <= ? - (
       SELECT coalesce(sum(units),0) FROM restock_outbox
       WHERE sku=? AND release_key=? AND status!='cancelled'
     ) LIMIT ?
-    ON CONFLICT DO NOTHING
-  `).bind(approved.release,now,now,now,product.sku,market,approved.units,product.sku,approved.release,batchSize).run();
+    ON CONFLICT(subscription_id) DO UPDATE SET release_key=excluded.release_key,
+      queued_at=excluded.queued_at,next_attempt_at=excluded.next_attempt_at,updated_at=excluded.updated_at
+    WHERE restock_outbox.status='queued' AND restock_outbox.attempts=0 AND restock_outbox.release_key<>excluded.release_key
+  `).bind(approved.release,now,now,now,product.sku,market,approved.release,approved.units,product.sku,approved.release,batchSize).run();
   await db.prepare(`
     UPDATE restock_subscriptions SET shopify_variant_id=?
     WHERE sku=? AND id IN (SELECT subscription_id FROM restock_outbox WHERE sku=? AND release_key=?)
