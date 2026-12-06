@@ -141,13 +141,25 @@ testEmail.onclick = async () => {
   actionStatus.textContent = result.error ? result.error + (result.status ? ' (' + result.status + ')' : '') : 'TEST email accepted by the provider. Check the configured inbox.';
   if (!result.error && retryTest === requestId) retryTest = null;
 };
+const shopifyDiagnostics = {
+  missing_credentials: 'Shopify credentials are missing or incomplete.',
+  shop_domain_mismatch: 'The configured restock shop and storefront shop do not match.',
+  credentials_exchange_rejected: 'Shopify rejected the client credentials exchange.',
+  unexpected_scopes: 'The Shopify app did not return the expected read-only scopes.',
+  graphql_authentication_failed: 'Shopify Admin GraphQL did not authorize the request.',
+  store_identity_mismatch: 'Shopify returned a different store identity.',
+  development_store_rejected: 'Shopify identified the shop as a development store.',
+  api_error: 'Shopify did not return a usable response. Check network and API availability.',
+};
 $('[data-shopify-status]').onclick = async event => {
   const button = event.currentTarget;
   button.disabled = true;
   try {
     const response = await fetch('/api/admin/restock/shopify-status', { cache: 'no-store' });
     const data = await response.json();
-    actionStatus.textContent = response.ok ? 'Production Shopify installation and read-only scopes verified.' : data.error;
+    const explanation = Object.hasOwn(shopifyDiagnostics, data.code) ? shopifyDiagnostics[data.code] + ' (' + data.code + ')' : 'Shopify connection check unavailable.';
+    const context = data.domain === 'preview_store_differs' ? ' Preview checkout uses a separate store. This check targets production only.' : '';
+    actionStatus.textContent = (response.ok ? 'Production Shopify installation and read-only scopes verified.' : explanation) + context;
   } catch {
     actionStatus.textContent = 'Shopify connection check unavailable.';
   } finally {

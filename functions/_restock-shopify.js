@@ -1,6 +1,16 @@
 const shopPattern = /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/;
+const productionShop = "3hny9f-0h.myshopify.com";
 const scopes = ["read_products", "read_inventory", "read_locations"];
 let cache;
+
+class DiagnosticFailure extends Error {
+  constructor(code) { super(code); this.code = code; }
+}
+
+function failure(code) {
+  return { code };
+}
+
 
 function validScopes(values) {
   const granted = new Set(values.filter(Boolean));
@@ -25,16 +35,21 @@ async function exchange(state, fetcher, clock) {
     method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
     body: new URLSearchParams({ grant_type: "client_credentials", client_id: state.id, client_secret: state.secret }),
   });
-  if (!response.ok) throw new Error("restock_shopify_oauth");
+  if (!response.ok) {
+    throw new DiagnosticFailure(response.status >= 400 && response.status < 500 && response.status !== 429
+      ? "credentials_exchange_rejected" : "api_error");
+  }
   const body = await response.json();
+  if (!validScopes(String(body?.scope || "").split(",").map(scope => scope.trim()))) {
+    throw new DiagnosticFailure("unexpected_scopes");
+  }
   if (typeof body.access_token !== "string" || !body.access_token ||
-      !Number.isSafeInteger(body.expires_in) || body.expires_in <= 0 ||
-      !validScopes(String(body.scope || "").split(",").map(scope => scope.trim()))) {
-    throw new Error("restock_shopify_credentials");
+      !Number.isSafeInteger(body.expires_in) || body.expires_in <= 0) {
+    throw new DiagnosticFailure("api_error");
   }
   const lifetime = body.expires_in * 1000;
   const refreshAt = started + lifetime - Math.min(60_000, lifetime / 10);
-  if (clock() >= refreshAt) throw new Error("restock_shopify_expired");
+  if (clock() >= refreshAt) throw new DiagnosticFailure("api_error");
   return { value: body.access_token, refreshAt };
 }
 
@@ -49,9 +64,9 @@ async function clientToken(state, fetcher, clock) {
   return state.pending;
 }
 
-export async function restockAdminQuery(env, query, variables, { fetcher = fetch, clock = Date.now } = {}) {
-  const shop = restockShop(env);
-  if (!shop || !hasRestockShopifyCredentials(env)) return null;
+async function queryResult(env, shop, query, variables, { fetcher = fetch, clock = Date.now } = {}) {
+  if (!hasRestockShopifyCredentials(env)) return failure("missing_credentials");
+  if (!shop) return failure("shop_domain_mismatch");
   const id = env.RESTOCK_SHOPIFY_CLIENT_ID, secret = env.RESTOCK_SHOPIFY_CLIENT_SECRET;
   const client = Boolean(id && secret);
   if (client && (!cache || cache.shop !== shop || cache.id !== id || cache.secret !== secret)) {
@@ -67,16 +82,48 @@ export async function restockAdminQuery(env, query, variables, { fetcher = fetch
         body: JSON.stringify({ query, variables }),
       });
       const body = response.ok ? await response.json() : null;
-      if (response.status === 401 || body?.errors?.some(error => error.extensions?.code === "UNAUTHENTICATED")) {
+      const errors = Array.isArray(body?.errors) ? body.errors : [];
+      if (response.status === 401 || errors.some(error => error?.extensions?.code === "UNAUTHENTICATED")) {
         if (client && state.token?.value === token) state.token = null;
         continue;
       }
-      if (!response.ok || body.errors?.length || body.data?.shop?.myshopifyDomain !== shop || body.data.shop.plan?.partnerDevelopment !== false ||
-          !validScopes((body.data.currentAppInstallation?.accessScopes || []).map(scope => scope.handle))) return null;
-      return body.data;
+      if (response.status === 403 || errors.some(error => error?.extensions?.code === "ACCESS_DENIED")) {
+        return failure("graphql_authentication_failed");
+      }
+      if (!response.ok || errors.length || !body?.data?.shop) return failure("api_error");
+      const data = body.data;
+      if (data.shop.myshopifyDomain !== shop) return failure("store_identity_mismatch");
+      const development = data.shop.plan?.partnerDevelopment;
+      if (development === true) return failure("development_store_rejected");
+      if (development !== false) return failure("api_error");
+      const granted = data.currentAppInstallation?.accessScopes;
+      if (!Array.isArray(granted) || !validScopes(granted.map(scope => scope?.handle))) return failure("unexpected_scopes");
+      return { data };
     }
-  } catch {
-    return null;
+    return failure("graphql_authentication_failed");
+  } catch (error) {
+    return failure(error instanceof DiagnosticFailure ? error.code : "api_error");
   }
-  return null;
+}
+
+export async function restockAdminQuery(env, query, variables, options) {
+  const result = await queryResult(env, restockShop(env), query, variables, options);
+  return result.data || null;
+}
+
+// Preview checkout can deliberately target a development shop. Only this read-only
+// identity check can use the pinned production shop independently of that setting.
+export async function restockShopifyStatus(request, env, options) {
+  const storefront = env.SHOPIFY_STORE_DOMAIN;
+  const configured = env.RESTOCK_PRODUCTION_SHOP;
+  const preview = env.CF_PAGES === "1" && env.CF_PAGES_BRANCH && env.CF_PAGES_BRANCH !== "main" &&
+    /^[a-z0-9-]+\.pocket-retro-commerce\.pages\.dev$/.test(new URL(request.url).hostname);
+  const separate = Boolean(preview && configured === productionShop &&
+    shopPattern.test(storefront || "") && storefront !== configured);
+  const domain = separate ? "preview_store_differs" : restockShop(env) ? "matches" : "mismatch";
+  const result = await queryResult(env, separate ? productionShop : restockShop(env), `query RestockInstallationStatus {
+    shop { myshopifyDomain plan { partnerDevelopment } }
+    currentAppInstallation { accessScopes { handle } }
+  }`, {}, options);
+  return result.data ? { status: "production_installation_verified", domain } : { code: result.code, domain };
 }

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { restockAdminQuery } from "../functions/_restock-shopify.js";
+import { restockAdminQuery, restockShopifyStatus } from "../functions/_restock-shopify.js";
 import { dispatchMode, restockEligibility } from "../functions/_restock-engine.js";
 import { restockProduct } from "../functions/_restock.js";
+import { shopifyStatus } from "../functions/api/admin/restock/shopify-status.js";
 import { testEmail } from "../functions/api/admin/restock/test-email.js";
 import { runReconciliation } from "../workers/restock-reconciler/worker.js";
 
@@ -161,4 +162,61 @@ test("scheduled reconciliation is inert by default and only calls the fixed auth
   assert.deepEqual(await runReconciliation(enabled,fetcher),{state:"completed",reconciled:2});
   assert.equal(calls.length,3);
   assert.deepEqual(await runReconciliation(enabled,()=>new Response(null,{status:409})),{state:"dispatch_disabled"});
+});
+
+test("administrator diagnostics distinguish failures without disclosing upstream data", async () => {
+  const req = new Request("https://shoppocketretro.com/api/admin/restock/shopify-status");
+  const signedIn = async () => {};
+  const oauth = Response.json({access_token:"fixture-private-token",scope:scopeText,expires_in:100});
+  const syntheticBody = { detail:"fixture-private-token and raw Shopify message" };
+  const cases = [
+    ["missing_credentials", {}, () => assert.fail()],
+    ["shop_domain_mismatch", { SHOPIFY_STORE_DOMAIN:"wrong.myshopify.com" }, () => assert.fail()],
+    ["credentials_exchange_rejected", {}, () => Response.json(syntheticBody,{status:401})],
+    ["unexpected_scopes", {}, () => Response.json({access_token:"fixture-private-token",scope:"read_products",expires_in:100})],
+    ["graphql_authentication_failed", {}, (url) => url.endsWith("/access_token") ? oauth.clone() : Response.json(syntheticBody,{status:401})],
+    ["store_identity_mismatch", {}, (url) => url.endsWith("/access_token") ? oauth.clone() : Response.json({data:installation("other.myshopify.com")})],
+    ["development_store_rejected", {}, (url) => url.endsWith("/access_token") ? oauth.clone() : Response.json({data:installation(shop,true)})],
+    ["api_error", {}, () => { throw new Error("fixture-private-token and network details"); }],
+  ];
+  for (const [code, envPatch, fetcher] of cases) {
+    const env = code === "missing_credentials" ? {} : { ...clientConfig("diagnostic-"+code), ...envPatch };
+    const response = await shopifyStatus(req,env,{authorize:signedIn,check:(r,e)=>restockShopifyStatus(r,e,{fetcher})});
+    assert.equal(response.status,503);
+    const data = await response.json();
+    assert.deepEqual(Object.keys(data).sort(),["code","domain"]);
+    assert.equal(data.code,code);
+  }
+  const unauthorized = await shopifyStatus(req,{}, {check:()=>assert.fail()});
+  assert.equal(unauthorized.status,401);
+  const body = await unauthorized.json();
+  assert.equal(body.code,undefined);
+});
+
+test("Preview can verify the pinned production app without making a mismatched storefront dispatchable", async () => {
+  const production = "3hny9f-0h.myshopify.com";
+  const env = { ...clientConfig("fixture-preview-read"), CF_PAGES:"1", CF_PAGES_BRANCH:"codex/restock-phase-two",
+    RESTOCK_PRODUCTION_SHOP:production, SHOPIFY_STORE_DOMAIN:"pocket-retro-preview.myshopify.com",
+    SHOPIFY_STOREFRONT_PRIVATE_TOKEN:secret, SHOPIFY_STOREFRONT_ENABLED:"true",
+    SHOPIFY_CART_ENABLED:"true", SHOPIFY_PURCHASING_ENABLED:"true", RESTOCK_DISPATCH_ENABLED:"true",
+    RESTOCK_EMAIL_SEND_KEY:secret, RESTOCK_EMAIL_FROM:"notify@example.test", RESTOCK_SENDER_MAILING_ADDRESS:"Fixture",
+    RESTOCK_UNSUBSCRIBE_SECRET:secret };
+  const preview = new Request("https://codex-restock-phase-two.pocket-retro-commerce.pages.dev/api/admin/restock/shopify-status");
+  const fetcher = url => {
+    assert.equal(new URL(url).hostname,production);
+    return url.endsWith("/access_token") ? Response.json({access_token:"fixture",scope:scopeText,expires_in:100})
+      : Response.json({data:installation(production)});
+  };
+  assert.deepEqual(await restockShopifyStatus(preview,env,{fetcher}),
+    {status:"production_installation_verified",domain:"preview_store_differs"});
+  assert.equal(await restockAdminQuery(env,"fixture",{}, {fetcher:()=>assert.fail()}),null);
+  assert.equal(dispatchMode({...env,CF_PAGES_BRANCH:"main"}),false);
+  for (const [request, config] of [
+    [new Request("https://shoppocketretro.com/api/admin/restock/shopify-status"), env],
+    [preview, {...env,CF_PAGES_BRANCH:"main"}],
+    [preview, {...env,RESTOCK_PRODUCTION_SHOP:"unapproved.myshopify.com"}],
+  ]) {
+    assert.deepEqual(await restockShopifyStatus(request,config,{fetcher:()=>assert.fail()}),
+      {code:"shop_domain_mismatch",domain:"mismatch"});
+  }
 });
