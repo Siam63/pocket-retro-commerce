@@ -4,7 +4,7 @@ import { onRequest } from "../functions/_middleware.js";
 import { onRequestGet as getCart, onRequestPost as postCart } from "../functions/api/cart.js";
 import { restockQuantity } from "../public/contact-form.js";
 import { readFileSync } from "node:fs";
-import { editions, consoleImage, localConsoleSources, isIllustrativeConsoleImage, isConsolePhotoPending } from "../public/catalogue.js";
+import { editions, consoleImage, localConsoleSources, isIllustrativeConsoleImage, isConsolePhotoPending, isBestSeller } from "../public/catalogue.js";
 
 test("storefront deep links preserve their URL and use the legacy page until Shopify browsing is enabled", async () => {
   for (const path of ["/faq", "/gallery/", "/checkout", "/consoles", "/accessories"]) {
@@ -43,7 +43,7 @@ test("Shopify URLs cannot activate shopping when the independent storefront swit
 test("all 18 variants map to exact-colour references or explicitly pending photos", () => {
   assert.deepEqual(Object.values(editions).map(edition => [edition.price, edition.colours.length]), [[4499,3],[5499,3],[6499,12]]);
   assert.equal(editions.standard.position, "Best Value");
-  assert.equal(editions.dual.position, "Fan Favourite");
+
   const shared = ["r36s-transparent-black.png", "r36s-solid-white.png", "r36s-transparent-purple.png"];
   const dual = [...shared, "r36s-transparent-blue.png", "r36s-transparent-green.png",
     "r36s-transparent-red.png", "r36s-lake-blue-64gb.png", null, null,
@@ -76,6 +76,18 @@ test("all 18 variants map to exact-colour references or explicitly pending photo
   assert.equal(localConsoleSources("https://cdn.shopify.com/fixture.png"),"");
 });
 
+
+test("edition rating, favourite and best seller metadata match the approved content", () => {
+  assert.deepEqual(editions.lite.rating, { score: "4.9", count: 83, unit: "reviews" });
+  assert.deepEqual(Object.entries(editions).filter(([, edition]) => edition.badge).map(([key, edition]) => [key, edition.badge]),
+    [["standard", "Fan Favourite!"]]);
+  const best = Object.entries(editions).flatMap(([edition, { colours }]) =>
+    colours.filter(colour => isBestSeller(edition, colour)).map(colour => [edition, colour]));
+  assert.deepEqual(best, [["lite", "black"], ["standard", "purple"], ["dual", "blue"]]);
+  for (const edition of Object.values(editions)) {
+    assert.doesNotMatch(edition.features.join(" "), /supplier-advertised/);
+  }
+});
 
 test("restock banner exposes the approved heading and inquiry link", () => {
   const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");

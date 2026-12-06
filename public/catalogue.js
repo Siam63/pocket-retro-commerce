@@ -17,17 +17,24 @@ const core = ['black', 'white', 'purple'];
 export const editions = {
   lite: {
     name: 'Lite Edition', position: 'Affordable', price: 4499, colours: core,
-    features: ['3.5-inch display', 'HDMI output (supplier-advertised)', 'No PSP or N64 support'],
+    rating: { score: '4.9', count: 83, unit: 'reviews' }, bestSeller: 'black',
+    features: ['3.5-inch display', 'HDMI output', 'No PSP or N64 support'],
   },
   standard: {
-    name: 'Standard Edition', position: 'Best Value', price: 5499, colours: core,
-    features: ['RK3326 chipset', 'ArkOS firmware (supplier-advertised)', 'PSP emulation support'],
+    name: 'Standard Edition', position: 'Best Value', badge: 'Fan Favourite!', price: 5499, colours: core,
+    rating: { score: '4.8', count: 47 }, bestSeller: 'purple',
+    features: ['RK3326 chipset', 'ArkOS firmware', 'PSP emulation support'],
   },
   dual: {
-    name: 'Dual RAM Edition', position: 'Fan Favourite', price: 6499, colours: Object.keys(colours),
-    features: ['V30 motherboard (supplier-advertised)', 'Two RAM chips', 'ArkOS 2.0'],
+    name: 'Dual RAM Edition', price: 6499, colours: Object.keys(colours),
+    rating: { score: '5.0', count: 104 }, bestSeller: 'blue',
+    features: ['V30 motherboard', 'Two RAM chips', 'ArkOS 2.0'],
   },
 };
+
+export function isBestSeller(edition, colour) {
+  return Boolean(colour && editions[edition]?.bestSeller === colour);
+}
 
 const liteAndStandardImages = {
   black: 'r36s-transparent-black.png',

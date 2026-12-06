@@ -1,6 +1,7 @@
+import { renderEditionRating } from '../edition-rating.js?v=edition-details-1';
 import { restockInquiry } from '../contact-form.js?v=shared-console-1';
 import { showProductPhoto } from '../product-photo.js?v=shared-console-1';
-import { colours, editions, money } from '../catalogue.js?v=shared-console-1';
+import { colours, editions, isBestSeller, money } from '../catalogue.js?v=edition-details-1';
 
 const $ = selector => document.querySelector(selector);
 let current = 'standard';
@@ -19,7 +20,7 @@ export function installEditionShop(add) {
     <div class="pr-ed-tabs" role="group" aria-label="R36S edition">
       ${Object.entries(editions).map(([id, edition]) => `
         <button type="button" data-edition="${id}" aria-pressed="false"><strong>${edition.name}</strong>
-        <small>${edition.position}</small><em></em></button>`).join('')}
+        ${edition.position ? `<small>${edition.position}</small>` : ""}${edition.badge ? `<span class="pr-ed-fan-favourite">${edition.badge}</span>` : ""}<em></em></button>`).join('')}
     </div>
     <div class="pr-ed-layout">
       <div class="pr-ed-photo"><span id="pr-ed-tag"></span><img id="pr-ed-image" decoding="async" loading="lazy" hidden>
@@ -125,13 +126,13 @@ function renderSelection() {
     button.setAttribute('aria-pressed', String(button.dataset.colour === colour));
   });
   $('#pr-ed-colour').textContent = label;
-  $('#pr-ed-kicker').textContent = edition.position;
+  $('#pr-ed-kicker').textContent = edition.position || edition.name;
   $('#pr-ed-tag').textContent = edition.name;
   $('#pr-ed-title').textContent = edition.name + ' · ' + label;
-  if (current !== 'lite' && ['purple', 'blue'].includes(colour)) {
+  if (isBestSeller(current, colour)) {
     const badge = document.createElement('span');
     badge.className = 'pr-best-seller';
-    badge.textContent = 'Best Seller!';
+    badge.textContent = 'Best Seller';
     $('#pr-ed-title').append(badge);
   }
   const inquiry = $('#pr-ed-inquiry-form');
@@ -139,15 +140,8 @@ function renderSelection() {
   inquiry.elements.colour.value = colour;
   inquiry.hidden = catalogue.cartEnabled;
   $('#pr-ed-specs').textContent = edition.features.join(' · ');
-  const rating = $('#pr-ed-rating');
+  renderEditionRating($('#pr-ed-rating'), edition.rating);
   const dual = current === 'dual';
-  rating.hidden = current === 'lite';
-  const score = dual ? '5.0' : '4.8';
-  const count = dual ? 104 : 47;
-  rating.setAttribute('aria-label', `${score} out of 5 stars based on ${count} ratings`);
-  rating.querySelector('.pr-ed-rating-stars').classList.toggle('pr-ed-rating-stars-standard', !dual);
-  rating.querySelector('.pr-ed-rating-score').textContent = score;
-  rating.querySelector('.pr-ed-rating-count').textContent = `(${count})`;
   $('#pr-ed-dual-feature').hidden = !dual;
   showProductPhoto($('#pr-ed-image'), {
     edition: current, colour, image: product?.image, sizes: '(max-width: 760px) 85vw, 43vw',

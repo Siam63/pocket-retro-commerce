@@ -1,3 +1,5 @@
+import { isBestSeller } from './catalogue.js?v=edition-details-1';
+
 /* Holiday 2026: one card per colour, per-card edition toggle, clear price markdowns.
  * The existing store.js cart and server-side D1 checkout are retained.
  */
@@ -50,11 +52,11 @@
   }
   function productCard(p,c,hasStandard,hasDual) {
     const stock=Number(p.stock)||0, sold=stock<=0;
-    const best=['purple','blue'].includes(c);
+    const best=isBestSeller(edition(p),c);
     const toggles=hasStandard&&hasDual?
       `<div class="pr-card-editions" role="group" aria-label="Select RAM edition for ${safe(c)}"><button type="button" data-colour="${c}" data-card-edition="standard" aria-pressed="${edition(p)==='standard'}">Single RAM</button><button type="button" data-colour="${c}" data-card-edition="dual" aria-pressed="${edition(p)==='dual'}">Dual RAM</button></div>`:
       `<div class="pr-card-editions pr-single-choice" role="group" aria-label="RAM edition"><span>${edition(p)==='dual'?'Dual RAM only':'Single RAM'}</span></div>`;
-    return `<article class="product pr-holiday-card" data-variant="${safe(p.id)}">${best?'<span class="pr-best-seller">Best Seller!</span>':''}${info(p).noBox?'<span class="pr-condition-badge">No Box</span>':''}<img src="${safe(safeImage(p.image))}" alt="${safe(p.name)}" loading="lazy"><h3>${safe(COLOURS.find(x=>x[0]===c)?.[1]||p.name)}</h3>${catalogueRating(edition(p)==='dual')}<p class="pr-card-desc">${edition(p)==='dual'?'Dual RAM · ArkOS 2.0 · 64GB':'Single RAM · 15,000+ games · 16GB'}</p><div class="price">${priceHTML(p)}</div><span class="stock ${sold?'sold':''}">${sold?'SOLD OUT':stock+' AVAILABLE'}</span>${toggles}<button class="primary" type="button" data-add="${safe(p.id)}" ${sold?'disabled':''}>${sold?'SOLD OUT':'Add to Cart'}</button></article>`;
+    return `<article class="product pr-holiday-card" data-variant="${safe(p.id)}">${best?'<span class="pr-best-seller">Best Seller</span>':''}${info(p).noBox?'<span class="pr-condition-badge">No Box</span>':''}<img src="${safe(safeImage(p.image))}" alt="${safe(p.name)}" loading="lazy"><h3>${safe(COLOURS.find(x=>x[0]===c)?.[1]||p.name)}</h3>${catalogueRating(edition(p)==='dual')}<p class="pr-card-desc">${edition(p)==='dual'?'Dual RAM · ArkOS 2.0 · 64GB':'Single RAM · 15,000+ games · 16GB'}</p><div class="price">${priceHTML(p)}</div><span class="stock ${sold?'sold':''}">${sold?'SOLD OUT':stock+' AVAILABLE'}</span>${toggles}<button class="primary" type="button" data-add="${safe(p.id)}" ${sold?'disabled':''}>${sold?'SOLD OUT':'Add to Cart'}</button></article>`;
   }
   function accessoryCard(p){
     const stock=Number(p.stock)||0,sold=stock<=0;

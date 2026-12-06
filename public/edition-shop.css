@@ -10,8 +10,8 @@
 .pr-ed-tabs button[aria-pressed=true]{border-color:#8cc7ff;background:linear-gradient(150deg,#214e78,#102743);box-shadow:0 0 0 2px #5c9be52d}
 .pr-ed-tabs button:hover{transform:translateY(-3px);border-color:#8cc7ff}
 .pr-ed-tabs strong{font-size:20px}.pr-ed-tabs small{font-size:13px;color:#b8cde8}.pr-ed-tabs em{font-size:14px;color:#91ceff;font-weight:800;font-style:normal}
-.pr-ed-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid #5174a568;background:linear-gradient(130deg,#152e50,#0a1b33);border-radius:24px;overflow:hidden;box-shadow:0 23px 64px #010b1c68}
-.pr-ed-photo{position:relative;display:flex;align-items:center;justify-content:center;height:460px;background:radial-gradient(ellipse at 50% 40%,#315b8b,#122c4b 55%,#081a32)}
+.pr-ed-layout{--pr-ed-card-blue:#102743;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid #5174a568;background:var(--pr-ed-card-blue);border-radius:24px;overflow:hidden;box-shadow:0 23px 64px #010b1c68}
+.pr-ed-photo{position:relative;display:flex;align-items:center;justify-content:center;height:460px;background:linear-gradient(to bottom,transparent 62%,var(--pr-ed-card-blue)),radial-gradient(ellipse at 50% 40%,#315b8b,#122c4b 60%,var(--pr-ed-card-blue))}
 .pr-ed-photo img{width:88%;height:410px;object-fit:contain}
 .pr-ed-photo > span{position:absolute;z-index:2;top:14px;left:23px;padding:9px 13px;border-radius:10px;border:1px solid #7dbbff73;background:#0e2948eb;color:#e1efff;font-size:11px;font-weight:850;letter-spacing:.1em}
 .pr-ed-panel{padding:clamp(20px,3.6vw,43px);min-width:0;color:#eef6ff}
@@ -50,11 +50,11 @@
 /* Gold stars directly below the selected edition/colour heading. */
 .pr-ed-rating{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:-2px 0 13px;color:#c6d9ef;font-size:14px}
 .pr-ed-rating-stars{display:inline-block;font-size:18px;line-height:1;letter-spacing:1.4px;color:#ffc96f;white-space:nowrap}
-.pr-ed-rating-stars-standard{background:linear-gradient(90deg,#ffc96f 0%,#ffc96f 96%,#6d8199 96%,#6d8199 100%);color:transparent;-webkit-background-clip:text;background-clip:text}
+.pr-ed-rating-stars{background:linear-gradient(90deg,#ffc96f var(--pr-rating-fill,100%),#6d8199 var(--pr-rating-fill,100%));color:transparent;-webkit-background-clip:text;background-clip:text}
 .pr-ed-rating-score{font-size:14px;font-weight:850;color:#f9fbff;font-variant-numeric:tabular-nums}
 .pr-ed-rating-count{color:#a9c1dc;font-variant-numeric:tabular-nums}
 /* Fan Favourite badge overlaps the top-right tab edge, leaving its copy unobstructed. */
-.pr-ed-tabs button[data-edition="dual"]{position:relative}
+.pr-ed-tabs button[data-edition="standard"]{position:relative}
 .pr-ed-fan-favourite{position:absolute;z-index:2;top:-12px;right:12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:6px 10px;border:1px solid #f6d68a;border-radius:999px;background:linear-gradient(135deg,#fbc35b,#f6a743);color:#33210a;font-size:10px;font-weight:900;line-height:1;letter-spacing:.015em;box-shadow:0 5px 14px #010c224f;pointer-events:none}
 @media(max-width:460px){.pr-ed-fan-favourite{right:6px;font-size:9px;padding:6px 8px}.pr-ed-rating{gap:6px}}
 

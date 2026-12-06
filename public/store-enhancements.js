@@ -36,8 +36,8 @@
    wrap.innerHTML=`
      <div class="pr-policy-heading"><span>DELIVERY & PEACE OF MIND</span><h2>Shipping, returns & support</h2><p>Clear pricing, tracked shipping and straightforward hardware coverage.</p></div>
      <div class="pr-shipping-grid">
-       <article><span>CANADA</span><strong>$12 CAD</strong><p>Flat tracked shipping</p></article>
-       <article><span>UNITED STATES</span><strong>$15 CAD</strong><p>Flat tracked shipping</p></article>
+       <article><span>CANADA</span><strong>$12 CAD</strong><p>Flat Rate - Tracked Shipping</p></article>
+       <article><span>UNITED STATES</span><strong>$15 CAD</strong><p>Flat Rate - Tracked Shipping</p></article>
 
      </div>
      <p class="pr-free-ship">The planned Canadian free-shipping threshold is $100 CAD. Online ordering is paused while we restock. Contact us to ask about delivery to your address.</p>

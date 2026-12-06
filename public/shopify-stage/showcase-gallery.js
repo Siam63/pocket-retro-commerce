@@ -1,5 +1,5 @@
 import { showProductPhoto } from '../product-photo.js?v=shared-console-1';
-import { colours, consoleImage, imageURL, isConsolePhotoPending, money } from "../catalogue.js?v=shared-console-1";
+import { colours, consoleImage, imageURL, isBestSeller, isConsolePhotoPending, money } from "../catalogue.js?v=edition-details-1";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const LIVE_IMAGES = [
@@ -40,9 +40,9 @@ function setSlide(i, user=false) {
   $('.pr-gallery-count',gallery).textContent=`${current+1} / ${slides.length}`;
   const badge=$('.pr-gallery-badge',gallery);
   badge.hidden=item.kind==='lifestyle';
-  const bestseller=item.kind==='console'&&['purple','blue'].includes(item.colour);
+  const bestseller=item.kind==='console'&&isBestSeller(item.edition,item.colour);
   badge.classList.toggle('pr-bestseller',bestseller);
-  badge.textContent=bestseller?'BEST SELLER!':item.kind==='console'?'COLOUR PREVIEW':item.kind==='accessory'?'THE EXTRAS':'';
+  badge.textContent=bestseller?'Best Seller':item.kind==='console'?'COLOUR PREVIEW':item.kind==='accessory'?'THE EXTRAS':'';
   const price=$('.pr-gallery-price',gallery);
   const stock=$('.pr-gallery-stock',gallery);
   if(item.product){
