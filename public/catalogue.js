@@ -29,17 +29,17 @@ export const editions = {
   },
 };
 
-const standardImages = {
+const liteAndStandardImages = {
   black: 'r36s-transparent-black.png',
   white: 'r36s-solid-white.png',
   purple: 'r36s-transparent-purple.png',
 };
 
 const editionImages = {
-  lite: { ...standardImages },
-  standard: standardImages,
+  lite: liteAndStandardImages,
+  standard: liteAndStandardImages,
   dual: {
-    ...standardImages,
+    ...liteAndStandardImages,
     blue: 'r36s-transparent-blue.png',
     green: 'r36s-transparent-green.png',
     red: 'r36s-transparent-red.png',
@@ -82,9 +82,14 @@ export function imageURL(value) {
 
 // Shopify can return the product's first image for a variant with no assigned photo.
 // Require an exact colour label in the image metadata before displaying it.
+export function usesSharedConsoleImages(edition) {
+  return edition === 'lite' || edition === 'standard';
+}
+
 export function consoleImage(edition, colour, image) {
   const entry = colours[colour];
   if (!entry || !Object.hasOwn(editions, edition) || !editions[edition].colours.includes(colour) || isConsolePhotoPending(edition, colour)) return '';
+  if (usesSharedConsoleImages(edition)) return localConsoleImage(edition, colour);
   const normalize = value => String(value || '').trim().toLowerCase();
   const expected = normalize('R36S ' + editions[edition].name + ' - ' + entry[0]);
   const url = normalize(image?.altText) === expected ? imageURL(image?.url) : '';
@@ -99,7 +104,7 @@ export function localConsoleImage(edition, colour) {
 
 export function isIllustrativeConsoleImage(edition, colour, url) {
   return Boolean(url && url === localConsoleImage(edition, colour) &&
-    (edition === 'lite' || (edition === 'dual' && colour === 'orange')));
+    edition === 'dual' && colour === 'orange');
 }
 
 export const illustrativeCaption = 'Illustrative colour reference · supplier exterior confirmation pending';

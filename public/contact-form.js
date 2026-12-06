@@ -1,4 +1,4 @@
-import { colours, editions } from "./catalogue.js?v=visual-hotfix-1";
+import { colours, editions } from "./catalogue.js?v=shared-console-1";
 
 export const restockInquiry = `
   <form class="pr-ed-inquiry-form" id="pr-ed-inquiry-form" action="/contact" method="get">

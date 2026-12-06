@@ -1,6 +1,6 @@
-import { restockInquiry } from './contact-form.js?v=visual-hotfix-1';
-import { showProductPhoto } from './product-photo.js?v=visual-hotfix-1';
-import { colours, editions, money } from "./catalogue.js?v=visual-hotfix-1";
+import { restockInquiry } from './contact-form.js?v=shared-console-1';
+import { showProductPhoto } from './product-photo.js?v=shared-console-1';
+import { colours, editions, money } from "./catalogue.js?v=shared-console-1";
 
 (() => {
   'use strict';
