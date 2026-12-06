@@ -7,11 +7,9 @@ Target decision date is Monday, December 7, 2026. The date is internal. Customer
 - Production is a catalogue-only Cloudflare Pages storefront. New legacy order reservations and PayPal creation are blocked. Existing payment capture and historical admin routes are retained behind their existing controls.
 - Production Shopify Admin has all 18 variants below in draft, with CAD base currency and verified list prices. The approved labels are Standard Edition **Best Value** and Dual RAM Edition **Fan Favourite**.
 - A separate Shopify preview shop has all 18 variants active. RETRO5 is an active $5 CAD code in that shop, with no total usage limit and no per-customer restriction. This does not establish production discount parity.
-- Development is `pocket-retro-preview.myshopify.com` (Partner development, CAD). Production is `3hny9f-0h.myshopify.com` (CAD). All 18 development console variants use the General profile. Canada has $12 standard and $20 express, and the US has $15 standard. The development free standard rate still starts at $75 CAD. Shopify Admin GraphQL rejected the targeted condition update, and a readback confirmed the rule was unchanged.
-- Production's General and Pocket Retro Consoles profiles both show $12 Canadian standard, $15 US standard and free Canadian standard at $100 CAD. Other production profiles include a global $0 rate and a Canada-only free tracked rate. Confirm product and fulfillment-location assignments before publishing or offering those rates. No production Shopify settings changed.
-- The development Admin shows active Canada and US markets and all three console products published to Pocket Retro Preview Headless. The tokenless Shopify probe returned HTTP 400 with `Online Store channel is locked`. The protected Cloudflare Preview returned HTTP 302 for anonymous catalogue and cart requests. A private-token request through authenticated Preview is still required to establish effective storefront authentication and eligibility.
-- Cloudflare Pages reports a successful production deployment `c13f88ed-fd58-4eba-ae1b-5abcc932e24a` at main commit `36f6cd5`. Live home and contact routes returned 200, cart returned 404, and a malformed same-origin contact POST returned 400 without submitting an inquiry. The 24 storefront regression tests passed. Hosted checkout was not exercised.
-- Repo fixtures cover Storefront catalogue sanitization, cart creation and line changes, discounts, out-of-stock and unavailable responses, and checkout handoff gates. Legacy D1 tests cover voucher and free-shipping math. Hosted payments and notifications require separate acceptance.
+- Development is `pocket-retro-preview.myshopify.com` (Partner development, CAD). Production is `3hny9f-0h.myshopify.com` (CAD).
+- Production's General and Pocket Retro Consoles profiles both show $12 Canadian standard, $15 US standard and free Canadian standard at $100 CAD. Other production profiles include a global $0 rate and a Canada-only free tracked rate. Confirm product and fulfillment-location assignments before publishing or offering those rates.
+- The prior production storefront acceptance covered Pages deployment `c13f88ed-fd58-4eba-ae1b-5abcc932e24a` at commit `36f6cd5`. Live home and contact routes returned 200, cart returned 404, and a malformed same-origin contact POST returned 400. All 24 storefront regression tests passed.
 
 ## Confirm with Bella before launch
 
@@ -58,14 +56,30 @@ Target decision date is Monday, December 7, 2026. The date is internal. Customer
 
 ## Isolated checkout acceptance
 
-The follow-up Admin readback on the development shop still showed Canadian free standard shipping starting at $75 CAD. Canadian standard remained $12 CAD and US standard remained $15 CAD. Browser access was unavailable during the authentication handoff, so no hosted checkout or payment was submitted. Tax totals, order creation and notification delivery remain unverified.
+### Verified manually on December 5, 2026
 
-- [ ] Confirm the Access-protected Preview points to the separate test Shopify shop and Preview D1. Verify the exact domain out of band because the runtime secret is masked in Cloudflare. Confirm the test gateway and disable supplier automation before creating a test order. Use only test payment details and controlled inboxes.
-- [ ] Validate CAD prices and supported variant selection, cart add/update/remove, out-of-stock rejection, reloading, and recovery from transient network failures. Verify RETRO5 and eligible accessory bundles. Reconcile outstanding referral vouchers and test single-use equivalents before promising compatibility.
-- [ ] In the development Admin's Shipping and delivery settings, change only the Canadian free rate minimum to $100 CAD. Read back the rule and verify $12 Canadian and $15 US standard rates. Test Canadian and US hosted addresses and an unsupported destination. Compare eligible Canadian merchandise subtotals immediately below and at $100 both with and without RETRO5. Where suitable cart totals are available, check a $104.99 and a $105.00 pre-discount subtotal with RETRO5. Record the shipping quotes and currency that Shopify actually returns. Confirm the intended supplier location serves the selected SKU before calling the US issue fixed.
-- [ ] Check Lite ($44.99), Standard ($54.99) and Dual RAM ($64.99) individually through the authenticated Preview storefront. Verify that the existing private token resolves the development shop and returns the published variants. Preserve Shopify's development-store password protection and Cloudflare Access.
-- [ ] Verify tax settings against the approved business configuration and obtain approval before enabling collection. Confirm displayed shipping, discounts, taxes and total at Shopify's hosted checkout.
-- [ ] Run simulated approved and rejected payments, interrupted checkout recovery and a successful test order. Verify the order appears once in test Admin, with no live charge, supplier order or supplier payment. Check confirmation email, consent-aware recovery, and shipment/tracking notifications using controlled recipients. Validate read-only BI from approved existing records, with no fabricated production orders.
+- Authenticated Cloudflare Preview access succeeded. The Shopify Storefront API returned all 18 approved variants with the correct CAD edition prices: Lite $44.99, Standard $54.99 and Dual RAM $64.99.
+- Native Shopify cart creation and quantity updates worked. RETRO5 applied a $5 CAD discount and persisted through hosted checkout.
+- Switching the development store from Markets-based shipping management to traditional shipping profiles resolved US availability for the tested Standard variant. Canadian standard shipping was $12 CAD and US standard shipping was $15 CAD.
+- Successful and declined test payments were verified. Shopify created three development test orders, and order confirmation emails arrived. No real payments were processed.
+
+| Development test order | Simulated total |
+| --- | ---: |
+| TEST-1001 | $66.99 CAD |
+| TEST-1002 | $64.99 CAD |
+| TEST-1003 | $76.99 CAD |
+| **Total** | **$208.97 CAD** |
+
+- TEST-1003 was manually fulfilled from Shop location. Shopify automatically archived the fulfilled order, and the shipping confirmation email arrived. The development store had neither DSers nor CJdropshipping installed.
+
+### Remaining acceptance requirements
+
+- [ ] Read back the current development Canadian free-shipping minimum. The earlier Admin readback showed $75 CAD. Configure the approved $100 CAD minimum if still needed, then verify hosted shipping immediately below and at $100 with and without RETRO5. Use $104.99 and $105.00 pre-discount carts with RETRO5 if eligible cart totals allow it.
+- [ ] Verify shipping for the remaining editions and approved destinations from the supplier-confirmed fulfillment location. Check an unsupported destination and out-of-stock behaviour. The US result above covers one Standard variant.
+- [ ] Verify hosted tax totals against the approved CA and US business settings before enabling any collection. Check cart removal and recovery from an interrupted checkout or network failure.
+- [ ] Verify accessory bundle eligibility after accessory availability and mapping are confirmed. Reconcile outstanding referral vouchers and test single-use equivalents. Test consent-aware abandoned checkout recovery in development.
+- [ ] After supplier and SKU mapping sign-off, validate automated fulfillment and supplier tracking synchronization separately. Confirm the carrier, tracking updates and shipping notifications. Keep supplier auto-ordering and payments disabled until approved.
+- [ ] Production payments and production BI order synchronization still require acceptance. Keep production purchasing disabled until sign-off. Use approved genuine production records for BI verification when available.
 
 ## Production publication and switches
 
