@@ -1,14 +1,14 @@
 export const colours = {
-  black: ['Vanta Black', '#29313e', 'r36s-transparent-black.png'],
-  white: ['Frost White', '#f2f3f2', 'r36s-solid-white.png'],
-  purple: ['Amethyst Purple', '#9466bd', 'r36s-transparent-purple.png'],
-  blue: ['Sapphire Blue', '#327fcf', 'r36s-transparent-blue.png'],
-  green: ['Emerald Green', '#309269', 'r36s-transparent-green.png'],
-  red: ['Volcanic Red', '#d84b57', 'r36s-transparent-red.png'],
-  'lake-blue': ['Lake Blue', '#20bce3', 'r36s-lake-blue-64gb.png'],
+  black: ['Vanta Black', '#29313e'],
+  white: ['Frost White', '#f2f3f2'],
+  purple: ['Amethyst Purple', '#9466bd'],
+  blue: ['Sapphire Blue', '#327fcf'],
+  green: ['Emerald Green', '#309269'],
+  red: ['Volcanic Red', '#d84b57'],
+  'lake-blue': ['Lake Blue', '#20bce3'],
   yellow: ['Sunburst Yellow', '#f2c438'],
   pink: ['Rose Pink', '#eb8fae'],
-  orange: ['Solar Orange', '#ef8122', 'r36s-transparent-orange.webp'],
+  orange: ['Solar Orange', '#ef8122'],
   'pure-white': ['Pure White', '#fff'],
   'transparent-red': ['Transparent Red', '#d94957'],
 };
@@ -28,6 +28,27 @@ export const editions = {
     features: ['V30 motherboard (supplier-advertised)', 'Two RAM chips', 'ArkOS 2.0'],
   },
 };
+
+const standardImages = {
+  black: 'r36s-transparent-black.png',
+  white: 'r36s-solid-white.png',
+  purple: 'r36s-transparent-purple.png',
+};
+
+const editionImages = {
+  lite: {},
+  standard: standardImages,
+  dual: {
+    ...standardImages,
+    blue: 'r36s-transparent-blue.png',
+    green: 'r36s-transparent-green.png',
+    red: 'r36s-transparent-red.png',
+    'lake-blue': 'r36s-lake-blue-64gb.png',
+    orange: 'r36s-transparent-orange.webp',
+  },
+};
+
+const localImageNames = new Set(Object.values(editionImages).flatMap(Object.values));
 
 // Editorial fallback for browsing before each accessory is mapped to Shopify.
 export const accessories = {
@@ -57,18 +78,19 @@ export function imageURL(value) {
 // Require an exact colour label in the image metadata before displaying it.
 export function consoleImage(edition, colour, image) {
   const entry = colours[colour];
-  if (!entry || !Object.hasOwn(editions, edition)) return '';
+  if (!entry || !Object.hasOwn(editions, edition) || !editions[edition].colours.includes(colour)) return '';
   const normalize = value => String(value || '').trim().toLowerCase();
   const expected = normalize('R36S ' + editions[edition].name + ' - ' + entry[0]);
   const actual = normalize(image?.altText);
   const trusted = actual === expected || (edition === 'dual' && colour === 'orange' && actual === 'r36s standard edition - solar orange');
   const url = trusted ? imageURL(image?.url) : '';
-  return url || (edition !== 'lite' && entry[2] ? '/images/' + entry[2] : '');
+  const localImage = editionImages[edition][colour];
+  return url || (localImage ? '/images/' + localImage : '');
 }
 
 export function localConsoleSources(url) {
   const name = url?.startsWith('/images/') ? url.slice('/images/'.length) : '';
-  if (!Object.values(colours).some(entry => entry[2] === name)) return '';
+  if (!localImageNames.has(name)) return '';
   const source = '/images/responsive/' + name.replace(/\.[^.]+$/, '');
   return source + '-480.webp 480w, ' + source + '-960.webp 960w';
 }

@@ -1,4 +1,4 @@
-import { colours, imageURL, money } from "../catalogue.js";
+import { colours, consoleImage, imageURL, money } from "../catalogue.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const LIVE_IMAGES = [
@@ -80,7 +80,7 @@ export function renderGallery(products) {
   for (const colour of ordered) {
     const matches = products.filter(product => product.colour === colour && imageURL(product.image));
     const product = matches.find(p => p.edition === 'standard') || matches[0];
-    const src = product?.image || (colours[colour][2] ? '/images/' + colours[colour][2] : '');
+    const src = product?.image || consoleImage('standard', colour) || consoleImage('dual', colour) || consoleImage('lite', colour);
     if (!src) continue;
     const label = colourLabel(colour);
     slides.push({kind:'console', colour, product, src, shortLabel:label, label:`${label} R36S`,
