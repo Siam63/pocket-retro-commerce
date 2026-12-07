@@ -40,21 +40,21 @@ test("Shopify URLs cannot activate shopping when the independent storefront swit
   }
 });
 
-test("all 18 variants map to exact-colour references or explicitly pending photos", () => {
+test("all 18 variants map to exact-colour images and correctly labelled exterior references", () => {
   assert.deepEqual(Object.values(editions).map(edition => [edition.price, edition.colours.length]), [[4499,3],[5499,3],[6499,12]]);
   assert.deepEqual(Object.values(editions).map(edition => edition.position), ["Affordable", "Best Value", "Baller Edition"]);
 
   const shared = ["r36s-transparent-black.png", "r36s-solid-white.png", "r36s-transparent-purple.png"];
   const dual = [...shared, "r36s-transparent-blue.png", "r36s-transparent-green.png",
-    "r36s-transparent-red.png", "r36s-lake-blue-64gb.png", null, null,
-    "r36s-transparent-orange.webp", null, null];
+    "r36s-reference-solid-red.webp", "r36s-lake-blue-64gb.png", "r36s-reference-yellow.webp", "r36s-reference-pink.webp",
+    "r36s-transparent-orange.webp", "r36s-reference-pure-white.webp", "r36s-reference-transparent-red.webp"];
   for (const [edition, names] of Object.entries({ lite: shared, standard: shared, dual })) {
     assert.deepEqual(editions[edition].colours.map(colour => consoleImage(edition, colour)), names.map(name => name ? "/images/" + name : ""));
     for (const colour of editions[edition].colours) {
       const image = consoleImage(edition, colour);
       assert.equal(isConsolePhotoPending(edition, colour), !image);
       if (!image) continue;
-      const expectedLabel = edition === "dual" && colour === "orange";
+      const expectedLabel = edition === "dual" && ["orange", "red", "yellow", "pink", "pure-white", "transparent-red"].includes(colour);
       assert.equal(isIllustrativeConsoleImage(edition, colour, image), expectedLabel);
       const derivatives = localConsoleSources(image).split(", ").map(entry => entry.split(" ")[0]);
       assert.equal(derivatives.length, 2);

@@ -1,7 +1,7 @@
 import { renderEditionRating } from '../edition-rating.js?v=edition-details-1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
-import { showProductPhoto } from '../product-photo.js?v=shared-console-1';
-import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } from '../catalogue.js?v=dual-polish-1';
+import { showProductPhoto } from '../product-photo.js?v=dual-photo-1';
+import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } from '../catalogue.js?v=dual-photo-1';
 
 const $ = selector => document.querySelector(selector);
 let current = 'standard';

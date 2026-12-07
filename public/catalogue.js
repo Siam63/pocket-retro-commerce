@@ -44,6 +44,14 @@ const liteAndStandardImages = {
   purple: 'r36s-transparent-purple.png',
 };
 
+const dualExteriorReferences = {
+  red: 'r36s-reference-solid-red.webp',
+  yellow: 'r36s-reference-yellow.webp',
+  pink: 'r36s-reference-pink.webp',
+  'pure-white': 'r36s-reference-pure-white.webp',
+  'transparent-red': 'r36s-reference-transparent-red.webp',
+};
+
 const editionImages = {
   lite: liteAndStandardImages,
   standard: liteAndStandardImages,
@@ -51,16 +59,14 @@ const editionImages = {
     ...liteAndStandardImages,
     blue: 'r36s-transparent-blue.png',
     green: 'r36s-transparent-green.png',
-    red: 'r36s-transparent-red.png',
+    ...dualExteriorReferences,
     'lake-blue': 'r36s-lake-blue-64gb.png',
     orange: 'r36s-transparent-orange.webp',
   },
 };
 
-const pendingDualPhotos = new Set(['yellow', 'pink', 'pure-white', 'transparent-red']);
-
 export function isConsolePhotoPending(edition, colour) {
-  return edition === 'dual' && pendingDualPhotos.has(colour);
+  return Object.hasOwn(editions, edition) && editions[edition].colours.includes(colour) && !localConsoleImage(edition, colour);
 }
 
 const localImageNames = new Set(Object.values(editionImages).flatMap(Object.values));
@@ -95,10 +101,16 @@ export function usesSharedConsoleImages(edition) {
   return edition === 'lite' || edition === 'standard';
 }
 
+export function prefersLocalConsoleImage(edition, colour) {
+  // Pin supplied exterior references until Shopify variant photos are verified.
+  return usesSharedConsoleImages(edition) ||
+    (edition === 'dual' && Object.hasOwn(dualExteriorReferences, colour));
+}
+
 export function consoleImage(edition, colour, image) {
   const entry = colours[colour];
   if (!entry || !Object.hasOwn(editions, edition) || !editions[edition].colours.includes(colour) || isConsolePhotoPending(edition, colour)) return '';
-  if (usesSharedConsoleImages(edition)) return localConsoleImage(edition, colour);
+  if (prefersLocalConsoleImage(edition, colour)) return localConsoleImage(edition, colour);
   const normalize = value => String(value || '').trim().toLowerCase();
   const expected = normalize('R36S ' + editions[edition].name + ' - ' + entry[0]);
   const url = normalize(image?.altText) === expected ? imageURL(image?.url) : '';
@@ -113,7 +125,7 @@ export function localConsoleImage(edition, colour) {
 
 export function isIllustrativeConsoleImage(edition, colour, url) {
   return Boolean(url && url === localConsoleImage(edition, colour) &&
-    edition === 'dual' && colour === 'orange');
+    edition === 'dual' && (colour === 'orange' || Object.hasOwn(dualExteriorReferences, colour)));
 }
 
 export const illustrativeCaption = 'Illustrative colour reference · supplier exterior confirmation pending';
