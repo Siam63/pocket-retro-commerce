@@ -138,7 +138,12 @@ testEmail.onclick = async () => {
   const requestId = retryTest ||= crypto.randomUUID();
   const result = await send('/api/admin/restock/test-email', { sku, requestId }, testEmail);
   if (!result) return;
+  const reasons = [];
+  if (result.missingVariables?.length) reasons.push('Missing: ' + result.missingVariables.join(', ') + '.');
+  if (result.invalidRecipient) reasons.push('RESTOCK_TEST_EMAIL_RECIPIENT must be a single valid email address.');
+  if (result.disabled) reasons.push('RESTOCK_TEST_EMAIL_ENABLED is disabled.');
   actionStatus.textContent = result.error ? result.error + (result.status ? ' (' + result.status + ')' : '') : 'TEST email accepted by the provider. Check the configured inbox.';
+  if (reasons.length) actionStatus.textContent += ' ' + reasons.join(' ');
   if (!result.error && retryTest === requestId) retryTest = null;
 };
 const shopifyDiagnostics = {

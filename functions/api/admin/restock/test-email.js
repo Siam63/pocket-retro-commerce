@@ -3,6 +3,15 @@ import { consumeRate, isSameOriginJSON, readRestockJSON, restockError, restockJS
 import { renderRestockEmail, submitRestockEmail } from "../../../_restock-engine.js";
 import { consoleImage } from "../../../../public/catalogue.js";
 
+const requiredTestEmailBindings = [
+  "RESTOCK_TEST_EMAIL_ENABLED",
+  "RESTOCK_TEST_EMAIL_RECIPIENT",
+  "RESTOCK_EMAIL_SEND_KEY",
+  "RESTOCK_EMAIL_FROM",
+  "RESTOCK_SENDER_MAILING_ADDRESS",
+];
+const testRecipientPattern = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
+
 export async function testEmail(request, env, { authorize = requireAdmin, send = submitRestockEmail } = {}) {
   try { await authorize(request, env); } catch { return restockError("Unauthorized", 401); }
   if (!isSameOriginJSON(request)) return restockError("Use the Pocket Retro admin page.", 403);
@@ -11,9 +20,16 @@ export async function testEmail(request, env, { authorize = requireAdmin, send =
   if (!product || !/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(input?.requestId || "") ||
       Object.keys(input).some(key => !["sku","requestId"].includes(key))) return restockError("Choose an approved SKU.");
   const recipient = env.RESTOCK_TEST_EMAIL_RECIPIENT?.trim();
-  if (env.RESTOCK_TEST_EMAIL_ENABLED !== "true" || !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(recipient || "") ||
-      !env.RESTOCK_EMAIL_SEND_KEY || !env.RESTOCK_EMAIL_FROM || !env.RESTOCK_SENDER_MAILING_ADDRESS) {
-    return restockError("Controlled test email is not configured.", 409);
+  const missingVariables = requiredTestEmailBindings.filter(name => !env[name]?.trim());
+  const invalidRecipient = Boolean(recipient && !testRecipientPattern.test(recipient));
+  const disabled = !missingVariables.includes("RESTOCK_TEST_EMAIL_ENABLED") && env.RESTOCK_TEST_EMAIL_ENABLED !== "true";
+  if (missingVariables.length || invalidRecipient || disabled) {
+    return restockJSON({
+      error: "Controlled test email is not configured.",
+      missingVariables,
+      invalidRecipient,
+      disabled,
+    }, 409);
   }
   try {
     if (!await consumeRate(env.DB, "restock-provider-test", Math.floor(Date.now() / 3_600_000) * 60, 3)) {

@@ -143,7 +143,24 @@ test("admin test sends only to the configured inbox, requires Access and is idem
   assert.equal((await testEmail(post(input),env,{send})).status,401);
   assert.equal((await testEmail(post(input,"https://other.example"),env,{authorize,send})).status,403);
   assert.equal((await testEmail(post({...input,to:"other@example.test"}),env,{authorize,send})).status,400);
-  assert.equal((await testEmail(post(input),{...env,RESTOCK_TEST_EMAIL_ENABLED:"false"},{authorize,send})).status,409);
+  const configurationCases = [
+    [{ RESTOCK_TEST_EMAIL_ENABLED:"false" }, [], false, true],
+    [{ RESTOCK_TEST_EMAIL_RECIPIENT:"private@example.test,other@example.test" }, [], true, false],
+    ...Object.keys(env).filter(name => name.startsWith("RESTOCK_") && !name.endsWith("DISPATCH_ENABLED") &&
+      !name.endsWith("AUTO_ENABLED")).map(name => [{ [name]:" " }, [name], false, false]),
+    [{ RESTOCK_TEST_EMAIL_ENABLED:"false", RESTOCK_TEST_EMAIL_RECIPIENT:"private-invalid-address",
+      RESTOCK_EMAIL_SEND_KEY:undefined, RESTOCK_EMAIL_FROM:"", RESTOCK_SENDER_MAILING_ADDRESS:undefined },
+      ["RESTOCK_EMAIL_SEND_KEY","RESTOCK_EMAIL_FROM","RESTOCK_SENDER_MAILING_ADDRESS"], true, true],
+  ];
+  for (const [patch, missingVariables, invalidRecipient, disabled] of configurationCases) {
+    const response = await testEmail(post(input),{...env,...patch},{authorize,send});
+    assert.equal(response.status,409);
+    assert.deepEqual(await response.json(),{
+      error:"Controlled test email is not configured.", missingVariables, invalidRecipient, disabled,
+    });
+  }
+  assert.equal(attempts,0);
+  assert.deepEqual(keys,[]);
   for(let i=0;i<2;i++)assert.deepEqual(await (await testEmail(post(input),env,{authorize,send})).json(),{status:"provider_accepted"});
   assert.equal(keys[0],keys[1]);
   const failed=await testEmail(post(input),env,{authorize,send:async()=>({code:"provider_429"})});
