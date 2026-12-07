@@ -121,7 +121,7 @@ function failure(error) {
     : fail("Unable to access your Shopify cart. Please try again.", 502);
 }
 
-function checkedURL(url, config, env) {
+export function checkedURL(url, config, env) {
   try {
     const target = new URL(url);
     const allowed = [config.domain, env.SHOPIFY_CHECKOUT_HOST?.trim().toLowerCase()];
