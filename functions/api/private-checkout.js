@@ -7,6 +7,7 @@ const shop = "3hny9f-0h.myshopify.com";
 const variantId = "gid://shopify/ProductVariant/68687044051189";
 const sku = "PR-R36S-STD-BLACK";
 const price = 5499;
+const maxInviteLifetime = 24 * 60 * 60;
 const cookie = "__Host-pr-private-checkout";
 const tokenPattern = /^[0-9a-f]{64}$/;
 const candidateQuery = `query PrivateCheckoutCandidate($id: ID!) @inContext(country: CA) {
@@ -38,7 +39,7 @@ function settings(request, env, now) {
   if (new URL(request.url).origin !== "https://" + host || env.CF_PAGES_BRANCH !== "main" ||
       env.PRIVATE_CHECKOUT_ENABLED !== "true" || env.SHOPIFY_PURCHASING_ENABLED !== "false" ||
       !tokenPattern.test(env.PRIVATE_CHECKOUT_INVITE_HASH || "") ||
-      !Number.isSafeInteger(expires) || expires <= now || expires > now + 3600) return null;
+      !Number.isSafeInteger(expires) || expires <= now || expires > now + maxInviteLifetime) return null;
   const config = shopifyConfig(env);
   return config?.domain === shop ? { config, hash: env.PRIVATE_CHECKOUT_INVITE_HASH, expires } : null;
 }
@@ -50,6 +51,13 @@ async function authorizeSession(request, env, settings, now) {
   const row = await env.DB.prepare(`SELECT session_hash FROM private_checkout_sessions
     WHERE invitation_hash=? AND session_hash=? AND expires_at>? AND handed_off=0`).bind(settings.hash, hash, now).first();
   return row ? hash : null;
+}
+
+async function availability(request, config, query) {
+  const { node } = await query(config, request, candidateQuery, { id: variantId });
+  return node?.id === variantId && node.sku === sku && node.availableForSale === true && cadCents(node.price) === price
+    ? reply({ status: "available", priceCents: price })
+    : reply({ error: "This console is currently unavailable." }, 409);
 }
 
 function usableCart(result) {
@@ -69,11 +77,7 @@ export async function privateCheckout(request, env, { now = Math.floor(Date.now(
   try {
     if (request.method === "GET") {
       if (!await authorizeSession(request, env, access, now)) return denied();
-      const data = await query(access.config, request, candidateQuery, { id: variantId });
-      const item = data.node;
-      return item?.id === variantId && item.sku === sku && item.availableForSale === true && cadCents(item.price) === price
-        ? reply({ status: "available", priceCents: price })
-        : reply({ error: "This console is currently unavailable." }, 409);
+      return await availability(request, access.config, query);
     }
     if (request.method !== "POST" || request.headers.get("Origin") !== "https://" + host ||
         !/^application\/json(?:\s*;|$)/i.test(request.headers.get("Content-Type") || "")) return denied();
@@ -89,8 +93,10 @@ export async function privateCheckout(request, env, { now = Math.floor(Date.now(
       if (input.length > 256) { await reader.cancel(); return denied(); }
     }
     const data = JSON.parse(input + decoder.decode());
-    if (data?.action === "redeem" && Object.keys(data).length === 2 && typeof data.invite === "string" && tokenPattern.test(data.invite) &&
-        await restockHash(data.invite) === access.hash) {
+    if (data?.action === "redeem" || data?.action === "verify") {
+      if (Object.keys(data).length !== 2 || typeof data.invite !== "string" || !tokenPattern.test(data.invite) ||
+          await restockHash(data.invite) !== access.hash) return denied();
+      if (data.action === "verify") return await availability(request, access.config, query);
       const session = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, "0")).join("");
       const expires = Math.min(access.expires, now + 900);
       const row = await env.DB.prepare(`INSERT INTO private_checkout_sessions (invitation_hash,session_hash,expires_at)

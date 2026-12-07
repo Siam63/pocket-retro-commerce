@@ -23,7 +23,7 @@ async function setup(t) {
   db.exec(readFileSync(new URL("../migrations/0003_private_checkout.sql", import.meta.url), "utf8"));
   return {
     DB: { prepare(sql) { return { bind(...args) { return { first: () => db.prepare(sql).get(...args) }; } }; } },
-    CF_PAGES_BRANCH: "main", PRIVATE_CHECKOUT_ENABLED: "true", PRIVATE_CHECKOUT_EXPIRES_AT: String(now + 1800),
+    CF_PAGES_BRANCH: "main", PRIVATE_CHECKOUT_ENABLED: "true", PRIVATE_CHECKOUT_EXPIRES_AT: String(now + 86400),
     PRIVATE_CHECKOUT_INVITE_HASH: await restockHash(invite), SHOPIFY_PURCHASING_ENABLED: "false",
     SHOPIFY_STOREFRONT_PRIVATE_TOKEN: "fixture", SHOPIFY_STORE_DOMAIN: "3hny9f-0h.myshopify.com",
   };
@@ -43,6 +43,7 @@ test("private checkout fails closed on public, forged, expired and cross-site re
   for (const patch of [
     { PRIVATE_CHECKOUT_ENABLED: "false" }, { CF_PAGES_BRANCH: "preview" },
     { SHOPIFY_PURCHASING_ENABLED: "true" }, { PRIVATE_CHECKOUT_EXPIRES_AT: String(now) },
+    { PRIVATE_CHECKOUT_EXPIRES_AT: String(now + 86401) },
     { SHOPIFY_STORE_DOMAIN: "wrong.myshopify.com" },
   ]) assert.equal((await privateCheckout(request(redeem), { ...env, ...patch }, { now, query })).status, 404);
   assert.equal((await privateCheckout(request(redeem, null, origin, "https://preview.example"), env, { now, query })).status, 404);
@@ -62,6 +63,10 @@ test("one redemption and one CAD checkout handoff under concurrent requests", as
     return { cartCreate: { cart, userErrors: [], warnings: [] } };
   };
   const call = (req, when = now, cfg = env) => privateCheckout(req, cfg, { now: when, query });
+  const verify = await call(request({ action: "verify", invite }));
+  assert.deepEqual(await verify.json(), { status: "available", priceCents: 5499 });
+  assert.equal(verify.headers.has("Set-Cookie"), false);
+  assert.equal((await call(request({ action: "verify", invite: "b".repeat(64) }))).status, 403);
   const redeem = () => call(request({ action: "redeem", invite }));
   const states = await Promise.all([redeem(), redeem()]);
   assert.deepEqual(states.map(r=>r.status).sort(), [200,403]);
