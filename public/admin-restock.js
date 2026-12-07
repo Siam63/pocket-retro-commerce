@@ -149,7 +149,17 @@ const shopifyDiagnostics = {
   graphql_authentication_failed: 'Shopify Admin GraphQL did not authorize the request.',
   store_identity_mismatch: 'Shopify returned a different store identity.',
   development_store_rejected: 'Shopify identified the shop as a development store.',
-  api_error: 'Shopify did not return a usable response. Check network and API availability.',
+  oauth_network_failure: 'The Shopify token request failed or timed out.',
+  oauth_http_failure: 'The Shopify token endpoint returned an unsuccessful HTTP status.',
+  oauth_json_invalid: 'The Shopify token endpoint returned invalid JSON.',
+  oauth_token_invalid: 'The Shopify token response contained an invalid token or expiry.',
+  graphql_network_failure: 'The Shopify GraphQL request failed or timed out.',
+  graphql_http_failure: 'The Shopify GraphQL endpoint returned an unsuccessful HTTP status.',
+  graphql_json_invalid: 'The Shopify GraphQL endpoint returned invalid JSON.',
+  graphql_query_error: 'Shopify GraphQL rejected the query or returned an invalid response structure.',
+  shop_identity_missing: 'Shopify did not return the expected shop identity fields.',
+  development_indicator_invalid: 'Shopify did not return a valid development-store indicator.',
+  internal_error: 'The Shopify check could not complete.',
 };
 $('[data-shopify-status]').onclick = async event => {
   const button = event.currentTarget;
@@ -159,7 +169,9 @@ $('[data-shopify-status]').onclick = async event => {
     const data = await response.json();
     const explanation = Object.hasOwn(shopifyDiagnostics, data.code) ? shopifyDiagnostics[data.code] + ' (' + data.code + ')' : 'Shopify connection check unavailable.';
     const context = data.domain === 'preview_store_differs' ? ' Preview checkout uses a separate store. This check targets production only.' : '';
-    actionStatus.textContent = (response.ok ? 'Production Shopify installation and read-only scopes verified.' : explanation) + context;
+    const stage = ['configuration', 'oauth', 'graphql', 'internal'].includes(data.stage) ? ' Stage: ' + data.stage + '.' : '';
+    const upstream = Number.isInteger(data.httpStatus) ? ' Shopify HTTP ' + data.httpStatus + '.' : '';
+    actionStatus.textContent = (response.ok ? 'Production Shopify installation and read-only scopes verified.' : explanation + stage + upstream) + context;
   } catch {
     actionStatus.textContent = 'Shopify connection check unavailable.';
   } finally {

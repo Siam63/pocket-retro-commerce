@@ -4,13 +4,34 @@ const scopes = ["read_products", "read_inventory", "read_locations"];
 let cache;
 
 class DiagnosticFailure extends Error {
-  constructor(code) { super(code); this.code = code; }
+  constructor(code, stage, httpStatus) {
+    super(code);
+    this.diagnostic = { code, stage, ...(Number.isInteger(httpStatus) ? { httpStatus } : {}) };
+  }
 }
 
-function failure(code) {
-  return { code };
+function failure(code, stage = "configuration", httpStatus) {
+  return new DiagnosticFailure(code, stage, httpStatus).diagnostic;
 }
 
+async function requestShopify(stage, fetcher, url, options) {
+  try {
+    // Cloudflare's pinned compatibility date does not support redirect: "error".
+    // Manual mode keeps credentials on the intended host and preserves the HTTP status.
+    return await fetcher(url, { ...options, redirect: "manual", signal: AbortSignal.timeout(8000) });
+  } catch {
+    throw new DiagnosticFailure(stage + "_network_failure", stage);
+  }
+}
+
+async function readJSON(stage, response) {
+  try {
+    return await response.json();
+  } catch (error) {
+    const code = error instanceof SyntaxError ? "_json_invalid" : "_network_failure";
+    throw new DiagnosticFailure(stage + code, stage, response.status);
+  }
+}
 
 function validScopes(values) {
   const granted = new Set(values.filter(Boolean));
@@ -31,25 +52,26 @@ export function hasRestockShopifyCredentials(env) {
 
 async function exchange(state, fetcher, clock) {
   const started = clock();
-  const response = await fetcher(`https://${state.shop}/admin/oauth/access_token`, {
-    method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
+  const response = await requestShopify("oauth", fetcher, `https://${state.shop}/admin/oauth/access_token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
     body: new URLSearchParams({ grant_type: "client_credentials", client_id: state.id, client_secret: state.secret }),
   });
   if (!response.ok) {
-    throw new DiagnosticFailure(response.status >= 400 && response.status < 500 && response.status !== 429
-      ? "credentials_exchange_rejected" : "api_error");
+    const rejected = [400, 401, 403].includes(response.status);
+    throw new DiagnosticFailure(rejected ? "credentials_exchange_rejected" : "oauth_http_failure", "oauth", response.status);
   }
-  const body = await response.json();
-  if (!validScopes(String(body?.scope || "").split(",").map(scope => scope.trim()))) {
-    throw new DiagnosticFailure("unexpected_scopes");
-  }
-  if (typeof body.access_token !== "string" || !body.access_token ||
-      !Number.isSafeInteger(body.expires_in) || body.expires_in <= 0) {
-    throw new DiagnosticFailure("api_error");
-  }
-  const lifetime = body.expires_in * 1000;
+  const body = await readJSON("oauth", response);
+  const lifetime = body?.expires_in * 1000;
   const refreshAt = started + lifetime - Math.min(60_000, lifetime / 10);
-  if (clock() >= refreshAt) throw new DiagnosticFailure("api_error");
+  if (typeof body?.access_token !== "string" || !/^[!-~]+$/.test(body.access_token) ||
+      !Number.isSafeInteger(body.expires_in) || !Number.isSafeInteger(lifetime) ||
+      body.expires_in <= 0 || clock() >= refreshAt) {
+    throw new DiagnosticFailure("oauth_token_invalid", "oauth", response.status);
+  }
+  if (typeof body.scope !== "string" || !validScopes(body.scope.split(",").map(scope => scope.trim()))) {
+    throw new DiagnosticFailure("unexpected_scopes", "oauth", response.status);
+  }
   return { value: body.access_token, refreshAt };
 }
 
@@ -76,33 +98,40 @@ async function queryResult(env, shop, query, variables, { fetcher = fetch, clock
   try {
     for (let attempt = 0; attempt < (client ? 2 : 1); attempt++) {
       const token = client ? await clientToken(state, fetcher, clock) : env.RESTOCK_ADMIN_READ_TOKEN;
-      const response = await fetcher(`https://${shop}/admin/api/2026-10/graphql.json`, {
-        method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
+      const response = await requestShopify("graphql", fetcher, `https://${shop}/admin/api/2026-10/graphql.json`, {
+        method: "POST",
         headers: { "X-Shopify-Access-Token": token, "Content-Type": "application/json" },
         body: JSON.stringify({ query, variables }),
       });
-      const body = response.ok ? await response.json() : null;
+      const diagnose = code => failure(code, "graphql", response.status);
+      const body = response.ok ? await readJSON("graphql", response) : null;
       const errors = Array.isArray(body?.errors) ? body.errors : [];
       if (response.status === 401 || errors.some(error => error?.extensions?.code === "UNAUTHENTICATED")) {
         if (client && state.token?.value === token) state.token = null;
-        continue;
+        if (client && attempt === 0) continue;
+        return diagnose("graphql_authentication_failed");
       }
       if (response.status === 403 || errors.some(error => error?.extensions?.code === "ACCESS_DENIED")) {
-        return failure("graphql_authentication_failed");
+        return diagnose("graphql_authentication_failed");
       }
-      if (!response.ok || errors.length || !body?.data?.shop) return failure("api_error");
+      if (!response.ok) return diagnose("graphql_http_failure");
+      if (errors.length || !body || typeof body !== "object" || Array.isArray(body) ||
+          (Object.hasOwn(body, "errors") && !Array.isArray(body.errors))) {
+        return diagnose("graphql_query_error");
+      }
       const data = body.data;
-      if (data.shop.myshopifyDomain !== shop) return failure("store_identity_mismatch");
+      const domain = data?.shop?.myshopifyDomain;
+      if (typeof domain !== "string" || !shopPattern.test(domain)) return diagnose("shop_identity_missing");
+      if (domain !== shop) return diagnose("store_identity_mismatch");
       const development = data.shop.plan?.partnerDevelopment;
-      if (development === true) return failure("development_store_rejected");
-      if (development !== false) return failure("api_error");
+      if (development === true) return diagnose("development_store_rejected");
+      if (development !== false) return diagnose("development_indicator_invalid");
       const granted = data.currentAppInstallation?.accessScopes;
-      if (!Array.isArray(granted) || !validScopes(granted.map(scope => scope?.handle))) return failure("unexpected_scopes");
+      if (!Array.isArray(granted) || !validScopes(granted.map(scope => scope?.handle))) return diagnose("unexpected_scopes");
       return { data };
     }
-    return failure("graphql_authentication_failed");
   } catch (error) {
-    return failure(error instanceof DiagnosticFailure ? error.code : "api_error");
+    return error instanceof DiagnosticFailure ? error.diagnostic : failure("internal_error", "internal");
   }
 }
 
@@ -125,5 +154,5 @@ export async function restockShopifyStatus(request, env, options) {
     shop { myshopifyDomain plan { partnerDevelopment } }
     currentAppInstallation { accessScopes { handle } }
   }`, {}, options);
-  return result.data ? { status: "production_installation_verified", domain } : { code: result.code, domain };
+  return result.data ? { status: "production_installation_verified", domain } : { ...result, domain };
 }

@@ -26,9 +26,13 @@ test("Shopify caches one concurrent exchange and refreshes safely before expiry"
     if (url.endsWith("/oauth/access_token")) {
       assert.equal(url,`https://${shop}/admin/oauth/access_token`);
       assert.deepEqual(Object.fromEntries(options.body), {grant_type:"client_credentials",client_id:env.RESTOCK_SHOPIFY_CLIENT_ID,client_secret:secret});
-      assert.equal(options.redirect,"error");
+      assert.equal(options.redirect,"manual");
+      assert.equal(options.headers["Content-Type"],"application/x-www-form-urlencoded");
       return Response.json({access_token:"fixture-token-"+ ++exchanges,scope:scopeText,expires_in:100});
     }
+    assert.equal(url,`https://${shop}/admin/api/2026-10/graphql.json`);
+    assert.equal(options.redirect,"manual");
+    assert.equal(options.headers["Content-Type"],"application/json");
     used.push(options.headers["X-Shopify-Access-Token"]);
     return Response.json({data:installation()});
   };
@@ -177,14 +181,19 @@ test("administrator diagnostics distinguish failures without disclosing upstream
     ["graphql_authentication_failed", {}, (url) => url.endsWith("/access_token") ? oauth.clone() : Response.json(syntheticBody,{status:401})],
     ["store_identity_mismatch", {}, (url) => url.endsWith("/access_token") ? oauth.clone() : Response.json({data:installation("other.myshopify.com")})],
     ["development_store_rejected", {}, (url) => url.endsWith("/access_token") ? oauth.clone() : Response.json({data:installation(shop,true)})],
-    ["api_error", {}, () => { throw new Error("fixture-private-token and network details"); }],
+    ["oauth_network_failure", {}, () => { throw new Error("fixture-private-token and network details"); }],
   ];
   for (const [code, envPatch, fetcher] of cases) {
     const env = code === "missing_credentials" ? {} : { ...clientConfig("diagnostic-"+code), ...envPatch };
     const response = await shopifyStatus(req,env,{authorize:signedIn,check:(r,e)=>restockShopifyStatus(r,e,{fetcher})});
     assert.equal(response.status,503);
     const data = await response.json();
-    assert.deepEqual(Object.keys(data).sort(),["code","domain"]);
+    const stage = ["missing_credentials","shop_domain_mismatch"].includes(code) ? "configuration" :
+      ["unexpected_scopes","credentials_exchange_rejected","oauth_network_failure"].includes(code) ? "oauth" : "graphql";
+    const httpStatus = ["credentials_exchange_rejected","graphql_authentication_failed"].includes(code) ? 401 :
+      ["unexpected_scopes","store_identity_mismatch","development_store_rejected"].includes(code) ? 200 : undefined;
+    assert.deepEqual(data, { code, stage, domain: code === "shop_domain_mismatch" || code === "missing_credentials" ? "mismatch" : "matches",
+      ...(httpStatus ? { httpStatus } : {}) });
     assert.equal(data.code,code);
   }
   const unauthorized = await shopifyStatus(req,{}, {check:()=>assert.fail()});
@@ -217,6 +226,41 @@ test("Preview can verify the pinned production app without making a mismatched s
     [preview, {...env,RESTOCK_PRODUCTION_SHOP:"unapproved.myshopify.com"}],
   ]) {
     assert.deepEqual(await restockShopifyStatus(request,config,{fetcher:()=>assert.fail()}),
-      {code:"shop_domain_mismatch",domain:"mismatch"});
+      {code:"shop_domain_mismatch",stage:"configuration",domain:"mismatch"});
+  }
+});
+
+test("Shopify diagnostics isolate malformed responses, timeouts, and redirects by request stage", async t => {
+  const token = { access_token:"fixture-private-token", scope:scopeText, expires_in:86399 };
+  const timeout = () => { throw new DOMException("private upstream details", "TimeoutError"); };
+  const cases = [
+    ["oauth", "oauth_http_failure", 302, () => Response.redirect("https://unexpected.example")],
+    ["oauth", "oauth_http_failure", 429, () => new Response("private rate limit body", {status:429})],
+    ["oauth", "oauth_json_invalid", 200, () => new Response("private malformed JSON")],
+    ["oauth", "oauth_token_invalid", 200, () => Response.json({...token,expires_in:"86399"})],
+    ["oauth", "oauth_token_invalid", 200, () => Response.json({...token,access_token:" "})],
+    ["graphql", "graphql_network_failure", undefined, timeout],
+    ["graphql", "graphql_http_failure", 502, () => new Response("private upstream body", {status:502})],
+    ["graphql", "graphql_http_failure", 302, () => Response.redirect("https://unexpected.example")],
+    ["graphql", "graphql_json_invalid", 200, () => new Response("private malformed JSON")],
+    ["graphql", "graphql_query_error", 200, () => Response.json({errors:[{message:"private schema error"}]})],
+    ["graphql", "shop_identity_missing", 200, () => Response.json({data:{shop:{}}})],
+    ["graphql", "development_indicator_invalid", 200, () => Response.json({data:{shop:{myshopifyDomain:shop}}})],
+    ["graphql", "development_indicator_invalid", 200, () => Response.json({data:installation(shop,"false")})],
+  ];
+  for (const [index, [stage, code, httpStatus, respond]] of cases.entries()) {
+    await t.test(code + " " + index, async () => {
+      let attempts = 0;
+      const fetcher = (url, options) => {
+        attempts++;
+        assert.equal(options.redirect,"manual");
+        const oauth = url === `https://${shop}/admin/oauth/access_token`;
+        if (oauth && stage === "graphql") return Response.json(token);
+        return respond();
+      };
+      const result = await restockShopifyStatus(request,clientConfig("response-"+index),{fetcher});
+      assert.deepEqual(result,{code,stage,domain:"matches",...(httpStatus ? {httpStatus} : {})});
+      assert.equal(attempts,stage === "oauth" ? 1 : 2);
+    });
   }
 });
