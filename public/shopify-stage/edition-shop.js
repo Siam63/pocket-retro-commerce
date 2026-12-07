@@ -1,5 +1,5 @@
 import { renderEditionRating } from '../edition-rating.js?v=edition-details-1';
-import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=1';
+import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
 import { showProductPhoto } from '../product-photo.js?v=shared-console-1';
 import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } from '../catalogue.js?v=dual-polish-1';
 

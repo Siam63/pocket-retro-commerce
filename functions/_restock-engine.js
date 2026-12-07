@@ -1,3 +1,4 @@
+import { hasRestockShopifyCredentials, restockAdminQuery, restockShop } from "./_restock-shopify.js";
 import { shopifyConfig, storefront } from "./_shopify.js";
 import { consoleImage, imageURL, isIllustrativeConsoleImage } from "../public/catalogue.js";
 import { emailUnsubscribeToken, hmacKey, restockProducts, unsubscribePage } from "./_restock.js";
@@ -17,8 +18,10 @@ const MARKET = `query RestockMarket($id: ID!, $country: CountryCode!) @inContext
     price { amount currencyCode } image { url altText } } }
 }`;
 const PHYSICAL = `query RestockPhysical($id: ID!, $location: ID!) {
-  productVariant(id: $id) { sku product { status } inventoryItem { tracked inventoryLevel(locationId: $location) {
-    quantities(names: ["available"]) { name quantity } location { isActive fulfillsOnlineOrders }
+  shop { myshopifyDomain plan { partnerDevelopment } }
+  currentAppInstallation { accessScopes { handle } }
+  productVariant(id: $id) { id sku product { status } inventoryItem { tracked inventoryLevel(locationId: $location) {
+    quantities(names: ["available"]) { name quantity } location { id isActive fulfillsOnlineOrders }
   } } }
 }`;
 
@@ -26,8 +29,7 @@ export function dispatchMode(env) {
   const config = shopifyConfig(env);
   return Boolean(env.RESTOCK_DISPATCH_ENABLED === "true" && env.CF_PAGES_BRANCH === "main" &&
     env.SHOPIFY_STOREFRONT_ENABLED === "true" && config?.cartEnabled && config.purchasingEnabled &&
-    shopPattern.test(env.RESTOCK_PRODUCTION_SHOP || "") && config.domain === env.RESTOCK_PRODUCTION_SHOP &&
-    env.RESTOCK_ADMIN_READ_TOKEN && env.RESTOCK_EMAIL_SEND_KEY && env.RESTOCK_EMAIL_FROM &&
+    restockShop(env) && hasRestockShopifyCredentials(env) && env.RESTOCK_EMAIL_SEND_KEY && env.RESTOCK_EMAIL_FROM &&
     env.RESTOCK_SENDER_MAILING_ADDRESS && env.RESTOCK_UNSUBSCRIBE_SECRET?.length >= 32);
 }
 
@@ -44,26 +46,21 @@ function approvalFor(env, sku, market, now) {
   } catch { return null; }
 }
 
-export async function restockEligibility(env, request, product, market, now = time()) {
+export async function restockEligibility(env, request, product, market, now = time(), { admin = restockAdminQuery, marketQuery = storefront } = {}) {
   if (!dispatchMode(env)) return null;
   const approval = approvalFor(env, product.sku, market, now);
   if (!approval) return null;
   const config = shopifyConfig(env);
-  const res = await fetch(`https://${config.domain}/admin/api/2026-10/graphql.json`, {
-    method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
-    headers: { "X-Shopify-Access-Token": env.RESTOCK_ADMIN_READ_TOKEN, "Content-Type": "application/json" },
-    body: JSON.stringify({ query: PHYSICAL, variables: { id: approval.variantId, location: approval.locationId } }),
-  });
-  if (!res.ok) return null;
-  const physical = (await res.json()).data?.productVariant;
+  const data = await admin(env, PHYSICAL, { id: approval.variantId, location: approval.locationId });
+  const physical = data?.productVariant;
   const level = physical?.inventoryItem?.inventoryLevel;
   const physicalQuantity = level?.quantities?.find(item => item.name === "available")?.quantity;
-  if (physical?.sku !== product.sku || physical.product?.status !== "ACTIVE" ||
-      !physical.inventoryItem.tracked || !level?.location?.isActive || !level.location.fulfillsOnlineOrders ||
-      !(physicalQuantity > 0)) return null;
-  const { node } = await storefront(config, request, MARKET, { id: approval.variantId, country: market });
+  if (physical?.id !== approval.variantId || physical.sku !== product.sku || physical.product?.status !== "ACTIVE" ||
+      !physical.inventoryItem?.tracked || level?.location?.id !== approval.locationId || !level.location.isActive || !level.location.fulfillsOnlineOrders ||
+      (!Number.isSafeInteger(physicalQuantity) || physicalQuantity <= 0)) return null;
+  const { node } = await marketQuery(config, request, MARKET, { id: approval.variantId, country: market });
   if (node?.id !== approval.variantId || node?.sku !== product.sku || !node.availableForSale ||
-      !(node.quantityAvailable > 0) || node.price?.currencyCode !== "CAD" ||
+      (!Number.isSafeInteger(node.quantityAvailable) || node.quantityAvailable <= 0) || node.price?.currencyCode !== "CAD" ||
       !/^\d+(?:\.\d{1,2})?$/.test(node.price.amount)) return null;
   const [dollars, digits = ""] = node.price.amount.split(".");
   const price = Number(dollars) * 100 + Number(digits.padEnd(2, "0"));
@@ -105,27 +102,45 @@ export async function enqueueRestock(db, product, market, approved, now) {
 
 const escape = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 
-export function renderRestockEmail(product, approved, cancellation, senderAddress) {
+export function renderRestockEmail(product, approved, cancellation, senderAddress, test = false) {
   const productUrl = host + "/consoles?" + new URLSearchParams({ edition: product.edition, colour: product.colour });
-  const text = `Pocket Retro\n${product.label} is back in stock at ${money(approved.price)}.\n${productUrl}\nAvailability can change. Your request did not reserve stock.\nCancel future notices for this variant: ${cancellation}\nPocket Retro · ${senderAddress}\n${host}/contact`;
+  const heading = test ? "TEST · Restock email preview" : "Back in stock";
+  const description = test ? "Provider test only. This message does not announce real availability." : "Availability can change. Your request did not reserve stock.";
+  const text = `Pocket Retro\n${heading} · ${product.label} · ${money(approved.price)}.\n${productUrl}\n${description}${cancellation ? "\nCancel future notices for this variant: " + cancellation : ""}\nPocket Retro · ${senderAddress}\n${host}/contact`;
   const photo = approved.photo ? new URL(approved.photo, host).href : "";
-  return { subject: `Back in stock at Pocket Retro · ${product.label}`, text,
-    html: `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#0a192c;color:#eff6ff;font:16px/1.55 Arial,sans-serif"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:18px"><div style="max-width:560px;background:#132a46;border-radius:16px;padding:24px;text-align:left"><img width="120" src="${host}/images/responsive/pocket-retro-logo-160.webp" alt="Pocket Retro"><h1 style="font-size:26px">Back in stock</h1><p><strong>${escape(product.label)}</strong> · ${money(approved.price)}</p>${photo ? `<img width="400" style="display:block;max-width:100%;height:auto" src="${escape(photo)}" alt="${escape(product.label)}">` : ""}<p><a style="display:inline-block;padding:12px 18px;border-radius:8px;background:#2563eb;color:#fff" href="${escape(productUrl)}">View this configuration</a></p><p>Availability can change. Your request did not reserve stock.</p><p style="font-size:13px;color:#b8d2ee">Pocket Retro · ${escape(senderAddress)}<br><a style="color:#a8d2ff" href="${host}/contact">Contact Pocket Retro</a> · <a style="color:#a8d2ff" href="${escape(cancellation)}">Unsubscribe from this variant</a></p></div></td></tr></table></body></html>` };
+  return { subject: `${heading} · Pocket Retro · ${product.label}`, text,
+    html: `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#0a192c;color:#eff6ff;font:16px/1.55 Arial,sans-serif"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:18px"><div style="max-width:560px;background:#132a46;border-radius:16px;padding:24px;text-align:left"><img width="120" src="${host}/images/responsive/pocket-retro-logo-160.webp" alt="Pocket Retro"><h1 style="font-size:26px">${heading}</h1><p><strong>${escape(product.label)}</strong> · ${money(approved.price)}</p>${photo ? `<img width="400" style="display:block;max-width:100%;height:auto" src="${escape(photo)}" alt="${escape(product.label)}">` : ""}<p><a style="display:inline-block;padding:12px 18px;border-radius:8px;background:#2563eb;color:#fff" href="${escape(productUrl)}">View this configuration</a></p><p>${description}</p><p style="font-size:13px;color:#b8d2ee">Pocket Retro · ${escape(senderAddress)}<br><a style="color:#a8d2ff" href="${host}/contact">Contact Pocket Retro</a>${cancellation ? ` · <a style="color:#a8d2ff" href="${escape(cancellation)}">Unsubscribe from this variant</a>` : ""}</p></div></td></tr></table></body></html>` };
 }
 
 async function deliver(env, row, product, approved) {
   const token = await emailUnsubscribeToken(env, row.id);
   const cancellation = host + unsubscribePage + "#" + row.id + "." + token;
   const message = renderRestockEmail(product, approved, cancellation, env.RESTOCK_SENDER_MAILING_ADDRESS);
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST", signal: AbortSignal.timeout(10000), redirect: "error",
-    headers: { Authorization: "Bearer " + env.RESTOCK_EMAIL_SEND_KEY, "Content-Type": "application/json",
-      "Idempotency-Key": "pocket-retro-restock/" + row.id },
-    body: JSON.stringify({ from: env.RESTOCK_EMAIL_FROM, to: [row.email], ...message }),
-  });
+  return submitRestockEmail(env, row.email, message, "pocket-retro-restock/" + row.id);
+}
+
+export async function submitRestockEmail(env, recipient, message, idempotencyKey, fetcher = fetch) {
+  let response;
+  try {
+    response = await fetcher("https://api.resend.com/emails", {
+      // Older Workers compatibility dates reject "error" before making a request.
+      // Never follow redirects carrying the provider key or recipient information.
+      method: "POST", signal: AbortSignal.timeout(10000), redirect: "manual",
+      headers: { Authorization: "Bearer " + env.RESTOCK_EMAIL_SEND_KEY, "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey },
+      body: JSON.stringify({ from: env.RESTOCK_EMAIL_FROM, to: [recipient], ...message }),
+    });
+  } catch {
+    return { code: "provider_connection", retry: true };
+  }
   if (!response.ok) return { code: "provider_" + response.status, retry: response.status === 429 || response.status >= 500 };
-  const data = await response.json();
-  return data.id ? { id: data.id } : { code: "provider_response", retry: true };
+  try {
+    const data = await response.json();
+    if (typeof data?.id === "string" && data.id.trim()) return { id: data.id };
+  } catch {
+    // A successful status without a readable receipt is uncertain. Retry with the same key.
+  }
+  return { code: "provider_response", retry: true };
 }
 
 export async function reconcileRestock(env, request, sku, { eligibility = restockEligibility, send = deliver, now = time() } = {}) {

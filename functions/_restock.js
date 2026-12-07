@@ -90,7 +90,7 @@ function cleanEmail(value) {
 const epoch = () => Math.floor(Date.now() / 1000);
 const changeCount = result => Number(result.meta?.changes || 0);
 
-async function consumeRate(db, key, minute, cap) {
+export async function consumeRate(db, key, minute, cap) {
   const fingerprint = await restockHash(key + ":" + Math.floor(minute / 60));
   const result = await db.prepare(`
     INSERT INTO restock_rate_limits(fingerprint,bucket,hits) VALUES (?, ?, 1)
@@ -125,7 +125,7 @@ export async function subscribe(request, env) {
       INSERT INTO restock_subscriptions(id,email,edition,colour,sku,market,quantity,consent_at,consent_version,source,created_at,unsubscribe_hash)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING
     `).bind(id, email, product.edition, product.colour, product.sku, data.market, data.quantity, now, consentVersion, data.source, now, digest).run();
-    return restockJSON({ ok: true, cancellationPath: unsubscribePage + "#" + id + "." + token });
+    return restockJSON({ ok: true });
   } catch {
     return restockError("Restock alerts are temporarily unavailable.", 503);
   }
