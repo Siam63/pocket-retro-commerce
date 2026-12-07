@@ -20,6 +20,7 @@ database_name = "pocket-retro-preview-db"
 database_id = "52fe4671-177c-4158-85ed-1147e6afab48"
 
 [env.preview.vars]
+RESTOCK_TEST_EMAIL_ENABLED = "false"
 PAYPAL_ENV = "sandbox"
 SHIPPING_CA_CENTS = "0"
 SHIPPING_INTL_CENTS = "0"
