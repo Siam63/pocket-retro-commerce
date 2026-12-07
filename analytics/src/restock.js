@@ -7,7 +7,7 @@ export async function restockDemand(env, fetcher = fetch) {
   try {
     const response = await fetcher(endpoint, {
       headers: { Authorization: "Bearer " + env.RESTOCK_AGGREGATE_KEY, Accept: "application/json" },
-      redirect: "error", signal: AbortSignal.timeout(7000),
+      redirect: "manual", signal: AbortSignal.timeout(7000),
     });
     if (!response.ok) return null;
     const data = await response.json();

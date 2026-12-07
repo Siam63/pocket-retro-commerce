@@ -10,7 +10,7 @@ test("restock demand uses the scoped credential and drops private upstream field
   const data=await restockDemand({RESTOCK_AGGREGATE_KEY}, async(url,{headers,redirect})=>{
     assert.equal(url,"https://shoppocketretro.com/api/restock/aggregate");
     assert.equal(headers.Authorization,"Bearer "+RESTOCK_AGGREGATE_KEY);
-    assert.equal(redirect,"error");
+    assert.equal(redirect,"manual");
     return Response.json({ customers:2, subscriptions:2, units:3, potentialCents:13497, queued:1, sent:0, failed:0,
       currency:"CAD", conversions:99, email:"should-not-leak@example.test", byVariant:[{ ...row, email:"redacted" }] });
   });
