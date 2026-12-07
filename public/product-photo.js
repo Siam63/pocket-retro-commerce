@@ -1,10 +1,10 @@
-import { colours, editions, imageURL, illustrativeCaption, isConsolePhotoPending, isIllustrativeConsoleImage, localConsoleImage, localConsoleSources, usesSharedConsoleImages } from './catalogue.js?v=shared-console-1';
+import { colours, editions, imageURL, illustrativeCaption, isConsolePhotoPending, isIllustrativeConsoleImage, localConsoleImage, localConsoleSources, prefersLocalConsoleImage } from './catalogue.js?v=dual-photo-1';
 
 export function showProductPhoto(photo, { edition, colour, image, sizes, caption, empty }) {
   const fallback = localConsoleImage(edition, colour);
   const label = [editions[edition]?.name, colours[colour]?.[0]].filter(Boolean).join(' · ');
   const url = imageURL(image);
-  const safeURL = usesSharedConsoleImages(edition) ? fallback : edition ? (url === fallback || url.startsWith('https://cdn.shopify.com/') ? url : '') : url;
+  const safeURL = prefersLocalConsoleImage(edition, colour) ? fallback : edition ? (url === fallback || url.startsWith('https://cdn.shopify.com/') ? url : '') : url;
   const preferred = isConsolePhotoPending(edition, colour) ? '' : safeURL || fallback;
   if (empty) {
     empty.style.setProperty('--photo-swatch', colours[colour]?.[1] || '#b8cde8');
