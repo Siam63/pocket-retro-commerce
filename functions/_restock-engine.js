@@ -120,15 +120,27 @@ async function deliver(env, row, product, approved) {
 }
 
 export async function submitRestockEmail(env, recipient, message, idempotencyKey, fetcher = fetch) {
-  const response = await fetcher("https://api.resend.com/emails", {
-    method: "POST", signal: AbortSignal.timeout(10000), redirect: "error",
-    headers: { Authorization: "Bearer " + env.RESTOCK_EMAIL_SEND_KEY, "Content-Type": "application/json",
-      "Idempotency-Key": idempotencyKey },
-    body: JSON.stringify({ from: env.RESTOCK_EMAIL_FROM, to: [recipient], ...message }),
-  });
+  let response;
+  try {
+    response = await fetcher("https://api.resend.com/emails", {
+      // Older Workers compatibility dates reject "error" before making a request.
+      // Never follow redirects carrying the provider key or recipient information.
+      method: "POST", signal: AbortSignal.timeout(10000), redirect: "manual",
+      headers: { Authorization: "Bearer " + env.RESTOCK_EMAIL_SEND_KEY, "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey },
+      body: JSON.stringify({ from: env.RESTOCK_EMAIL_FROM, to: [recipient], ...message }),
+    });
+  } catch {
+    return { code: "provider_connection", retry: true };
+  }
   if (!response.ok) return { code: "provider_" + response.status, retry: response.status === 429 || response.status >= 500 };
-  const data = await response.json();
-  return data.id ? { id: data.id } : { code: "provider_response", retry: true };
+  try {
+    const data = await response.json();
+    if (typeof data?.id === "string" && data.id.trim()) return { id: data.id };
+  } catch {
+    // A successful status without a readable receipt is uncertain. Retry with the same key.
+  }
+  return { code: "provider_response", retry: true };
 }
 
 export async function reconcileRestock(env, request, sku, { eligibility = restockEligibility, send = deliver, now = time() } = {}) {

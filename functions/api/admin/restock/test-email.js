@@ -31,19 +31,37 @@ export async function testEmail(request, env, { authorize = requireAdmin, send =
       disabled,
     }, 409);
   }
+  if (typeof env.DB?.prepare !== "function") {
+    return restockJSON({ error: "Test email database binding is unavailable.", status: "rate_limit_binding" }, 503);
+  }
   try {
     if (!await consumeRate(env.DB, "restock-provider-test", Math.floor(Date.now() / 3_600_000) * 60, 3)) {
       return restockError("Test email limit reached for this hour.", 429);
     }
-    const message = renderRestockEmail(product, { photo: consoleImage(product.edition, product.colour), price: product.price },
-      "", env.RESTOCK_SENDER_MAILING_ADDRESS, true);
-    const result = await send(env, recipient, message, "pocket-retro-restock-test/" + product.sku + "/" + input.requestId);
-    if (result.id) return restockJSON({ status: "provider_accepted" });
-    const code = /^provider_(?:[1-5]\d\d|response)$/.test(result.code || "") ? result.code : "provider_unavailable";
-    return restockJSON({ status: code, error: "Provider did not accept the test message." }, 502);
   } catch {
-    return restockError("Test delivery unavailable. Check the provider or retry the same request.", 503);
+    return restockJSON({ error: "Test email rate limit could not be checked.", status: "rate_limit_query" }, 503);
   }
+
+  let message;
+  try {
+    message = renderRestockEmail(product, { photo: consoleImage(product.edition, product.colour), price: product.price },
+      "", env.RESTOCK_SENDER_MAILING_ADDRESS, true);
+  } catch {
+    return restockJSON({ error: "Test email could not be rendered.", status: "template_render" }, 503);
+  }
+
+  let result;
+  try {
+    result = await send(env, recipient, message, "pocket-retro-restock-test/" + product.sku + "/" + input.requestId);
+  } catch {
+    result = { code: "provider_connection" };
+  }
+  if (result?.id) return restockJSON({ status: "provider_accepted" });
+  const code = /^provider_(?:[1-5]\d\d|response|connection)$/.test(result?.code || "") ? result.code : "provider_unavailable";
+  if (code === "provider_connection") {
+    return restockJSON({ status: code, error: "Could not reach the email provider. Retry the same request." }, 503);
+  }
+  return restockJSON({ status: code, error: "Provider acceptance could not be confirmed." }, 502);
 }
 
 export const onRequestPost = ({request, env}) => testEmail(request, env);

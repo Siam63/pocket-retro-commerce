@@ -16,7 +16,7 @@ Apply `migrations/0001_restock_subscriptions.sql` to the existing storefront D1 
 | POST `/api/restock/unsubscribe` | Same-origin JSON with opaque variant cancellation key |
 | GET `/api/admin/restock` | Existing Cloudflare Access JWT; filtered list, counts, delivery status and CSV export |
 | GET/POST `/api/admin/restock/dispatch` | Access JWT; email preview or guarded dispatch with explicit `SEND RESTOCK <SKU>` confirmation |
-| POST `/api/admin/restock/test-email` | Access JWT and same-origin JSON; sends only to the configured test inbox with no subscription or inventory changes. Configuration failures return missing binding names, an invalid recipient indicator or a disabled flag without values |
+| POST `/api/admin/restock/test-email` | Access JWT and same-origin JSON; sends only to the configured test inbox with no subscription or inventory changes. Configuration failures return missing binding names, an invalid recipient indicator or a disabled flag without values. Runtime diagnostics distinguish the D1 binding, D1 rate-limit query, template, provider connection, provider HTTP status and uncertain receipt |
 | GET `/api/admin/restock/shopify-status` | Access JWT; verifies the production shop and exact read-only installation scopes with dispatch off |
 | GET `/api/restock/aggregate` | A dedicated aggregate-only bearer secret; no addresses or per-subscriber records |
 | POST `/api/restock/shopify-inventory` | Shopify HMAC and allowed shop/topic; writes deduplicated event receipts, with no send on receipt |

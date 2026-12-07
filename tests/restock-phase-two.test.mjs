@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { restockAdminQuery, restockShopifyStatus } from "../functions/_restock-shopify.js";
-import { dispatchMode, restockEligibility } from "../functions/_restock-engine.js";
+import { dispatchMode, restockEligibility, submitRestockEmail } from "../functions/_restock-engine.js";
 import { restockProduct } from "../functions/_restock.js";
 import { shopifyStatus } from "../functions/api/admin/restock/shopify-status.js";
 import { testEmail } from "../functions/api/admin/restock/test-email.js";
@@ -161,6 +161,14 @@ test("admin test sends only to the configured inbox, requires Access and is idem
   }
   assert.equal(attempts,0);
   assert.deepEqual(keys,[]);
+  for (const [DB, status] of [
+    [undefined, "rate_limit_binding"],
+    [{ prepare() { throw Error("private database error"); } }, "rate_limit_query"],
+  ]) {
+    const response = await testEmail(post(input),{...env,DB},{authorize,send:()=>assert.fail()});
+    assert.equal(response.status,503);
+    assert.equal((await response.json()).status,status);
+  }
   for(let i=0;i<2;i++)assert.deepEqual(await (await testEmail(post(input),env,{authorize,send})).json(),{status:"provider_accepted"});
   assert.equal(keys[0],keys[1]);
   const failed=await testEmail(post(input),env,{authorize,send:async()=>({code:"provider_429"})});
@@ -280,4 +288,24 @@ test("Shopify diagnostics isolate malformed responses, timeouts, and redirects b
       assert.equal(attempts,stage === "oauth" ? 1 : 2);
     });
   }
+});
+
+
+test("Resend transport blocks redirects and classifies failures without exposing response details", async () => {
+  const env = { RESTOCK_EMAIL_SEND_KEY:secret, RESTOCK_EMAIL_FROM:"sender@example.test" };
+  const message = { subject:"TEST", text:"fixture", html:"<p>fixture</p>" };
+  const send = fetcher => submitRestockEmail(env,"inbox@example.test",message,"fixture-key",fetcher);
+  assert.deepEqual(await send((url,options)=>{
+    assert.equal(url,"https://api.resend.com/emails");
+    assert.equal(options.redirect,"manual");
+    assert(options.signal instanceof AbortSignal);
+    assert.equal(options.headers["Idempotency-Key"],"fixture-key");
+    assert.deepEqual(JSON.parse(options.body),{from:"sender@example.test",to:["inbox@example.test"],...message});
+    return Response.redirect("https://unexpected.example");
+  }),{code:"provider_302",retry:false});
+  assert.deepEqual(await send(()=>{throw new DOMException("private timeout","TimeoutError");}),
+    {code:"provider_connection",retry:true});
+  assert.deepEqual(await send(()=>new Response("private malformed receipt")),
+    {code:"provider_response",retry:true});
+  assert.deepEqual(await send(()=>Response.json({id:"accepted"})),{id:"accepted"});
 });
