@@ -7,7 +7,7 @@ export async function runReconciliation(env, fetcher = fetch) {
   }
   const request = (url, method = "GET") => fetcher(url, {
     method, headers: { Authorization: "Bearer " + env.RESTOCK_RECONCILE_KEY },
-    redirect: "error", signal: AbortSignal.timeout(method === "GET" ? 8000 : 45000),
+    redirect: "manual", signal: AbortSignal.timeout(method === "GET" ? 8000 : 45000),
   });
   const plan = await request(endpoint);
   if (plan.status === 409) return { state: "dispatch_disabled" };

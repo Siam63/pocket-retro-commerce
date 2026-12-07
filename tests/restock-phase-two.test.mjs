@@ -184,7 +184,7 @@ test("scheduled reconciliation is inert by default and only calls the fixed auth
   const fetcher=async (url,options)=>{
     assert.match(url,/^https:\/\/shoppocketretro\.com\/api\/restock\/reconcile(?:\?|$)/);
     assert.equal(options.headers.Authorization,"Bearer "+secret);
-    assert.equal(options.redirect,"error");
+    assert.equal(options.redirect,"manual");
     calls.push([options.method,url]);
     return options.method==="GET"?Response.json({skus:["PR-R36S-LITE-PURPLE","PR-R36S-LITE-PURPLE","PR-R36S-DUAL-BLUE"]}):Response.json({});
   };
