@@ -10,7 +10,7 @@ const now = 1812340000;
 const invite = "a".repeat(64);
 const variant = "gid://shopify/ProductVariant/68687044051189";
 const candidate = { id: variant, sku: "PR-R36S-STD-BLACK", availableForSale: true };
-const price = { amount: "54.99", currencyCode: "CAD" };
+const price = { amount: "55.00", currencyCode: "CAD" };
 const checkoutUrl = "https://3hny9f-0h.myshopify.com/checkouts/fixture";
 const cart = {
   checkoutUrl, totalQuantity: 1, buyerIdentity: { countryCode: "CA" }, cost: { subtotalAmount: price },
@@ -64,7 +64,7 @@ test("one redemption and one CAD checkout handoff under concurrent requests", as
   };
   const call = (req, when = now, cfg = env) => privateCheckout(req, cfg, { now: when, query });
   const verify = await call(request({ action: "verify", invite }));
-  assert.deepEqual(await verify.json(), { status: "available", priceCents: 5499 });
+  assert.deepEqual(await verify.json(), { status: "available", priceCents: 5500 });
   assert.equal(verify.headers.has("Set-Cookie"), false);
   assert.equal((await call(request({ action: "verify", invite: "b".repeat(64) }))).status, 403);
   const redeem = () => call(request({ action: "redeem", invite }));
@@ -75,7 +75,7 @@ test("one redemption and one CAD checkout handoff under concurrent requests", as
   const cookie = header.split(";")[0];
   assert.equal((await call(request(null,cookie), now + 900)).status,403);
   assert.equal((await call(request(null,cookie), now, {...env, PRIVATE_CHECKOUT_ENABLED:"false"})).status,404);
-  assert.deepEqual(await (await call(request(null,cookie))).json(),{status:"available",priceCents:5499});
+  assert.deepEqual(await (await call(request(null,cookie))).json(),{status:"available",priceCents:5500});
   assert.equal((await call(request({action:"checkout",quantity:2},cookie))).status,403);
   const finish = () => call(request({action:"checkout"},cookie));
   const results = await Promise.all([finish(),finish()]);
@@ -87,7 +87,7 @@ test("one redemption and one CAD checkout handoff under concurrent requests", as
 test("wrong Shopify quantity, currency, price, variant or checkout host cannot yield a link", async t => {
   for (const patch of [
     { totalQuantity: 2 }, { checkoutUrl: "https://elsewhere.example/checkout" },
-    { cost: { subtotalAmount: { amount: "54.99", currencyCode: "USD" } } },
+    { cost: { subtotalAmount: { amount: "55.00", currencyCode: "USD" } } },
     { cost: { subtotalAmount: { amount: "53.99", currencyCode: "CAD" } } },
     { lines: { ...cart.lines, nodes: [{ quantity:1, merchandise:{ ...candidate, sku:"wrong" } }] } },
   ]) {

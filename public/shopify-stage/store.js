@@ -1,7 +1,7 @@
-import { showProductPhoto } from '../product-photo.js?v=dual-photo-1';
-import { accessories, imageURL, money } from '../catalogue.js?v=dual-photo-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=dual-photo-1';
-import { installGallery, renderGallery } from './showcase-gallery.js?v=dual-photo-1';
+import { showProductPhoto } from '../product-photo.js?v=round-prices-1';
+import { accessories, imageURL, money } from '../catalogue.js?v=round-prices-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=round-prices-1';
+import { installGallery, renderGallery } from './showcase-gallery.js?v=round-prices-1';
 import { installPages } from './pages.js?v=shared-console-1';
 
 const $ = (selector, root = document) => root.querySelector(selector);

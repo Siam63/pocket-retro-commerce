@@ -16,17 +16,17 @@ export const colours = {
 const core = ['black', 'white', 'purple'];
 export const editions = {
   lite: {
-    name: 'Lite Edition', position: 'Affordable', price: 4499, colours: core,
+    name: 'Lite Edition', position: 'Affordable', price: 5000, colours: core,
     rating: { score: '4.9', count: 83, unit: 'reviews' }, bestSeller: 'black',
     features: ['3.5-inch display', 'HDMI output', 'No PSP or N64 support'],
   },
   standard: {
-    name: 'Standard Edition', position: 'Best Value', badge: 'Fan Favourite!', price: 5499, colours: core,
+    name: 'Standard Edition', position: 'Best Value', badge: 'Fan Favourite!', price: 5500, colours: core,
     rating: { score: '4.8', count: 47 }, bestSeller: 'purple',
     features: ['RK3326 chipset', 'ArkOS firmware', 'PSP emulation support'],
   },
   dual: {
-    name: 'Dual RAM Edition', position: 'Baller Edition', price: 6499, colours: Object.keys(colours),
+    name: 'Dual RAM Edition', position: 'Baller Edition', price: 6500, colours: Object.keys(colours),
     rating: { score: '5.0', count: 104 }, bestSeller: 'blue',
     features: ['V30 motherboard', 'Two RAM chips', 'ArkOS 2.0'],
   },

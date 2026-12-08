@@ -17,7 +17,8 @@ async function request(body) {
 
 try {
   if (invite) await request({ action: "redeem", invite });
-  await request();
+  const { priceCents } = await request();
+  document.querySelector("#retail-price").textContent = "$" + (priceCents / 100).toFixed(2) + " CAD";
   status.textContent = "Invitation accepted. The console below is available for your test.";
   document.querySelector("#selection").hidden = false;
 } catch (error) {

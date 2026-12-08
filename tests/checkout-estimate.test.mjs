@@ -7,7 +7,7 @@ import { onRequestPost } from "../functions/api/checkout-estimate.js";
 const validCode = "PR5-ABCDEFGHIJKL";
 const items = [{ id: "blue", qty: 1 }, { id: "green", qty: 1 }];
 
-async function estimate({ country = "CA", voucherCode = "", prices = [5499, 5499],
+async function estimate({ country = "CA", voucherCode = "", prices = [5500, 5500],
   noBox = true, available = true, bundle = false } = {}) {
   const products = new Map([
     ["blue", { id: "blue", price_cents: prices[0], stock: 1, no_box: Number(noBox) }],
@@ -43,13 +43,13 @@ async function estimate({ country = "CA", voucherCode = "", prices = [5499, 5499
   return { quote: await response.json(), reads };
 }
 
-test("No Box and a verified voucher move a $104.48 cart below free shipping in every tier", async () => {
+test("No Box and a verified voucher move a $104.50 cart below free shipping in every tier", async () => {
   assert.deepEqual((await estimate()).quote, {
-    subtotal_cents: 10448, shipping_cents: 0, voucher_cents: 0,
+    subtotal_cents: 10450, shipping_cents: 0, voucher_cents: 0,
   });
   for (const [country, tier] of [["CA", 1000], ["US", 1500], ["JP", 2200]]) {
     const { quote, reads } = await estimate({ country, voucherCode: " " + validCode.toLowerCase() + " " });
-    assert.deepEqual(quote, { subtotal_cents: 9948, shipping_cents: tier, voucher_cents: 500 });
+    assert.deepEqual(quote, { subtotal_cents: 9950, shipping_cents: tier, voucher_cents: 500 });
     assert.deepEqual(reads, ["blue", "green", validCode]);
   }
 });
@@ -64,7 +64,7 @@ test("free tracked shipping starts at exactly $100 after the voucher", async () 
 
 test("bundle pricing stacks with No Box and the voucher", async () => {
   const { quote } = await estimate({ bundle: true, voucherCode: validCode });
-  assert.deepEqual(quote, { subtotal_cents: 10948, shipping_cents: 0, voucher_cents: 500 });
+  assert.deepEqual(quote, { subtotal_cents: 10950, shipping_cents: 0, voucher_cents: 500 });
 });
 
 test("malformed or unavailable vouchers are flagged and excluded from the estimate", async () => {
@@ -75,7 +75,7 @@ test("malformed or unavailable vouchers are flagged and excluded from the estima
     const result = await estimate({ voucherCode, available: false });
     assert.match(result.quote.voucher_error, message);
     assert.equal(result.quote.voucher_cents, 0);
-    assert.equal(result.quote.subtotal_cents, 10448);
+    assert.equal(result.quote.subtotal_cents, 10450);
     assert.deepEqual(result.reads, reads);
   }
 });
@@ -118,10 +118,10 @@ test("the storefront waits for verification and ignores stale responses", async 
   context.updateEstimate();
   assert.match(preview.textContent, /Checking referral voucher/);
   const afterVoucher = runTimer();
-  pending[1]({ subtotal_cents: 9948, shipping_cents: 1000, voucher_cents: 500 });
+  pending[1]({ subtotal_cents: 9950, shipping_cents: 1000, voucher_cents: 500 });
   await afterVoucher;
-  assert.match(preview.textContent, /Voucher discount: \$5\.00 CAD.*Estimated subtotal: \$99\.48 CAD.*Estimated shipping: \$10\.00 CAD/);
-  pending[0]({ subtotal_cents: 10448, shipping_cents: 0, voucher_cents: 0 });
+  assert.match(preview.textContent, /Voucher discount: \$5\.00 CAD.*Estimated subtotal: \$99\.50 CAD.*Estimated shipping: \$10\.00 CAD/);
+  pending[0]({ subtotal_cents: 10450, shipping_cents: 0, voucher_cents: 0 });
   await beforeVoucher;
   assert.match(preview.textContent, /Estimated shipping: \$10\.00 CAD/);
 });
