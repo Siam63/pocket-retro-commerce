@@ -1,4 +1,4 @@
-import { colours, editions, imageURL, illustrativeCaption, isConsolePhotoPending, isIllustrativeConsoleImage, localConsoleImage, localConsoleSources, prefersLocalConsoleImage } from './catalogue.js?v=dual-photo-1';
+import { colours, editions, imageURL, illustrativeCaption, isConsolePhotoPending, isIllustrativeConsoleImage, localConsoleImage, localConsoleSources, prefersLocalConsoleImage } from './catalogue.js?v=round-prices-1';
 
 export function showProductPhoto(photo, { edition, colour, image, sizes, caption, empty }) {
   const fallback = localConsoleImage(edition, colour);

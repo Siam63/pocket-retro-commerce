@@ -1,4 +1,4 @@
-import { isBestSeller } from './catalogue.js?v=edition-details-1';
+import { isBestSeller } from './catalogue.js?v=round-prices-1';
 
 /* Holiday 2026: one card per colour, per-card edition toggle, clear price markdowns.
  * The existing store.js cart and server-side D1 checkout are retained.
@@ -10,14 +10,6 @@ import { isBestSeller } from './catalogue.js?v=edition-details-1';
     ['purple','Amethyst Purple'],['black','Vanta Black'],['red','Volcanic Red'],['orange','Solar Orange'],
     ['lake-blue','Lake Blue']
   ];
-  const PRICES = {
-    blue:[5499,6499],green:[5499,6499],white:[5499,6499],purple:[5999,6999],
-    black:[5999,6999],tblack:[5999,6999],red:[6499,7499],orange:[5999,6999],
-    'blue-dual':[6499,7999],'green-dual':[6499,7999],'white-dual':[6499,7999],
-    'purple-dual':[6999,8499],'black-dual':[6999,8499],'lake-blue-dual':[6999,8499],
-    'red-dual':[7499,8999]
-  };
-  const END = Date.parse('2027-01-01T05:00:00Z');
   const money = cents => '$'+(Math.round(Number(cents||0))/100).toFixed(2);
   const byId = (p) => String(p?.id||'').toLowerCase();
   const safe = str => String(str??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -34,12 +26,9 @@ import { isBestSeller } from './catalogue.js?v=edition-details-1';
     const a11y=dual?'5 out of 5 stars based on 104 ratings':'4.8 out of 5 stars based on 47 ratings';
     return `<div class="pr-catalogue-rating" role="img" aria-label="${a11y}"><span class="pr-catalogue-rating-stars${dual?'':' pr-catalogue-rating-stars-standard'}" aria-hidden="true">★★★★★</span><strong>${score}</strong><span>(${count})</span></div>`;
   }
-  const holidayActive = () => Date.now()<END;
   const selectedEdition = new Map();
   function info(p,extra=0) {
-    const pair=PRICES[byId(p)];
-    const sale=holidayActive() && pair && Number(p?.price_cents)===pair[0];
-    const original=p.original_price_cents ?? (sale && p.list_cents==null ? pair[1] : null);
+    const original=p.original_price_cents;
     const noBox=Boolean(p?.no_box===true||Number(p?.no_box)===1);
     const noBoxCents=noBox ? Math.round(Number(p.price_cents)*0.1) : 0;
     const price=Number(p?.price_cents||0)+extra-noBoxCents;

@@ -1,3 +1,4 @@
+import { editions } from '../public/catalogue.js';
 /* Pocket Retro: seasonal prices and SKU-level No Box condition.
  * Prices live in D1 so all checkout totals remain server-authoritative.
  * Holiday ends 2027-01-01 00:00 in Toronto (EST), NOT Jan 1 2026.
@@ -11,22 +12,28 @@ import { ensureTransparentOrange } from './_orange2026.js';
 import { ensureSolarOrangeName } from './_solar_orange2026.js';
 
 export const HOLIDAY_END = Date.parse('2027-01-01T05:00:00Z');
-export const HOLIDAY_PRICES = Object.freeze({
-  blue:[5499,6499], green:[5499,6499], white:[5499,6499],
-  purple:[5999,6999], black:[5999,6999], tblack:[5999,6999], red:[6499,7499], orange:[5999,6999],
-  'blue-dual':[6499,7999], 'green-dual':[6499,7999], 'white-dual':[6499,7999],
-  'purple-dual':[6999,8499], 'black-dual':[6999,8499], 'lake-blue-dual':[6999,8499],
-  'red-dual':[7499,8999]
+const legacyConsoleEdition = Object.freeze({
+  blue:'standard', green:'standard', white:'standard', purple:'standard', black:'standard',
+  tblack:'standard', red:'standard', orange:'standard', 'lake-blue':'standard',
+  'blue-dual':'dual', 'green-dual':'dual', 'white-dual':'dual', 'purple-dual':'dual',
+  'black-dual':'dual', 'lake-blue-dual':'dual', 'red-dual':'dual', 'orange-dual':'dual'
 });
+const holidaySavings = Object.freeze({
+  blue:1000, green:1000, white:1000, purple:1000, black:1000, tblack:1000, red:1000, orange:1000,
+  'blue-dual':1500, 'green-dual':1500, 'white-dual':1500, 'purple-dual':1500,
+  'black-dual':1500, 'lake-blue-dual':1500, 'red-dual':1500
+});
+const retailVersion = 'pr-console-retail-2026-12-08';
 
 export function holidayIsActive() { return Date.now() < HOLIDAY_END; }
 export function holidayMeta(product) {
   if (product.list_cents != null) return {original_price_cents: product.sale_cents == null ? null : product.list_cents, sale_percentage: product.sale_cents == null || !product.list_cents ? 0 : Math.round((product.list_cents-product.sale_cents)*100/product.list_cents), no_box: Number(product.no_box)===1};
-  const prices = HOLIDAY_PRICES[String(product.id||'')];
-  const active = holidayIsActive() && Boolean(prices) && Number(product.price_cents) === prices?.[0];
+  const saving = Object.hasOwn(holidaySavings, product.id) ? holidaySavings[product.id] : 0;
+  const active = holidayIsActive() && saving > 0;
+  const regular = Number(product.price_cents) + saving;
   return {
-    original_price_cents: active ? prices[1] : null,
-    sale_percentage: active ? Math.round((prices[1]-prices[0])*100/prices[1]) : 0,
+    original_price_cents: active ? regular : null,
+    sale_percentage: active ? Math.round(saving*100/regular) : 0,
     no_box: Number(product.no_box||0) === 1
   };
 }
@@ -48,12 +55,12 @@ export async function ensureHoliday2026(db) {
   await ensureCardHolder2026(db);
   await ensureTransparentOrange(db);
   await ensureSolarOrangeName(db);
-  const target = holidayIsActive() ? 'active' : 'ended';
-  const prev = await db.prepare("SELECT value FROM pr_store_settings WHERE key='holiday_2026_state'").first();
-  if (prev?.value === target) return;
-  const statements = Object.entries(HOLIDAY_PRICES).map(([id,[sale,regular]]) =>
-    db.prepare('UPDATE products SET price_cents=? WHERE id=? AND NOT EXISTS (SELECT 1 FROM pr_manual_prices WHERE id=products.id)').bind(target === 'active' ? sale : regular,id)
+  const applied = await db.prepare('SELECT version FROM pr_store_migrations WHERE version=?').bind(retailVersion).first();
+  if (applied) return;
+  const statements = Object.entries(legacyConsoleEdition).map(([id, edition]) =>
+    db.prepare('UPDATE products SET price_cents=? WHERE id=?').bind(editions[edition].price, id)
   );
-  statements.push(db.prepare("INSERT OR REPLACE INTO pr_store_settings(key,value) VALUES('holiday_2026_state',?)").bind(target));
+  statements.push(db.prepare('INSERT OR IGNORE INTO pr_store_migrations(version,applied_at) VALUES(?,?)')
+    .bind(retailVersion, Math.floor(Date.now() / 1000)));
   await db.batch(statements);
 }

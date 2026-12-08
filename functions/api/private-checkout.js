@@ -1,12 +1,13 @@
 import { checkedURL } from "./cart.js";
 import { cadCents, shopifyConfig, storefront } from "../_shopify.js";
+import { editions } from "../../public/catalogue.js";
 import { restockHash } from "../_restock.js";
 
 const host = "shoppocketretro.com";
 const shop = "3hny9f-0h.myshopify.com";
 const variantId = "gid://shopify/ProductVariant/68687044051189";
 const sku = "PR-R36S-STD-BLACK";
-const price = 5499;
+const price = editions.standard.price;
 const maxInviteLifetime = 24 * 60 * 60;
 const cookie = "__Host-pr-private-checkout";
 const tokenPattern = /^[0-9a-f]{64}$/;

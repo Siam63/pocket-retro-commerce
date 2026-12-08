@@ -23,9 +23,9 @@ const fixtureVariant = (n, colour, amount, available = true) => ({
   price: cad(amount), title: colour, product: { title: "R36S Standard Edition" },
 });
 const permitted = [
-  ["lite", "black white purple", "44.99"],
-  ["standard", "black white purple", "54.99"],
-  ["dual", "black white purple blue green red lake-blue yellow pink orange pure-white transparent-red", "64.99"],
+  ["lite", "black white purple", "50.00"],
+  ["standard", "black white purple", "55.00"],
+  ["dual", "black white purple blue green red lake-blue yellow pink orange pure-white transparent-red", "65.00"],
 ];
 const catalogueNodes = permitted.map(([, keys, price], i) => ({
   id: productId(i + 1),
@@ -47,13 +47,13 @@ function browserRequest(action, values = {}, session = true, requestOrigin = ori
 }
 
 function cartFixture({ quantity = 1, codes = [], url = `https://${domain}/checkouts/test`,
-  variant = item, total = quantity * 54.99 } = {}) {
+  variant = item, total = quantity * 55.00 } = {}) {
   return {
     id,
     checkoutUrl: url,
     totalQuantity: quantity,
     discountCodes: codes,
-    cost: { subtotalAmount: cad((quantity * 54.99).toFixed(2)), totalAmount: cad(total.toFixed(2)) },
+    cost: { subtotalAmount: cad((quantity * 55.00).toFixed(2)), totalAmount: cad(total.toFixed(2)) },
     lines: { pageInfo: { hasNextPage: false }, nodes: quantity ? [{
       id: lineId, quantity, cost: { totalAmount: cad(total.toFixed(2)) }, merchandise: variant,
     }] : [] },
@@ -66,7 +66,7 @@ test("catalogue maps exactly the 18 supported configurations, live prices, and a
     assert.equal(options.headers["Shopify-Storefront-Private-Token"], env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN);
     assert.deepEqual(JSON.parse(options.body).variables.ids, [productId(1), productId(2), productId(3), variantId(100)]);
     const nodes = structuredClone(catalogueNodes);
-    nodes[0].variants.nodes.push(fixtureVariant(150, "Sapphire Blue", "44.99"));
+    nodes[0].variants.nodes.push(fixtureVariant(150, "Sapphire Blue", "50.00"));
     nodes[1].variants.nodes[1].price = cad("53.25");
     return Response.json({ data: { nodes: [...nodes, bundle] } });
   });
@@ -92,7 +92,7 @@ test("missing secrets, unpublished products, ambiguous options, foreign currency
   assert.deepEqual(await unconfigured.json(), { products: [], status: "unconfigured", cartEnabled: false });
   const fetch = t.mock.method(globalThis, "fetch", async () => {
     const nodes = structuredClone(catalogueNodes);
-    nodes[0].variants.nodes.push(fixtureVariant(151, "Vanta Black", "44.99"));
+    nodes[0].variants.nodes.push(fixtureVariant(151, "Vanta Black", "50.00"));
     nodes[0].variants.nodes[1].price.currencyCode = "USD";
     return Response.json({ data: { nodes: [nodes[0], null, null, null] } });
   });
@@ -127,7 +127,7 @@ test("cart creates, adds, updates, removes, verifies Shopify vouchers and carrie
   assert.match(created.headers.get("set-cookie"), /HttpOnly; SameSite=Lax/);
   assert.match(created.headers.get("set-cookie"), /Secure/);
   const createdCart = (await created.json()).cart;
-  assert.equal(createdCart.total, 5499);
+  assert.equal(createdCart.total, 5500);
   assert.equal(createdCart.lines[0].image, consoleImage("standard", "black"));
   assert.equal(createdCart.lines[0].edition, "standard");
   assert.equal(createdCart.lines[0].colour, "black");
@@ -149,11 +149,11 @@ test("cart creates, adds, updates, removes, verifies Shopify vouchers and carrie
   assert.equal((await updated.json()).cart.quantity, 3);
   assert.deepEqual(calls.at(-1).variables, { cartId: id, lines: [{ id: lineId, quantity: 3 }] });
 
-  current = cartFixture({ codes: [{ code: "RETRO5", applicable: true }], total: 49.99 });
+  current = cartFixture({ codes: [{ code: "RETRO5", applicable: true }], total: 50.00 });
   const applied = await postCart({ request: browserRequest("discount", { code: " RETRO5 " }), env });
   const quote = await applied.json();
-  assert.equal(quote.cart.subtotal, 5499);
-  assert.equal(quote.cart.total, 4999);
+  assert.equal(quote.cart.subtotal, 5500);
+  assert.equal(quote.cart.total, 5000);
   assert.deepEqual(quote.cart.codes, [{ code: "RETRO5", applicable: true }]);
   assert.deepEqual(calls.at(-1).variables.discountCodes, ["RETRO5"]);
   assert.equal(quote.checkoutUrl, undefined);

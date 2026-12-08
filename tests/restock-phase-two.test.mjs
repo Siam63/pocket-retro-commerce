@@ -89,13 +89,13 @@ test("dispatch rechecks exact variant, SKU, Shopify location, stock and market a
   const physical = { id, sku:item.sku,product:{status:"ACTIVE"},inventoryItem:{tracked:true,inventoryLevel:{
     location:{id:location,isActive:true,fulfillsOnlineOrders:true},quantities:[{name:"available",quantity:4}],
   }}};
-  const variant = {id,sku:item.sku,availableForSale:true,quantityAvailable:3,price:{amount:"44.99",currencyCode:"CAD"}};
+  const variant = {id,sku:item.sku,availableForSale:true,quantityAvailable:3,price:{amount:"50.00",currencyCode:"CAD"}};
   const check = (product = physical, node = variant, market = "CA", stamp = now) =>
     restockEligibility(env,request,item,market,stamp,{
       admin:async(_env,_query,variables)=>{assert.deepEqual(variables,{id,location});return {productVariant:product};},
       marketQuery:async(_config,_request,_query,variables)=>{assert.deepEqual(variables,{id,country:market});return {node};},
     });
-  assert.deepEqual(await check(), {variantId:id,release:"fixture",price:4499,photo,units:3});
+  assert.deepEqual(await check(), {variantId:id,release:"fixture",price:5000,photo,units:3});
   for (const edit of [
     record=>{record.id="gid://shopify/ProductVariant/99";},
     record=>{record.sku="WRONG";},

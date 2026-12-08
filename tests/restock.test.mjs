@@ -157,7 +157,7 @@ test("verified stock queues a bounded batch, rechecks before sending, and retrie
     RESTOCK_UNSUBSCRIBE_SECRET:secret};
   for(const email of ["one@example.test","two@example.test"])assert.equal((await subscribe(post({...fixture,email}),env)).status,200);
   const req=new Request(source);
-  const availability={variantId:"gid://shopify/ProductVariant/1",release:"test-verified",units:2,price:4499,photo:"/images/test.webp"};
+  const availability={variantId:"gid://shopify/ProductVariant/1",release:"test-verified",units:2,price:5000,photo:"/images/test.webp"};
   let probes=0;
   const ids=[];
   const send=async(_env,row)=>{ids.push(row.id);return ids.length===1?{code:"provider_503",retry:true}:{id:"fixture-accepted"};};

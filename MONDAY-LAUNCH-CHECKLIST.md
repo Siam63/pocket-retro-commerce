@@ -22,24 +22,24 @@ Target decision date is Monday, December 7, 2026. The date is internal. Customer
 
 | Edition | Colour | Shopify SKU | CAD |
 | --- | --- | --- | ---: |
-| Standard Edition | Frost White | `PR-R36S-STD-WHITE` | $54.99 |
-| Standard Edition | Amethyst Purple | `PR-R36S-STD-PURPLE` | $54.99 |
-| Standard Edition | Vanta Black | `PR-R36S-STD-BLACK` | $54.99 |
-| Dual RAM Edition | Sapphire Blue | `PR-R36S-DUAL-BLUE` | $64.99 |
-| Dual RAM Edition | Emerald Green | `PR-R36S-DUAL-GREEN` | $64.99 |
-| Dual RAM Edition | Frost White | `PR-R36S-DUAL-WHITE` | $64.99 |
-| Dual RAM Edition | Amethyst Purple | `PR-R36S-DUAL-PURPLE` | $64.99 |
-| Dual RAM Edition | Vanta Black | `PR-R36S-DUAL-BLACK` | $64.99 |
-| Dual RAM Edition | Volcanic Red | `PR-R36S-DUAL-RED` | $64.99 |
-| Dual RAM Edition | Lake Blue | `PR-R36S-DUAL-LAKEBLUE` | $64.99 |
-| Dual RAM Edition | Sunburst Yellow | `PR-R36S-DUAL-YELLOW` | $64.99 |
-| Dual RAM Edition | Rose Pink | `PR-R36S-DUAL-PINK` | $64.99 |
-| Dual RAM Edition | Solar Orange | `PR-R36S-DUAL-ORANGE` | $64.99 |
-| Dual RAM Edition | Pure White | `PR-R36S-DUAL-PUREWHITE` | $64.99 |
-| Dual RAM Edition | Transparent Red | `PR-R36S-DUAL-TRANSRED` | $64.99 |
-| Lite Edition | Vanta Black | `PR-R36S-LITE-BLACK` | $44.99 |
-| Lite Edition | Frost White | `PR-R36S-LITE-WHITE` | $44.99 |
-| Lite Edition | Amethyst Purple | `PR-R36S-LITE-PURPLE` | $44.99 |
+| Standard Edition | Frost White | `PR-R36S-STD-WHITE` | $55.00 |
+| Standard Edition | Amethyst Purple | `PR-R36S-STD-PURPLE` | $55.00 |
+| Standard Edition | Vanta Black | `PR-R36S-STD-BLACK` | $55.00 |
+| Dual RAM Edition | Sapphire Blue | `PR-R36S-DUAL-BLUE` | $65.00 |
+| Dual RAM Edition | Emerald Green | `PR-R36S-DUAL-GREEN` | $65.00 |
+| Dual RAM Edition | Frost White | `PR-R36S-DUAL-WHITE` | $65.00 |
+| Dual RAM Edition | Amethyst Purple | `PR-R36S-DUAL-PURPLE` | $65.00 |
+| Dual RAM Edition | Vanta Black | `PR-R36S-DUAL-BLACK` | $65.00 |
+| Dual RAM Edition | Volcanic Red | `PR-R36S-DUAL-RED` | $65.00 |
+| Dual RAM Edition | Lake Blue | `PR-R36S-DUAL-LAKEBLUE` | $65.00 |
+| Dual RAM Edition | Sunburst Yellow | `PR-R36S-DUAL-YELLOW` | $65.00 |
+| Dual RAM Edition | Rose Pink | `PR-R36S-DUAL-PINK` | $65.00 |
+| Dual RAM Edition | Solar Orange | `PR-R36S-DUAL-ORANGE` | $65.00 |
+| Dual RAM Edition | Pure White | `PR-R36S-DUAL-PUREWHITE` | $65.00 |
+| Dual RAM Edition | Transparent Red | `PR-R36S-DUAL-TRANSRED` | $65.00 |
+| Lite Edition | Vanta Black | `PR-R36S-LITE-BLACK` | $50.00 |
+| Lite Edition | Frost White | `PR-R36S-LITE-WHITE` | $50.00 |
+| Lite Edition | Amethyst Purple | `PR-R36S-LITE-PURPLE` | $50.00 |
 
 ## Photos and replacement procedure
 
