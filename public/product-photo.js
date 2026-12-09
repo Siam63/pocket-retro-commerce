@@ -1,6 +1,6 @@
-import { colours, editions, imageURL, illustrativeCaption, isConsolePhotoPending, isIllustrativeConsoleImage, localConsoleImage, localConsoleSources, prefersLocalConsoleImage } from './catalogue.js?v=round-prices-1';
+import { colours, editions, imageURL, isConsolePhotoPending, isIllustrativeConsoleImage, localConsoleImage, localConsoleSources, prefersLocalConsoleImage } from './catalogue.js?v=round-prices-1';
 
-export function showProductPhoto(photo, { edition, colour, image, sizes, caption, empty }) {
+export function showProductPhoto(photo, { edition, colour, image, sizes, empty }) {
   const fallback = localConsoleImage(edition, colour);
   const label = [editions[edition]?.name, colours[colour]?.[0]].filter(Boolean).join(' · ');
   const url = imageURL(image);
@@ -13,10 +13,6 @@ export function showProductPhoto(photo, { edition, colour, image, sizes, caption
 
   function display(src, responsive = true) {
     const illustrative = isIllustrativeConsoleImage(edition, colour, src);
-    if (caption) {
-      caption.textContent = illustrative ? illustrativeCaption : '';
-      caption.hidden = !illustrative;
-    }
     if (empty) empty.hidden = Boolean(src);
     photo.hidden = !src;
     photo.alt = label && src ? label + (illustrative ? ' · illustrative colour reference' : ' · R36S exterior') : '';

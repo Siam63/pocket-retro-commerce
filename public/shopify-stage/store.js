@@ -1,7 +1,7 @@
-import { showProductPhoto } from '../product-photo.js?v=round-prices-1';
+import { showProductPhoto } from '../product-photo.js?v=no-photo-caption-1';
 import { accessories, imageURL, money } from '../catalogue.js?v=round-prices-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=round-prices-1';
-import { installGallery, renderGallery } from './showcase-gallery.js?v=round-prices-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=no-photo-caption-1';
+import { installGallery, renderGallery } from './showcase-gallery.js?v=no-photo-caption-1';
 import { installPages } from './pages.js?v=shared-console-1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -214,10 +214,8 @@ function renderLines(container) {
       const photo = element('img');
       photo.loading = 'lazy';
       photo.decoding = 'async';
-      const caption = element('small');
-      showProductPhoto(photo, { ...line, sizes: '90px', caption });
+      showProductPhoto(photo, { ...line, sizes: '90px' });
       row.append(photo);
-      body.append(caption);
     }
     if (!line.available) body.append(element('span', 'stock sold', 'Currently unavailable'));
     body.append(lineControls(line));

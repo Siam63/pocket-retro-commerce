@@ -1,6 +1,6 @@
 import { renderEditionRating } from './edition-rating.js?v=edition-details-1';
 import { restockNotify, updateRestockNotify } from './restock-notify.js?v=2';
-import { showProductPhoto } from './product-photo.js?v=round-prices-1';
+import { showProductPhoto } from './product-photo.js?v=no-photo-caption-1';
 import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } from "./catalogue.js?v=round-prices-1";
 
 (() => {
@@ -36,7 +36,7 @@ import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } f
           <span class="pr-ed-photo-swatch" aria-hidden="true"></span>
           <strong data-photo-colour></strong>
           <p>Product image pending</p><small>Exact exterior pending supplier confirmation</small>
-        </div><small class="pr-ed-photo-caption" id="pr-ed-photo-caption" hidden></small></div>
+        </div></div>
         <div class="pr-ed-panel"><div id="pr-ed-kicker">STANDARD EDITION</div><h3 id="pr-ed-title">Choose your colour</h3>
         <div id="pr-ed-rating" class="pr-ed-rating" role="img"><span class="pr-ed-rating-stars" aria-hidden="true">★★★★★</span><strong class="pr-ed-rating-score"></strong><span class="pr-ed-rating-count"></span></div>
         <p id="pr-ed-specs"></p><div class="pr-ed-select-label">Colour: <strong id="pr-ed-colour"></strong></div>
@@ -90,7 +90,7 @@ import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } f
     $('#pr-ed-specs').textContent=edition.features.join(' · ');
     showProductPhoto($('#pr-ed-image'), {
       edition: state.edition, colour: state.colour, sizes: '(max-width: 760px) 85vw, 43vw',
-      caption: $('#pr-ed-photo-caption'), empty: $('#pr-ed-photo-empty'),
+      empty: $('#pr-ed-photo-empty'),
     });
     $('#pr-ed-dual-feature').hidden=!dual;
     $('#pr-ed-stock').textContent='Restock in progress';

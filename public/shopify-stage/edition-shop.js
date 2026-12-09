@@ -1,6 +1,6 @@
 import { renderEditionRating } from '../edition-rating.js?v=edition-details-1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
-import { showProductPhoto } from '../product-photo.js?v=round-prices-1';
+import { showProductPhoto } from '../product-photo.js?v=no-photo-caption-1';
 import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } from '../catalogue.js?v=round-prices-1';
 
 const $ = selector => document.querySelector(selector);
@@ -34,7 +34,7 @@ export function installEditionShop(add) {
           <span class="pr-ed-photo-swatch" aria-hidden="true"></span>
           <strong data-photo-colour></strong>
           <p>Product image pending</p><small>Exact exterior pending supplier confirmation</small>
-        </div><small class="pr-ed-photo-caption" id="pr-ed-photo-caption" hidden></small></div>
+        </div></div>
       <div class="pr-ed-panel"><div id="pr-ed-kicker"></div><h3 id="pr-ed-title"></h3>
         <div id="pr-ed-rating" class="pr-ed-rating" role="img"><span class="pr-ed-rating-stars" aria-hidden="true">★★★★★</span>
         <strong class="pr-ed-rating-score"></strong><span class="pr-ed-rating-count"></span></div>
@@ -151,7 +151,7 @@ function renderSelection() {
   $('#pr-ed-dual-feature').hidden = !dual;
   showProductPhoto($('#pr-ed-image'), {
     edition: current, colour, image: product?.image, sizes: '(max-width: 760px) 85vw, 43vw',
-    caption: $('#pr-ed-photo-caption'), empty: $('#pr-ed-photo-empty'),
+    empty: $('#pr-ed-photo-empty'),
   });
   const stock = $('#pr-ed-stock');
   stock.dataset.available = String(Boolean(product?.available));
