@@ -1,4 +1,4 @@
-import { showProductPhoto } from '../product-photo.js?v=round-prices-1';
+import { showProductPhoto } from '../product-photo.js?v=no-photo-caption-1';
 import { colours, consoleImage, imageURL, isBestSeller, isConsolePhotoPending, money } from "../catalogue.js?v=round-prices-1";
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -23,9 +23,8 @@ function setSlide(i, user=false) {
   const path=imageURL(item.src);
   $('.pr-gallery-layout',gallery).dataset.photoOnly=String(item.kind==='lifestyle'&&!item.label);
   visual.dataset.kind=item.kind;
-  const caption=$('.pr-gallery-image-caption',gallery);
   if(item.kind==='console'){
-    showProductPhoto(photo,{edition:item.edition,colour:item.colour,image:path,sizes:'(max-width: 760px) 90vw, 50vw',caption});
+    showProductPhoto(photo,{edition:item.edition,colour:item.colour,image:path,sizes:'(max-width: 760px) 90vw, 50vw'});
   }else{
     photo.onerror=null;
     photo.removeAttribute('sizes');
@@ -33,7 +32,6 @@ function setSlide(i, user=false) {
     photo.src=path;
     photo.alt=item.alt || item.label;
     photo.hidden=!path;
-    caption.hidden=true;
   }
   $('.pr-gallery-title',gallery).textContent=item.label;
   $('.pr-gallery-description',gallery).textContent=item.detail;
@@ -116,9 +114,7 @@ export function installGallery(){
   const layout=$el('div','pr-gallery-layout');
   const stage=$el('div','pr-gallery-stage');
   const image=$el('img','pr-gallery-photo');image.decoding='async';image.alt='R36S handheld';
-  const caption=$el('small','pr-gallery-image-caption');
-  caption.hidden=true;
-  stage.append(image,$el('span','pr-gallery-badge','COLOUR PREVIEW'),caption);
+  stage.append(image,$el('span','pr-gallery-badge','COLOUR PREVIEW'));
   const buttonGroup=$el('div','pr-gallery-controls');
   const prev=$el('button','pr-gallery-arrow','‹');prev.type='button';prev.setAttribute('aria-label','Previous photo');
   const next=$el('button','pr-gallery-arrow','›');next.type='button';next.setAttribute('aria-label','Next photo');

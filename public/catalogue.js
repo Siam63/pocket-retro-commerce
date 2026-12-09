@@ -128,8 +128,6 @@ export function isIllustrativeConsoleImage(edition, colour, url) {
     edition === 'dual' && (colour === 'orange' || Object.hasOwn(dualExteriorReferences, colour)));
 }
 
-export const illustrativeCaption = 'Illustrative colour reference · supplier exterior confirmation pending';
-
 export function localConsoleSources(url) {
   const name = url?.startsWith('/images/') ? url.slice('/images/'.length) : '';
   if (!localImageNames.has(name)) return '';
