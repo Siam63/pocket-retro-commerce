@@ -13,7 +13,7 @@ export const colours = {
   'transparent-red': ['Transparent Red', '#d94957'],
 };
 
-const core = ['black', 'purple', 'white'];
+const core = ['black', 'white', 'purple'];
 export const editions = {
   lite: {
     name: 'Lite Edition', position: 'Affordable', price: 5000, colours: core,
@@ -21,12 +21,12 @@ export const editions = {
     features: ['3.5-inch display', 'HDMI output', 'No PSP or N64 support'],
   },
   standard: {
-    name: 'Single RAM Edition', position: 'Best Value', price: 5500, colours: core,
+    name: 'Standard Edition', position: 'Best Value', badge: 'Fan Favourite!', price: 5500, colours: core,
     rating: { score: '4.8', count: 47 }, bestSeller: 'purple',
     features: ['RK3326 chipset', 'ArkOS firmware', 'PSP emulation support'],
   },
   dual: {
-    name: 'Dual RAM Edition', position: 'Baller Edition', badge: 'Fan Favourite!', price: 6500, colours: Object.keys(colours),
+    name: 'Dual RAM Edition', position: 'Baller Edition', price: 6500, colours: Object.keys(colours),
     rating: { score: '5.0', count: 104 }, bestSeller: 'blue',
     features: ['V30 motherboard', 'Two RAM chips', 'ArkOS 2.0'],
   },
