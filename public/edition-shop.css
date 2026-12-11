@@ -59,7 +59,7 @@
 .pr-ed-fan-favourite{position:absolute;z-index:2;top:-12px;right:12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:6px 10px;border:1px solid #f6d68a;border-radius:999px;background:linear-gradient(135deg,#fbc35b,#f6a743);color:#33210a;font-size:10px;font-weight:900;line-height:1;letter-spacing:.015em;box-shadow:0 5px 14px #010c224f;pointer-events:none}
 @media(max-width:460px){.pr-ed-fan-favourite{right:6px;font-size:9px;padding:6px 8px}.pr-ed-rating{gap:6px}}
 
-.pr-ed-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.pr-ed-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .pr-ed-tabs button { min-width: 0; }
 #pr-ed-photo-empty { margin: auto; padding: 2rem; text-align: center; }
 #pr-edition-shop [hidden] { display: none !important; }
