@@ -13,6 +13,7 @@ import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } f
     return el;
   };
   const offeredEditions = { dual: editions.dual, standard: editions.standard };
+  const editionLabel = key => key === 'standard' ? 'Single RAM Edition' : editions[key].name;
   const state = {edition:'dual',colour:'black'};
   function choose(edition,colour) {
     if (!Object.hasOwn(offeredEditions, edition)) return;
@@ -30,7 +31,7 @@ import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } f
       <p>Dual RAM offers 12 colours. Single RAM comes in Black, Purple and White. Browse both editions and request a restock alert.</p></div>
       <div class="pr-ed-tabs" role="group" aria-label="R36S edition">
         ${Object.entries(offeredEditions).map(([key,edition]) => `<button type="button" data-edition="${key}" aria-pressed="${key === state.edition}">
-          <strong>${edition.name}</strong>${edition.position ? `<span class="pr-ed-position">${edition.position}</span>` : ""}${edition.badge ? `<span class="pr-ed-fan-favourite">${edition.badge}</span>` : ""}<em>${money(edition.price)}</em>
+          <strong>${editionLabel(key)}</strong>${edition.position ? `<span class="pr-ed-position">${edition.position}</span>` : ""}${edition.badge ? `<span class="pr-ed-fan-favourite">${edition.badge}</span>` : ""}<em>${money(edition.price)}</em>
         </button>`).join("")}
       </div>
       <div class="pr-ed-layout">
@@ -83,10 +84,10 @@ import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } f
     const [label]=colours[state.colour];
     $('#pr-ed-colour').textContent=label;
     updateRestockNotify($('[data-restock-signup]'), { edition: state.edition, colour: state.colour,
-      label: edition.name + ' · ' + label, source: 'catalogue' });
-    $('#pr-ed-kicker').textContent=edition.name.toUpperCase();
-    $('#pr-ed-tag').textContent=edition.name.toUpperCase();
-    $('#pr-ed-title').textContent=edition.name+' · '+label;
+      label: editionLabel(state.edition) + ' · ' + label, source: 'catalogue' });
+    $('#pr-ed-kicker').textContent=editionLabel(state.edition).toUpperCase();
+    $('#pr-ed-tag').textContent=editionLabel(state.edition).toUpperCase();
+    $('#pr-ed-title').textContent=editionLabel(state.edition)+' · '+label;
     renderEditionRating($('#pr-ed-rating'),edition.rating);
     if(isBestSeller(state.edition,state.colour))$('#pr-ed-title').append(create('span','pr-best-seller','Best Seller'));
     $('#pr-ed-specs').textContent=edition.features.join(' · ');
