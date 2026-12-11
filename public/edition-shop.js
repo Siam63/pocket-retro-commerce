@@ -1,7 +1,7 @@
 import { renderEditionRating } from './edition-rating.js?v=edition-details-1';
 import { restockNotify, updateRestockNotify } from './restock-notify.js?v=2';
 import { showProductPhoto } from './product-photo.js?v=no-photo-caption-1';
-import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } from "./catalogue.js?v=round-prices-1";
+import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } from "./catalogue.js?v=two-edition-lineup-1";
 
 (() => {
   'use strict';
@@ -12,8 +12,10 @@ import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } f
     if (text !== undefined) el.textContent = text;
     return el;
   };
-  const state = {edition:'standard',colour:'black'};
+  const offeredEditions = { dual: editions.dual, standard: editions.standard };
+  const state = {edition:'dual',colour:'black'};
   function choose(edition,colour) {
+    if (!Object.hasOwn(offeredEditions, edition)) return;
     state.edition = edition;
     const supported = editions[edition].colours;
     state.colour = supported.includes(colour) ? colour : supported[0];
@@ -24,20 +26,20 @@ import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } f
     const section = create('section','pr-edition-shop');
     section.id = 'pr-edition-shop';
     section.innerHTML = `
-      <div class="pr-ed-head"><span>CHOOSE YOUR R36S</span><h2>Three editions. Your favourite colour.</h2>
-      <p>Compare our three announced editions and ask us about restock availability. Specifications are pending supplier confirmation.</p></div>
+      <div class="pr-ed-head"><span>CHOOSE YOUR R36S</span><h2>Two editions. Your favourite colour.</h2>
+      <p>Dual RAM offers 12 colours. Single RAM comes in Black, Purple and White. Browse both editions and request a restock alert.</p></div>
       <div class="pr-ed-tabs" role="group" aria-label="R36S edition">
-        ${Object.entries(editions).map(([key,edition]) => `<button type="button" data-edition="${key}" aria-pressed="${key === state.edition}">
+        ${Object.entries(offeredEditions).map(([key,edition]) => `<button type="button" data-edition="${key}" aria-pressed="${key === state.edition}">
           <strong>${edition.name}</strong>${edition.position ? `<span class="pr-ed-position">${edition.position}</span>` : ""}${edition.badge ? `<span class="pr-ed-fan-favourite">${edition.badge}</span>` : ""}<em>${money(edition.price)}</em>
         </button>`).join("")}
       </div>
       <div class="pr-ed-layout">
-        <div class="pr-ed-photo"><span id="pr-ed-tag">STANDARD EDITION</span><img id="pr-ed-image" alt="" loading="lazy" decoding="async" hidden><div class="pr-ed-photo-empty" id="pr-ed-photo-empty" hidden>
+        <div class="pr-ed-photo"><span id="pr-ed-tag">DUAL RAM EDITION</span><img id="pr-ed-image" alt="" loading="lazy" decoding="async" hidden><div class="pr-ed-photo-empty" id="pr-ed-photo-empty" hidden>
           <span class="pr-ed-photo-swatch" aria-hidden="true"></span>
           <strong data-photo-colour></strong>
           <p>Product image pending</p><small>Exact exterior pending supplier confirmation</small>
         </div></div>
-        <div class="pr-ed-panel"><div id="pr-ed-kicker">STANDARD EDITION</div><h3 id="pr-ed-title">Choose your colour</h3>
+        <div class="pr-ed-panel"><div id="pr-ed-kicker">DUAL RAM EDITION</div><h3 id="pr-ed-title">Choose your colour</h3>
         <div id="pr-ed-rating" class="pr-ed-rating" role="img"><span class="pr-ed-rating-stars" aria-hidden="true">★★★★★</span><strong class="pr-ed-rating-score"></strong><span class="pr-ed-rating-count"></span></div>
         <p id="pr-ed-specs"></p><div class="pr-ed-select-label">Colour: <strong id="pr-ed-colour"></strong></div>
         <div id="pr-ed-swatches" class="pr-ed-swatches" role="group" aria-label="Console colour"></div>
@@ -102,7 +104,7 @@ import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } f
   function init() {
     const params = new URLSearchParams(location.search);
     const edition = params.get('edition'), colour = params.get('colour');
-    if (Object.hasOwn(editions, edition) && editions[edition].colours.includes(colour)) {
+    if (Object.hasOwn(offeredEditions, edition) && offeredEditions[edition].colours.includes(colour)) {
       state.edition = edition;
       state.colour = colour;
     }
