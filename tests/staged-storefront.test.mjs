@@ -7,7 +7,9 @@ import { readFileSync } from "node:fs";
 import { editions, consoleImage, localConsoleSources, isIllustrativeConsoleImage, isConsolePhotoPending, isBestSeller } from "../public/catalogue.js";
 
 test("storefront deep links preserve their URL and use the legacy page until Shopify browsing is enabled", async () => {
+  const pagesRoutes = JSON.parse(readFileSync(new URL("../public/_routes.json", import.meta.url)));
   for (const path of ["/faq", "/gallery/", "/checkout", "/consoles", "/accessories", "/compare-editions", "/compare-editions/"]) {
+    assert.ok(pagesRoutes.include.includes(path), `Cloudflare Pages must route ${path} through middleware`);
     for (const enabled of [false, true]) {
       const request = new Request("https://fixture.example" + path);
       const response = await onRequest({
