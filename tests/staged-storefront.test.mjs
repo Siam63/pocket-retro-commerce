@@ -105,10 +105,10 @@ test("both storefronts present the same three tracked shipping rates in order", 
   }
 });
 
-test("restock banner exposes the approved heading and inquiry link", () => {
+test("checkout-paused inquiry remains accessible after removing the obsolete restock banner", () => {
   const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
-  assert.match(html, /<h2 id="pr-restock-title">Restock in Progress\.\.\.<\/h2>/);
-  assert.match(html, /class="pr-restock-actions"[\s\S]*?href="\/contact\?inquiry=restock"/);
+  assert.doesNotMatch(html, /id="pr-restock-title"/);
+  assert.match(html, /class="pr-restock-inquiry"[\s\S]*?Need help ordering\?[\s\S]*?href="\/contact\?inquiry=restock"/);
 });
 
 test("restock quantity defaults safely and accepts quantities from 1 through 20", () => {

@@ -8,11 +8,11 @@ const validCode = "PR5-ABCDEFGHIJKL";
 const items = [{ id: "blue", qty: 1 }, { id: "green", qty: 1 }];
 
 async function estimate({ country = "CA", voucherCode = "", prices = [5500, 5500],
-  noBox = true, available = true, bundle = false } = {}) {
+  noBox = true, available = true, bundle = false, bundlePrice = 1499 } = {}) {
   const products = new Map([
     ["blue", { id: "blue", price_cents: prices[0], stock: 1, no_box: Number(noBox) }],
     ["green", { id: "green", price_cents: prices[1], stock: 1, no_box: 0 }],
-    ["bundle", { id: "bundle", price_cents: 1499, stock: 1 }],
+    ["bundle", { id: "bundle", price_cents: bundlePrice, stock: 1 }],
   ]);
   const reads = [];
   const DB = {
@@ -62,8 +62,13 @@ test("free tracked shipping starts at exactly $100 after the voucher", async () 
   }
 });
 
-test("bundle pricing stacks with No Box and the voucher", async () => {
-  const { quote } = await estimate({ bundle: true, voucherCode: validCode });
+test("the $14.99 standalone bundle does not trigger the $15.00 bundle discount", async () => {
+  const { quote } = await estimate({ bundle: true, bundlePrice: 1499, voucherCode: validCode });
+  assert.deepEqual(quote, { subtotal_cents: 11449, shipping_cents: 0, voucher_cents: 500 });
+});
+
+test("the $15.00 bundle price qualifies for $5 savings alongside No Box and voucher", async () => {
+  const { quote } = await estimate({ bundle: true, bundlePrice: 1500, voucherCode: validCode });
   assert.deepEqual(quote, { subtotal_cents: 10950, shipping_cents: 0, voucher_cents: 500 });
 });
 
