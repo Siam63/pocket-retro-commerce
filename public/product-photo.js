@@ -2,6 +2,9 @@ import { colours, editions, imageURL, isConsolePhotoPending, isIllustrativeConso
 
 export function showProductPhoto(photo, { edition, colour, image, sizes, empty }) {
   const fallback = localConsoleImage(edition, colour);
+  // This variant's product photo was replaced without changing its filenames.
+  // Version only these URLs so browsers and CDNs fetch the new white-button images.
+  const pureWhiteVersion = edition === 'dual' && colour === 'pure-white' ? 'all-white-buttons-20261212' : '';
   const label = [editions[edition]?.name, colours[colour]?.[0]].filter(Boolean).join(' · ');
   const url = imageURL(image);
   const safeURL = prefersLocalConsoleImage(edition, colour) ? fallback : edition ? (url === fallback || url.startsWith('https://cdn.shopify.com/') ? url : '') : url;
@@ -17,14 +20,17 @@ export function showProductPhoto(photo, { edition, colour, image, sizes, empty }
     photo.hidden = !src;
     photo.alt = label && src ? label + (illustrative ? ' · illustrative colour reference' : ' · R36S exterior') : '';
     const sources = responsive ? localConsoleSources(src) : '';
-    if (sources) {
+    const refresh = pureWhiteVersion && src === fallback;
+    const imageSources = refresh ? sources.replaceAll('.webp ', '.webp?v=' + pureWhiteVersion + ' ') : sources;
+    const imageSrc = refresh ? src + '?v=' + pureWhiteVersion : src;
+    if (imageSources) {
       photo.sizes = sizes;
-      if (photo.getAttribute('srcset') !== sources) photo.srcset = sources;
+      if (photo.getAttribute('srcset') !== imageSources) photo.srcset = imageSources;
     } else {
       photo.removeAttribute('srcset');
       photo.removeAttribute('sizes');
     }
-    if (src && photo.getAttribute('src') !== src) photo.src = src;
+    if (src && photo.getAttribute('src') !== imageSrc) photo.src = imageSrc;
     if (!src) photo.removeAttribute('src');
     photo.onerror = src ? () => {
       if (fallback && src !== fallback) display(fallback);
