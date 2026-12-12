@@ -1,8 +1,8 @@
-import { showProductPhoto } from '../product-photo.js?v=no-photo-caption-1';
-import { accessories, editions, imageURL, money } from '../catalogue.js?v=round-prices-1';
-import { consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=catalogue-filter-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=catalogue-filter-1';
-import { installGallery, renderGallery } from './showcase-gallery.js?v=no-photo-caption-1';
+import { showProductPhoto } from '../product-photo.js?v=pure-white-v2';
+import { accessories, editions, imageURL, money } from '../catalogue.js?v=pure-white-v2';
+import { consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=pure-white-v2';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=pure-white-v2';
+import { installGallery, renderGallery } from './showcase-gallery.js?v=pure-white-v2';
 import { installPages } from './pages.js?v=compare-page-1';
 
 const $ = (selector, root = document) => root.querySelector(selector);

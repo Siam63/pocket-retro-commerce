@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { onRequest } from "../functions/_middleware.js";
 import { onRequestGet as getCart, onRequestPost as postCart } from "../functions/api/cart.js";
+import { showProductPhoto } from "../public/product-photo.js";
 import { restockQuantity } from "../public/contact-form.js";
 import { readFileSync } from "node:fs";
 import { editions, consoleImage, localConsoleSources, isIllustrativeConsoleImage, isConsolePhotoPending, isBestSeller } from "../public/catalogue.js";
@@ -49,7 +50,7 @@ test("all 18 variants map to exact-colour images and correctly labelled exterior
   const shared = ["r36s-transparent-black.png", "r36s-solid-white.png", "r36s-transparent-purple.png"];
   const dual = [...shared, "r36s-transparent-blue.png", "r36s-transparent-green.png",
     "r36s-reference-solid-red.webp", "r36s-lake-blue-64gb.png", "r36s-reference-yellow.webp", "r36s-reference-pink.webp",
-    "r36s-transparent-orange.webp", "r36s-reference-pure-white.webp", "r36s-reference-transparent-red.webp"];
+    "r36s-transparent-orange.webp", "r36s-reference-pure-white-v2.webp", "r36s-reference-transparent-red.webp"];
   for (const [edition, names] of Object.entries({ lite: shared, standard: shared, dual })) {
     assert.deepEqual(editions[edition].colours.map(colour => consoleImage(edition, colour)), names.map(name => name ? "/images/" + name : ""));
     for (const colour of editions[edition].colours) {
@@ -78,6 +79,28 @@ test("all 18 variants map to exact-colour images and correctly labelled exterior
   assert.equal(localConsoleSources("https://cdn.shopify.com/fixture.png"),"");
 });
 
+
+test("Pure White uses the same versioned photo family even with a supplied image, and Frost White stays separate", () => {
+  const attrs = new Map();
+  const image = {
+    getAttribute: name => attrs.get(name),
+    removeAttribute: name => attrs.delete(name),
+    set src(value) { attrs.set("src", value); },
+    set srcset(value) { attrs.set("srcset", value); },
+  };
+  const sizes = "(max-width: 760px) 85vw, 43vw";
+  showProductPhoto(image, { edition: "dual", colour: "pure-white", image: "/images/r36s-solid-white.png", sizes });
+  assert.equal(attrs.get("src"), "/images/r36s-reference-pure-white-v2.webp");
+  assert.equal(attrs.get("srcset"), "/images/responsive/r36s-reference-pure-white-v2-480.webp 480w, /images/responsive/r36s-reference-pure-white-v2-960.webp 960w");
+  image.onerror();
+  assert.equal(attrs.get("src"), "/images/r36s-reference-pure-white-v2.webp");
+  assert.equal(attrs.has("srcset"), false);
+  showProductPhoto(image, { edition: "dual", colour: "white", sizes });
+  assert.equal(attrs.get("src"), "/images/r36s-solid-white.png");
+  assert.equal(attrs.get("srcset"), "/images/responsive/r36s-solid-white-480.webp 480w, /images/responsive/r36s-solid-white-960.webp 960w");
+  showProductPhoto(image, { edition: "dual", colour: "pure-white", sizes });
+  assert.match(attrs.get("srcset"), /pure-white-v2-960/);
+});
 
 test("edition rating, favourite and best seller metadata match the approved content", () => {
   assert.deepEqual(editions.lite.rating, { score: "4.9", count: 83, unit: "reviews" });

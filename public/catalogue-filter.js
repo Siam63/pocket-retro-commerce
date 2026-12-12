@@ -1,4 +1,4 @@
-import { colours, editions, isBestSeller, localConsoleImage, money } from './catalogue.js?v=catalogue-filter-1';
+import { colours, editions, isBestSeller, localConsoleImage, money } from './catalogue.js?v=pure-white-v2';
 
 const options = [
   ['lite', 'Lite'],
