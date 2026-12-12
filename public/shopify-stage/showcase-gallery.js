@@ -1,5 +1,5 @@
-import { showProductPhoto } from '../product-photo.js?v=no-photo-caption-1';
-import { colours, consoleImage, imageURL, isBestSeller, isConsolePhotoPending, money } from "../catalogue.js?v=round-prices-1";
+import { showProductPhoto } from '../product-photo.js?v=pure-white-v2';
+import { colours, consoleImage, imageURL, isBestSeller, isConsolePhotoPending, money } from "../catalogue.js?v=pure-white-v2";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const LIVE_IMAGES = [

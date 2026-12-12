@@ -1,6 +1,6 @@
 import { renderEditionRating } from '../edition-rating.js?v=edition-details-1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
-import { showProductPhoto } from '../product-photo.js?v=no-photo-caption-1';
+import { showProductPhoto } from '../product-photo.js?v=pure-white-v2';
 import { colours, editions, editionHeadline, exteriorReferenceDisclaimer, isBestSeller, money } from '../catalogue.js?v=three-editions-1';
 
 const $ = selector => document.querySelector(selector);

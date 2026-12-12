@@ -1,4 +1,4 @@
-import { isBestSeller } from './catalogue.js?v=edition-details-1';
+import { isBestSeller, legacyConsoleVariant, localConsoleImage } from './catalogue.js?v=pure-white-v2';
 
 /* Pocket Retro: storefront carousel (no frameworks, no extra API or DB schema).
  * Console images, price, stock and availability come from /api/products.
@@ -10,7 +10,7 @@ import { isBestSeller } from './catalogue.js?v=edition-details-1';
   window.__pocketRetroShowcaseInstalled = true;
 
   const $ = (selector, root = document) => root.querySelector(selector);
-  const COLOURS = ['purple','white','blue','green','black','red','lake-blue','orange','yellow'];
+  const COLOURS = ['purple','white','blue','green','black','red','lake-blue','orange','yellow','pure-white'];
   const EXCLUDE = /\b(case|accessor(?:y|ies)|protector|charger|screen guard|bundle|pouch)\b/i;
   const LIVE_IMAGES = [
     {colour:'black',src:'/images/gallery/black-in-hand-v2.webp',label:'Black in Hand',detail:'See the Vanta Black console in hand.',alt:'Vanta Black R36S handheld in an adult’s hands'},
@@ -24,6 +24,8 @@ import { isBestSeller } from './catalogue.js?v=edition-details-1';
   const safePath = value => typeof value === 'string' && /^\/(?!\/)[\w./%-]+$/.test(value) && !value.includes('..') ? value : '';
   const money = cents => new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(cents/100);
   function getColour(p) {
+    const variant = legacyConsoleVariant(p.id);
+    if (variant?.colour === 'pure-white') return variant.edition === 'dual' ? 'pure-white' : null;
     const s = `${p.id||''} ${p.name||''}`.toLowerCase();
     if(String(p.id||'').toLowerCase()==='lake-blue-dual')return 'lake-blue';
     return COLOURS.find(c=>new RegExp(`\\b${c}\\b`).test(s)) || null;
@@ -32,7 +34,7 @@ import { isBestSeller } from './catalogue.js?v=edition-details-1';
     if(!p || EXCLUDE.test(String(p.name||'')))return false;
     return Boolean(getColour(p)) && ( /\bR36S\b/i.test(String(p.name||'')) || ['purple','white','blue','green','black','tblack','red','orange','yellow'].includes(String(p.id||'').toLowerCase()) || /\bsolid white\b/i.test(String(p.name||'')) );
   }
-  const colourLabel = colour => ({purple:'Amethyst Purple',white:'Frost White',blue:'Sapphire Blue',green:'Emerald Green',black:'Vanta Black',red:'Volcanic Red',orange:'Solar Orange','lake-blue':'Lake Blue'})[colour] || (colour||'Console');
+  const colourLabel = colour => ({purple:'Amethyst Purple',white:'Frost White','pure-white':'Pure White',blue:'Sapphire Blue',green:'Emerald Green',black:'Vanta Black',red:'Volcanic Red',orange:'Solar Orange','lake-blue':'Lake Blue'})[colour] || (colour||'Console');
   let slides=[], current=0, interval=null, lastFetch=0, gallery=null;
   const mq = matchMedia('(prefers-reduced-motion: reduce)');
   let manualPause=false;
@@ -103,7 +105,7 @@ import { isBestSeller } from './catalogue.js?v=edition-details-1';
     const next=[];
     for(const colour of COLOURS){
       const p=byColour.get(colour);if(!p)continue;
-      next.push({kind:'console',colour,product:p,src:p.image,shortLabel:colourLabel(colour),label:`${colourLabel(colour)} R36S`,detail:`${p.description||'R36S handheld · 64GB · retro gaming'}. Pick a colour, check live availability, and add it to your cart.`});
+      next.push({kind:'console',colour,product:p,src:colour==='pure-white'?localConsoleImage('dual',colour):p.image,shortLabel:colourLabel(colour),label:`${colourLabel(colour)} R36S`,detail:`${p.description||'R36S handheld · 64GB · retro gaming'}. Pick a colour, check live availability, and add it to your cart.`});
     }
     for(const photo of LIVE_IMAGES){
       if(photo.colour && !byColour.has(photo.colour))continue;

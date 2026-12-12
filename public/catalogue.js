@@ -71,7 +71,8 @@ const dualExteriorReferences = {
   red: 'r36s-reference-solid-red.webp',
   yellow: 'r36s-reference-yellow.webp',
   pink: 'r36s-reference-pink.webp',
-  'pure-white': 'r36s-reference-pure-white.webp',
+  // Change this stem and both responsive filenames together when replacing the photo.
+  'pure-white': 'r36s-reference-pure-white-v2.webp',
   'transparent-red': 'r36s-reference-transparent-red.webp',
 };
 
