@@ -1,6 +1,7 @@
 import { showProductPhoto } from '../product-photo.js?v=no-photo-caption-1';
-import { accessories, imageURL, money } from '../catalogue.js?v=round-prices-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=compare-page-1';
+import { accessories, editions, imageURL, money } from '../catalogue.js?v=round-prices-1';
+import { consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=catalogue-filter-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=catalogue-filter-1';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=no-photo-caption-1';
 import { installPages } from './pages.js?v=compare-page-1';
 
@@ -19,7 +20,7 @@ let purchasingEnabled = false;
 let busy = false;
 let cartError = '';
 let needsRefresh = false;
-let filter = 'accessories';
+let filter = location.pathname.replace(/\/$/, '') === '/accessories' ? 'accessories' : 'consoles';
 let loadingCatalogue = false;
 let drawer;
 const pauseMessage = 'Checkout is paused while we prepare fulfillment and shipping.';
@@ -37,26 +38,43 @@ function installFilters() {
   tabs.setAttribute('aria-label', 'Filter products');
   tabs.innerHTML = `<button type="button" data-filter="consoles">Consoles</button>
     <button type="button" data-filter="accessories">Accessories</button>`;
-  $('#products').before(tabs);
+  $('#pr-catalogue-editions').before(tabs);
   tabs.addEventListener('click', event => {
     const choice = event.target.closest('[data-filter]');
     if (!choice) return;
     filter = choice.dataset.filter;
-    renderAccessories();
+    renderProducts();
   });
 }
 
-function renderAccessories() {
+function renderProducts() {
   const grid = $('#products');
   grid.replaceChildren();
   const isAccessories = filter === 'accessories';
+  $('#shop').dataset.catalogueCategory = filter;
   for (const tab of document.querySelectorAll('[data-filter]')) {
     tab.setAttribute('aria-pressed', String(tab.dataset.filter === filter));
   }
   if (!isAccessories) {
-    const link = element('a', 'primary', 'Compare R36S editions');
-    link.href = '/compare-editions';
-    grid.append(link);
+    const variants = new Map(catalogue.products.filter(product => product.edition)
+      .map(product => [product.edition + ':' + product.colour, product]));
+    grid.append(...consoleCatalogueCards((key, colour) => {
+      const product = variants.get(key + ':' + colour);
+      const card = consoleCatalogueCard(key, colour);
+      const photo = imageURL(product?.image);
+      if (photo) card.querySelector('img').src = photo;
+      const price = element('div', 'price', money(product?.price_cents ?? editions[key].price));
+      const stock = element('span', product?.available ? 'stock' : 'stock sold',
+        product?.available ? 'Available' : product ? 'Sold out' :
+          catalogue.status === 'loading' ? 'Checking availability…' : 'Currently unavailable');
+      card.append(price, stock);
+      if (product?.available && catalogue.cartEnabled) {
+        const add = button('Add to cart', () => addToCart(product));
+        add.className = 'primary';
+        card.append(add);
+      }
+      return card;
+    }));
     return;
   }
   for (const [key, [title, description, photo]] of Object.entries(accessories)) {
@@ -91,7 +109,7 @@ async function refreshCatalogue() {
   } finally {
     loadingCatalogue = false;
     renderEditionShop(catalogue);
-    renderAccessories();
+    renderProducts();
     renderGallery(catalogue.products);
   }
 }
@@ -321,12 +339,14 @@ function init() {
   installDrawer();
   installPages();
   const syncRoute = () => {
-    if (location.pathname === '/accessories') filter = 'accessories';
-    renderAccessories();
+    const route = location.pathname.replace(/\/$/, '');
+    if (route === '/accessories') filter = 'accessories';
+    if (route === '/consoles') filter = 'consoles';
+    renderProducts();
     if (location.pathname === '/checkout') refreshCart();
   };
   window.addEventListener('pr:route', syncRoute);
-  renderAccessories();
+  renderProducts();
   refreshCatalogue();
   refreshCart();
   window.addEventListener('focus', refreshCart);

@@ -88,24 +88,28 @@
       const status=make('p','pr-search-status');
       status.id='pr-search-status';
       status.setAttribute('role','status');
-      grid.before(tabs,label,status);
+      const editions=$('#pr-catalogue-editions');
+      editions.before(tabs);
+      grid.before(label,status);
     }
+    $('#pr-catalogue-editions').addEventListener('click',applyFilters);
     tabs.addEventListener('click',e=>{
       const button=e.target.closest('[data-pr-filter]');if(!button)return;
       st.filter=button.dataset.prFilter;applyFilters();
     });
   }
   function applyFilters() {
+    $('#shop').dataset.catalogueCategory=st.filter;
     $$('#pr-shop-filters [data-pr-filter]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.prFilter===st.filter)));
     const words=st.search.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const cards=$$('#products .product');
     let visible=0;
     cards.forEach(card=>{
-      const id=$('[data-add]',card)?.dataset.add;
+      const id=card.dataset.variant||$('[data-add]',card)?.dataset.add;
       const p=currentProducts().find(x=>x.id===id);
       const searchable=String(card.querySelector('h3')?.textContent||p?.name||'').toLowerCase()+' '+String(p?.description||'').toLowerCase();
       card.hidden=Boolean((card.dataset.consoleColour ? 'consoles' : p && device(p) ? 'consoles' : 'accessories')!==st.filter) || words.some(word=>!searchable.includes(word));
-      if(!card.hidden)visible++;
+      if(!card.hidden && getComputedStyle(card).display!=='none')visible++;
     });
     const status=$('#pr-search-status');
     if(status)status.textContent=words.length && !visible && cards.length?'No products match your search in this category.':'';
