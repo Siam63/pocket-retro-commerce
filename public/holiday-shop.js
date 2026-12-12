@@ -1,32 +1,14 @@
-import { isBestSeller } from './catalogue.js?v=round-prices-1';
+import { colours, editions, isBestSeller, legacyConsoleVariant, localConsoleImage, supportsConsoleColour } from './catalogue.js?v=three-editions-1';
 
-/* Holiday 2026: one card per colour, per-card edition toggle, clear price markdowns.
- * The existing store.js cart and server-side D1 checkout are retained.
- */
+/* Keep each supported edition and colour distinct when displaying legacy products. */
 (() => {
   'use strict';
-  const COLOURS = [
-    ['blue','Sapphire Blue'],['green','Emerald Green'],['white','Frost White'],
-    ['purple','Amethyst Purple'],['black','Vanta Black'],['red','Volcanic Red'],['orange','Solar Orange'],
-    ['lake-blue','Lake Blue']
-  ];
   const money = cents => '$'+(Math.round(Number(cents||0))/100).toFixed(2);
-  const byId = (p) => String(p?.id||'').toLowerCase();
   const safe = str => String(str??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const safeImage = str => typeof str === 'string' && /^\/(?!\/)[\w./%-]+$/.test(str) && !str.includes('..') ? str : '';
-  const colour = p => {
-    const id=byId(p);if(id==='tblack')return 'black';
-    return COLOURS.find(([c])=>id===c||id===c+'-dual')?.[0] || null;
-  };
-  const isConsole = p => Boolean(colour(p));
-  const edition = p => byId(p).endsWith('-dual')?'dual':'standard';
-  // pocket-retro-catalogue-ratings-v1: same figures for every colour of an edition.
-  function catalogueRating(dual){
-    const score=dual?'5.0':'4.8', count=dual?'104':'47';
-    const a11y=dual?'5 out of 5 stars based on 104 ratings':'4.8 out of 5 stars based on 47 ratings';
-    return `<div class="pr-catalogue-rating" role="img" aria-label="${a11y}"><span class="pr-catalogue-rating-stars${dual?'':' pr-catalogue-rating-stars-standard'}" aria-hidden="true">★★★★★</span><strong>${score}</strong><span>(${count})</span></div>`;
+  function catalogueRating({score, count, unit = 'ratings'}) {
+    return `<div class="pr-catalogue-rating" role="img" aria-label="${score} out of 5 stars based on ${count} ${unit}"><span class="pr-catalogue-rating-stars" aria-hidden="true">★★★★★</span><strong>${score}</strong><span>(${count})</span></div>`;
   }
-  const selectedEdition = new Map();
   function info(p,extra=0) {
     const original=p.original_price_cents;
     const noBox=Boolean(p?.no_box===true||Number(p?.no_box)===1);
@@ -39,13 +21,21 @@ import { isBestSeller } from './catalogue.js?v=round-prices-1';
     const v=info(p,extra);
     return `<span class="pr-holiday-price">${v.original?`<s aria-label="Original price ${money(v.original)}">${money(v.original)}</s>`:''}<strong>${money(v.price)} CAD</strong>${v.percent?`<span class="pr-holiday-discount">${v.percent}% OFF</span>`:''}${v.noBox?'<span class="pr-no-box-tag">NO BOX · EXTRA 10% OFF</span>':''}</span>`;
   }
-  function productCard(p,c,hasStandard,hasDual) {
-    const stock=Number(p.stock)||0, sold=stock<=0;
-    const best=isBestSeller(edition(p),c);
-    const toggles=hasStandard&&hasDual?
-      `<div class="pr-card-editions" role="group" aria-label="Select RAM edition for ${safe(c)}"><button type="button" data-colour="${c}" data-card-edition="standard" aria-pressed="${edition(p)==='standard'}">Single RAM</button><button type="button" data-colour="${c}" data-card-edition="dual" aria-pressed="${edition(p)==='dual'}">Dual RAM</button></div>`:
-      `<div class="pr-card-editions pr-single-choice" role="group" aria-label="RAM edition"><span>${edition(p)==='dual'?'Dual RAM only':'Single RAM'}</span></div>`;
-    return `<article class="product pr-holiday-card" data-variant="${safe(p.id)}">${best?'<span class="pr-best-seller">Best Seller</span>':''}${info(p).noBox?'<span class="pr-condition-badge">No Box</span>':''}<img src="${safe(safeImage(p.image))}" alt="${safe(p.name)}" loading="lazy"><h3>${safe(COLOURS.find(x=>x[0]===c)?.[1]||p.name)}</h3>${catalogueRating(edition(p)==='dual')}<p class="pr-card-desc">${edition(p)==='dual'?'Dual RAM · ArkOS 2.0 · 64GB':'Single RAM · 15,000+ games · 16GB'}</p><div class="price">${priceHTML(p)}</div><span class="stock ${sold?'sold':''}">${sold?'SOLD OUT':stock+' AVAILABLE'}</span>${toggles}<button class="primary" type="button" data-add="${safe(p.id)}" ${sold?'disabled':''}>${sold?'SOLD OUT':'Add to Cart'}</button></article>`;
+  function productCard(key, colour, product) {
+    const edition = editions[key];
+    const name = edition.name + ' · ' + colours[colour][0];
+    const stock = Number(product?.stock) || 0;
+    const image = localConsoleImage(key, colour);
+    const badge = colour === 'orange' ? '<span class="pr-best-seller pr-dual-only">Dual RAM only</span>' :
+      isBestSeller(key, colour) ? '<span class="pr-best-seller">Best Seller</span>' : '';
+    return `<article class="product pr-holiday-card" data-console-colour="${colour}" data-console-edition="${key}" data-variant="${safe(product?.id)}">
+      ${badge}${product && info(product).noBox ? '<span class="pr-condition-badge">No Box</span>' : ''}
+      <img src="${image}" alt="${safe(name)}" loading="lazy"><h3>${safe(name)}</h3>${catalogueRating(edition.rating)}
+      <p class="pr-card-desc">${edition.specs.ram}</p><div class="price">${priceHTML(product || {price_cents: edition.price})}</div>
+      <span class="stock ${stock ? '' : 'sold'}">${stock ? stock + ' AVAILABLE' : 'Restock in progress'}</span>
+      <a href="/consoles?edition=${key}&amp;colour=${colour}#pr-edition-shop">View options</a>
+      ${stock ? `<button class="primary" type="button" data-add="${safe(product.id)}">Add to Cart</button>` : ''}
+    </article>`;
   }
   function accessoryCard(p){
     const stock=Number(p.stock)||0,sold=stock<=0;
@@ -53,25 +43,18 @@ import { isBestSeller } from './catalogue.js?v=round-prices-1';
   }
   function renderGroupedShop(){
     if(typeof products==='undefined'||!Array.isArray(products)||!document.getElementById('products'))return;
-    const byColour=new Map();
-    for(const p of products){
-      const c=colour(p);if(!c)continue;
-      if(!byColour.has(c))byColour.set(c,{});
-      byColour.get(c)[edition(p)]=p;
+    const byCombination = new Map();
+    for (const product of products) {
+      const variant = legacyConsoleVariant(product.id);
+      if (variant && supportsConsoleColour(variant.edition, variant.colour)) {
+        byCombination.set(variant.edition + ':' + variant.colour, product);
+      }
     }
-    const cards=[];
-    for(const [c] of COLOURS){
-      const variant=byColour.get(c);if(!variant)continue;
-      const selected=selectedEdition.get(c)||(variant.standard?'standard':'dual');
-      if(!variant[selected])selectedEdition.set(c,variant.standard?'standard':'dual');
-      const current=variant[selectedEdition.get(c)||selected] || variant.standard || variant.dual;
-      cards.push(productCard(current,c,Boolean(variant.standard),Boolean(variant.dual)));
-    }
-    for(const p of products)if(!isConsole(p))cards.push(accessoryCard(p));
-    const grid=document.getElementById('products');grid.innerHTML=cards.join('');
-    grid.querySelectorAll('[data-card-edition]').forEach(b=>b.addEventListener('click',()=>{
-      selectedEdition.set(b.dataset.colour,b.dataset.cardEdition);renderGroupedShop();
-    }));
+    const cards = Object.entries(editions).flatMap(([key, edition]) =>
+      edition.colours.map(colour => productCard(key, colour, byCombination.get(key + ':' + colour))));
+    for (const product of products) if (!legacyConsoleVariant(product.id)) cards.push(accessoryCard(product));
+    const grid = document.getElementById('products');
+    grid.innerHTML = cards.join('');
     grid.querySelectorAll('[data-add]').forEach(button=>button.addEventListener('click',()=>{
       const p=products.find(x=>x.id===button.dataset.add);
       if(!p||typeof cart==='undefined'||typeof renderCart!=='function')return;

@@ -210,8 +210,11 @@ export async function onRequestPost({ request, env }) {
       operation = "cartDiscountCodesUpdate";
       variables.discountCodes = code.trim() ? [code.trim()] : [];
     } else {
-      if (!current.lines.some(line => line.id === lineId && line.quantity === expectedQuantity))
+      const line = current.lines.find(item => item.id === lineId && item.quantity === expectedQuantity);
+      if (!line)
         return reply(config, cart, { error: "This item has changed. Review your cart and try again.", status: 409 });
+      if (action === "update" && quantity > line.quantity && line.edition && !line.colour)
+        return reply(config, cart, { error: "This edition does not support the selected colour.", status: 409 });
       operation = action === "remove" ? "cartLinesRemove" : "cartLinesUpdate";
       if (action === "remove") variables.lineIds = [lineId];
       else variables.lines = [{ id: lineId, quantity }];

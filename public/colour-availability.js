@@ -1,0 +1,65 @@
+import { colours, editions, money, supportsConsoleColour } from './catalogue.js?v=availability-1';
+
+const container = document.getElementById('pr-colour-availability');
+if (container) {
+  const columns = Object.entries(editions);
+  container.innerHTML = `
+    <section class="pr-availability" aria-labelledby="pr-availability-title">
+      <h3 id="pr-availability-title">Colour &amp; Edition Availability</h3>
+      <p>Find your favourite colour and see which console editions support it.</p>
+      <div class="pr-availability-scroll" tabindex="0" role="region" aria-labelledby="pr-availability-title">
+        <table aria-labelledby="pr-availability-title" aria-describedby="pr-availability-note">
+          <thead><tr><th scope="col">Colour</th>${columns.map(([key, edition]) =>
+            `<th scope="col" data-edition-column="${key}">${edition.name}<small>${money(edition.price)}</small></th>`).join('')}</tr></thead>
+          <tbody>${Object.entries(colours).map(([colour, [name, swatch]]) =>
+            `<tr><th scope="row"><span class="pr-availability-swatch" style="--swatch:${swatch}" aria-hidden="true"></span>${name}</th>${columns.map(([key]) => {
+              const supported = supportsConsoleColour(key, colour);
+              return `<td data-edition-column="${key}"><span class="pr-availability-sr">${supported ? 'Supported' : 'Unsupported'}</span><span aria-hidden="true" class="${supported ? 'pr-availability-yes' : 'pr-availability-no'}">${supported ? '✓' : '×'}</span></td>`;
+            }).join('')}</tr>`).join('')}</tbody>
+          <tfoot><tr><th scope="row">Total</th>${columns.map(([key, edition]) =>
+            `<td data-edition-column="${key}">${edition.colours.length} colours</td>`).join('')}</tr></tfoot>
+        </table>
+      </div>
+      <p id="pr-availability-note">Colour availability varies by edition. This table shows supported colour options, not current stock levels. Please refer to individual product listings for live availability.</p>
+    </section>`;
+}
+
+if (container) {
+  const comparisonRows = [
+    ['Price', edition => money(edition.price)],
+    ['RAM-chip configuration', edition => edition.specs.ram],
+    ['Chipset', edition => edition.specs.chipset],
+    ['Operating system / firmware', edition => edition.specs.firmware],
+    ['Retro gaming support', edition => edition.specs.retro],
+    ['PSP emulation', edition => edition.specs.psp],
+    ['Customization capabilities', edition => edition.specs.customization],
+    ['Available colours', edition => edition.colours.length + ' colours'],
+    ['Recommended for', edition => edition.specs.audience],
+  ];
+  const columns = Object.entries(editions);
+  container.insertAdjacentHTML('beforeend', `
+    <section class="pr-availability pr-models" aria-labelledby="pr-models-title">
+      <h3 id="pr-models-title">Differences in Models</h3>
+      <h4>Three editions. One timeless gaming experience.</h4>
+      <p>Whether you're rediscovering your childhood favourites or looking for a more advanced retro gaming experience, there's a Pocket Retro edition for you.</p>
+      <div class="pr-model-cards">${columns.map(([key, edition]) => `
+        <article class="pr-model-card" data-model="${key}">
+          <span class="pr-model-badge">${edition.modelBadge}</span>
+          <h4>${edition.name}</h4>
+          <strong>${edition.subtitle}</strong>
+          <p>${edition.description}</p>
+          <ul><li>${edition.specs.ram}</li><li>${edition.specs.customization}</li><li>${edition.colours.length} colours</li></ul>
+          <strong>${money(edition.price)}</strong>
+          <a class="primary" href="/consoles?edition=${key}#pr-edition-shop" aria-label="Explore ${edition.name}">Explore Edition</a>
+        </article>`).join('')}</div>
+      <div class="pr-availability-scroll" tabindex="0" role="region" aria-label="Technical model comparison">
+        <table class="pr-model-specs" aria-label="Technical model comparison" aria-describedby="pr-models-note">
+          <thead><tr><th scope="col">Specification</th>${columns.map(([key, edition]) =>
+            `<th scope="col" data-edition-column="${key}">${edition.name}</th>`).join('')}</tr></thead>
+          <tbody>${comparisonRows.map(([title, value]) => `<tr><th scope="row">${title}</th>${columns.map(([key, edition]) =>
+            `<td data-edition-column="${key}">${value(edition)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      </div>
+      <p id="pr-models-note">Emulation performance varies by game, emulator settings and hardware configuration.</p>
+    </section>`);
+}

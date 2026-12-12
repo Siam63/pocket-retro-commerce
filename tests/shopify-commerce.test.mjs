@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { colours, consoleImage } from "../public/catalogue.js";
+import { colours, consoleImage, legacyConsoleVariant, supportsConsoleColour } from "../public/catalogue.js";
 import { onRequestGet as getProducts } from "../functions/_shopify-products.js";
 import { onRequestGet as getCart, onRequestPost as postCart } from "../functions/api/cart.js";
 
@@ -307,4 +307,50 @@ test("US buyer identity reaches Shopify and cart can recover after an upstream o
   assert.equal((await recovered.json()).cart.country,"US");
   assert.equal((await postCart({env,request:browserRequest("country",{country:"GB"})})).status,400);
   assert.equal(fetch.mock.callCount(),3);
+});
+
+test("Shopify excludes and rejects all 18 unsupported edition-colour combinations", async t => {
+  const nodes = structuredClone(catalogueNodes);
+  const unsupportedIds = [];
+  const extraColours = Object.keys(colours).filter(key => !["black", "white", "purple"].includes(key));
+  for (const index of [0, 1]) {
+    for (const colour of extraColours) {
+      const id = 150 + unsupportedIds.length;
+      unsupportedIds.push(variantId(id));
+      nodes[index].variants.nodes.push(fixtureVariant(id, colours[colour][0], permitted[index][2]));
+    }
+  }
+  const mocked = t.mock.method(globalThis, "fetch", async (_url, options) => {
+    assert.match(JSON.parse(options.body).query, /\bnodes\b/);
+    return Response.json({ data: { nodes: [...nodes, bundle] } });
+  });
+  const response = await getProducts({ request: new Request(origin + "/api/products"), env });
+  const products = (await response.json()).products;
+  assert.equal(products.filter(p => p.edition).length, 18);
+  assert.deepEqual(products.filter(p => p.colour === "orange").map(p => p.edition), ["dual"]);
+  for (const variantId of unsupportedIds) {
+    assert.equal((await postCart({ request: browserRequest("add", { variantId }, false), env })).status, 409);
+  }
+  assert.equal(mocked.mock.callCount(), 19);
+});
+
+test("legacy mappings preserve separate Lite, Standard and Dual RAM product IDs", () => {
+  for (const [edition, keys] of permitted) {
+    for (const colour of Object.keys(colours)) {
+      const variant = legacyConsoleVariant(colour + "-" + edition);
+      assert.deepEqual(variant, { edition, colour });
+      assert.equal(supportsConsoleColour(variant.edition, variant.colour), keys.split(" ").includes(colour));
+    }
+  }
+  assert.deepEqual(legacyConsoleVariant("tblack"), { edition: "standard", colour: "black" });
+  assert.equal(legacyConsoleVariant("silicone-case"), null);
+});
+
+test("an unsupported console already in a cart cannot have its quantity increased", async t => {
+  const orange = fixtureVariant(151, "Solar Orange", "55.00");
+  const mocked = t.mock.method(globalThis, "fetch", async () => Response.json({data:{cart:cartFixture({variant:orange})}}));
+  const response = await postCart({request:browserRequest("update",{lineId,quantity:2,expectedQuantity:1}),env});
+  assert.equal(response.status,409);
+  assert.match((await response.json()).error,/does not support/);
+  assert.equal(mocked.mock.callCount(),1);
 });

@@ -85,7 +85,7 @@ CJ accessories are on hold. Use only the lite, standard and dual entries in prod
 
 ## Staged storefront release
 
-The default storefront uses the existing D1 catalogue, checkout, PayPal and Interac handlers. The public selector shows only two editions: Dual RAM (12 colours) and Single RAM (Black, Purple and White). The Lite product remains in the Shopify draft catalogue but is intentionally hidden from the public edition selector to avoid confusing buyers. Products outside that matrix can remain available as explicitly labelled legacy stock. Prices and stock for legacy transactions come from D1. The release preserves the production DB binding and does not migrate orders, referrals or vouchers.
+The public catalogue lists three distinct R36S editions. Lite and Standard each use a Single RAM configuration with three supported colours. Dual RAM offers all 12 colours. The [central catalogue](public/catalogue.js) defines supported combinations, editorial specifications and display prices, while Shopify retains its existing product and variant mappings. Supported colours describe the lineup independently of current stock.
 
 Set `SHOPIFY_STOREFRONT_ENABLED=true` only in a controlled Preview when validating the alternate Shopify storefront. Leave `SHOPIFY_CART_ENABLED` and `SHOPIFY_PURCHASING_ENABLED` off until the applicable acceptance checks pass. The production storefront remains in legacy mode when the storefront switch is unset. Reconcile payment and reservation records before later disabling legacy checkout. The existing legacy endpoints are preserved in this staged release.
 

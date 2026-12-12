@@ -16,21 +16,45 @@ export const colours = {
 const core = ['black', 'white', 'purple'];
 export const editions = {
   lite: {
+    modelBadge: 'ESSENTIAL', subtitle: 'Simple. Affordable. Nostalgic.',
+    description: 'Designed for casual gamers who want to jump straight into retro gaming. Our most affordable and straightforward handheld gaming experience.',
+    specs: { ram: 'Single RAM (one chip)', chipset: 'Not specified', firmware: 'Preconfigured firmware', retro: 'Classic retro gaming', psp: 'Not supported', customization: 'Basic configuration', audience: 'Casual gamers and first-time handheld owners' },
     name: 'Lite Edition', position: 'Affordable', price: 5000, colours: core,
     rating: { score: '4.9', count: 83, unit: 'reviews' }, bestSeller: 'black',
     features: ['3.5-inch display', 'HDMI output', 'No PSP or N64 support'],
   },
   standard: {
+    modelBadge: 'ENHANCED', subtitle: 'More power. More possibilities.',
+    description: 'Powered by the RK3326 chipset and configured with ArkOS, the Standard Edition delivers a versatile retro gaming experience with expanded customization and support for compatible PSP titles.',
+    specs: { ram: 'Single RAM (one chip)', chipset: 'RK3326', firmware: 'ArkOS (version varies by configuration)', retro: 'Classic retro gaming', psp: 'Compatible titles', customization: 'Expanded customization', audience: 'Gaming enthusiasts' },
     name: 'Standard Edition', position: 'Best Value', badge: 'Fan Favourite!', price: 5500, colours: core,
     rating: { score: '4.8', count: 47 }, bestSeller: 'purple',
     features: ['RK3326 chipset', 'ArkOS firmware', 'PSP emulation support'],
   },
   dual: {
+    modelBadge: 'FLAGSHIP', subtitle: 'The ultimate Pocket Retro experience.',
+    description: 'Our highest-tier R36S configuration pairs two RAM chips with ArkOS 2.0 and the widest selection of colours.',
+    specs: { ram: 'Dual RAM (two chips)', chipset: 'Not specified', firmware: 'ArkOS 2.0', retro: 'Classic retro gaming', psp: 'Compatibility varies by title', customization: 'Advanced customization', audience: 'Dedicated retro gaming enthusiasts' },
     name: 'Dual RAM Edition', position: 'Baller Edition', price: 6500, colours: Object.keys(colours),
     rating: { score: '5.0', count: 104 }, bestSeller: 'blue',
     features: ['V30 motherboard', 'Two RAM chips', 'ArkOS 2.0'],
   },
 };
+
+export const editionHeadline = 'Three editions. Your favourite colour.';
+export const editionSummary = 'Lite and Standard are distinct Single RAM editions offered in Black, White and Purple. The flagship Dual RAM Edition comes in all 12 colours.';
+
+export function supportsConsoleColour(edition, colour) {
+  return Object.hasOwn(editions, edition) && editions[edition].colours.includes(colour);
+}
+
+export function legacyConsoleVariant(id) {
+  if (typeof id !== 'string') return null;
+  const match = /^(.*?)(?:-(lite|standard|dual))?$/.exec(id);
+  if (!match) return null;
+  const colour = match[1] === 'tblack' ? 'black' : match[1];
+  return Object.hasOwn(colours, colour) ? { edition: match[2] || 'standard', colour } : null;
+}
 
 export const exteriorReferenceDisclaimer = 'Images show exterior colour references. Internal RAM-chip configuration depends on the edition you select. Game libraries can vary by supplied card.';
 

@@ -1,6 +1,6 @@
 import { showProductPhoto } from '../product-photo.js?v=no-photo-caption-1';
 import { accessories, imageURL, money } from '../catalogue.js?v=round-prices-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=no-photo-caption-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=three-editions-1';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=no-photo-caption-1';
 import { installPages } from './pages.js?v=shared-console-1';
 

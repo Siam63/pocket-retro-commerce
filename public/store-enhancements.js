@@ -11,7 +11,7 @@
    bar.setAttribute('aria-label','Pocket Retro offers and updates');
    const items=[
      ['Restock in progress · Ask about availability','/contact?inquiry=restock'],
-     ['Explore Dual RAM and Single RAM','#pr-edition-shop'],
+     ['Explore all three editions','#pr-edition-shop'],
      ['Canadian free-shipping threshold: $100 CAD','#shipping']
    ];
    const track=E('div','pr-announcement-track');
