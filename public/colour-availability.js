@@ -1,9 +1,9 @@
-import { colours, editions, money, supportsConsoleColour } from './catalogue.js?v=availability-1';
+import { colours, editions, money, supportsConsoleColour } from './catalogue.js?v=compare-page-1';
 
-const container = document.getElementById('pr-colour-availability');
-if (container) {
+const container = document.getElementById('pr-compare-page');
+if (container && location.pathname.replace(/\/$/, '') === '/compare-editions') {
   const columns = Object.entries(editions);
-  container.innerHTML = `
+  const availability = `
     <section class="pr-availability" aria-labelledby="pr-availability-title">
       <h3 id="pr-availability-title">Colour &amp; Edition Availability</h3>
       <p>Find your favourite colour and see which console editions support it.</p>
@@ -22,9 +22,6 @@ if (container) {
       </div>
       <p id="pr-availability-note">Colour availability varies by edition. This table shows supported colour options, not current stock levels. Please refer to individual product listings for live availability.</p>
     </section>`;
-}
-
-if (container) {
   const comparisonRows = [
     ['Price', edition => money(edition.price)],
     ['RAM-chip configuration', edition => edition.specs.ram],
@@ -36,8 +33,8 @@ if (container) {
     ['Available colours', edition => edition.colours.length + ' colours'],
     ['Recommended for', edition => edition.specs.audience],
   ];
-  const columns = Object.entries(editions);
-  container.insertAdjacentHTML('beforeend', `
+  container.innerHTML = `
+    <div class="pr-compare-heading"><p>Compare Editions</p><h1 id="pr-compare-title">Find Your Perfect Console.</h1></div>
     <section class="pr-availability pr-models" aria-labelledby="pr-models-title">
       <h3 id="pr-models-title">Differences in Models</h3>
       <h4>Three editions. One timeless gaming experience.</h4>
@@ -61,5 +58,6 @@ if (container) {
         </table>
       </div>
       <p id="pr-models-note">Emulation performance varies by game, emulator settings and hardware configuration.</p>
-    </section>`);
+    </section>
+    ${availability}`;
 }
