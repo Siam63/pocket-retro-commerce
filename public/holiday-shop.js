@@ -26,7 +26,7 @@ import { consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.
     if (product && info(product).noBox) card.insertAdjacentHTML('afterbegin', '<span class="pr-condition-badge">No Box</span>');
     card.insertAdjacentHTML('beforeend', `
       <div class="price">${priceHTML(product || {price_cents: editions[key].price})}</div>
-      <span class="stock ${stock ? '' : 'sold'}">${stock ? stock + ' AVAILABLE' : 'Restock in progress'}</span>
+      <span class="stock ${stock ? '' : 'sold'}">${stock ? stock + ' AVAILABLE' : 'Checking availability…'}</span>
       ${stock ? `<button class="primary" type="button" data-add="${safe(product.id)}">Add to Cart</button>` : ''}`);
     return card;
   }

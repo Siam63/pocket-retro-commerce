@@ -63,7 +63,7 @@ import { isBestSeller } from './catalogue.js?v=edition-details-1';
     if(item.product){
       price.textContent=money(Number(item.product.price_cents));
       window.PRHoliday?.decorateGallery(price,item.product);
-      stock.textContent=Number(item.product.stock)>0?`${item.product.stock} available`:'Sold out';
+      stock.textContent=Number(item.product.stock)>0?`${item.product.stock} IN STOCK`:'Notify Me When Available';
       stock.dataset.sold=String(Number(item.product.stock)<=0);
     } else {price.textContent='';stock.textContent='';stock.dataset.sold='false';}
     const link=$('.pr-gallery-cta',gallery);

@@ -10,7 +10,7 @@
    const bar=E('aside','pr-announcements');bar.id='pr-announcements';
    bar.setAttribute('aria-label','Pocket Retro offers and updates');
    const items=[
-     ['Restock in progress · Ask about availability','/contact?inquiry=restock'],
+     ['Browse our consoles and accessories','/contact?inquiry=restock'],
      ['Explore all three editions','#pr-edition-shop'],
      ['Canadian free-shipping threshold: $100 CAD','#shipping']
    ];

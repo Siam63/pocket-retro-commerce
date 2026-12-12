@@ -6,14 +6,33 @@ import { onRequestGet as getShopifyProducts } from "../_shopify-products.js";
 
 export async function onRequestGet(context) {
   const { env } = context;
-  if (shopifyStorefrontEnabled(env)) return getShopifyProducts(context);
+  // Shopify may supply product data, but the owner edits stock in Cloudflare D1.
+  // Overlay quantities by edition/colour or accessory SKU without altering Shopify pricing.
+  if (shopifyStorefrontEnabled(env)) {
+    const shopify = await getShopifyProducts(context);
+    if (!shopify.ok || !env.DB) return shopify;
+    const catalogue = await shopify.json();
+    if (!Array.isArray(catalogue.products)) return json(catalogue);
+    await ensureHoliday2026(env.DB);
+    const saved = (await env.DB.prepare('SELECT id,stock,active FROM products').all()).results || [];
+    const stockById = new Map(saved.map(item => [item.id,item]));
+    const products = catalogue.products.map(item => {
+      const id = item.accessory || (item.edition && item.colour
+        ? item.edition === 'lite' ? item.colour + '-lite'
+          : item.edition === 'dual' ? item.colour + '-dual' : item.colour
+        : item.id);
+      const local = stockById.get(id) || (id === 'black' ? stockById.get('tblack') : null);
+      return {...item,stock:local?.active ? Math.max(0,Number(local.stock)||0) : 0};
+    });
+    return json({...catalogue,products,stock_source:'cloudflare-d1'});
+  }
   await ensureHoliday2026(env.DB);
   await cleanExpired(env.DB);
   const p = await env.DB.prepare(
-    "SELECT id,name,description,price_cents,CASE WHEN EXISTS (SELECT 1 FROM pr_store_settings WHERE key='store_paused' AND value='1') THEN 0 ELSE stock END AS stock,image,no_box,(SELECT list_cents FROM pr_manual_prices WHERE id=products.id) AS list_cents,(SELECT sale_cents FROM pr_manual_prices WHERE id=products.id) AS sale_cents FROM products WHERE active=1 ORDER BY sort_order",
+    "SELECT id,name,description,price_cents,stock,image,no_box,(SELECT list_cents FROM pr_manual_prices WHERE id=products.id) AS list_cents,(SELECT sale_cents FROM pr_manual_prices WHERE id=products.id) AS sale_cents FROM products WHERE active=1 ORDER BY sort_order",
   ).all();
   return json({ products: p.results.filter(row => {
     const variant = legacyConsoleVariant(row.id);
     return !variant || supportsConsoleColour(variant.edition, variant.colour);
-  }).map(row=>({...row,...holidayMeta(row),stock:0})), holiday_sale_active: holidayIsActive() });
+  }).map(row=>({...row,...holidayMeta(row)})), holiday_sale_active: holidayIsActive() });
 }

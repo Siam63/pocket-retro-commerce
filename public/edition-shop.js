@@ -94,10 +94,10 @@ import { colours, editions, editionHeadline, exteriorReferenceDisclaimer, isBest
       empty: $('#pr-ed-photo-empty'),
     });
     $('#pr-ed-dual-feature').hidden=!dual;
-    $('#pr-ed-stock').textContent='Restock in progress';
+    $('#pr-ed-stock').textContent='Checking availability…';
     $('#pr-ed-stock').dataset.available='false';
     $('#pr-ed-price').textContent=money(edition.price);
-    $('#pr-ed-message').textContent='Online ordering is paused. Ask us about availability.';
+    $('#pr-ed-message').textContent='Contact us with any ordering questions.';
 
   }
   function init() {

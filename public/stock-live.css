@@ -1,0 +1,22 @@
+/* Live stock labels, no stock-count fabrication. Checkout remains separately controlled. */
+#products .stock[hidden], #pr-ed-stock[hidden], .pr-stock-dialog[hidden]{display:none!important}
+#products .stock:not(.sold),#pr-ed-stock[data-available="true"]{color:#a6e9c5!important;font-weight:850!important;letter-spacing:.035em}
+#products .pr-live-notify{display:inline-flex;align-items:center;justify-content:center;min-height:42px;width:100%;margin:12px 0 0;padding:10px 15px;border-radius:11px;border:1px solid #72b9f3;background:linear-gradient(125deg,#123960,#174d81);color:#e6f4ff;font-size:13px;font-family:inherit;font-weight:800;line-height:1.35;cursor:pointer;transition:background .15s,border-color .15s}
+#products .pr-live-notify:hover{border-color:#a8d9ff;background:#225b92}
+#products .pr-live-notify:focus-visible{outline:2px solid #a5d4ff;outline-offset:3px}
+#pr-ed-stock[data-available="false"]{color:#87c7fa!important;font-size:14px;font-weight:800;letter-spacing:.015em}
+.pr-stock-dialog{position:fixed;inset:0;margin:auto;max-width:min(530px,calc(100vw - 26px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;padding:28px;border-radius:19px;border:1px solid #6397c6;background:linear-gradient(145deg,#102642,#091b32);color:#eff7ff;box-shadow:0 28px 80px #020b18d9}
+.pr-stock-dialog::backdrop{background:#030b17c9;backdrop-filter:blur(5px)}
+.pr-stock-dialog-close{position:absolute;right:14px;top:10px}
+.pr-stock-dialog-close button{border:0;background:transparent;color:#d5ebff;font-size:30px;cursor:pointer}
+.pr-stock-dialog-eyebrow{display:block;color:#85c9ff;font-weight:850;letter-spacing:.15em;font-size:11px;margin-bottom:8px}
+.pr-stock-dialog h2{margin:5px 0 14px;font-size:26px}
+.pr-stock-dialog p{font-size:14px;line-height:1.6;color:#c5d8ef}
+.pr-stock-dialog-item{font-weight:850!important;color:#fff!important}
+.pr-stock-dialog .pr-accessory-notify-form label{display:flex;flex-direction:column;gap:5px;font-weight:650;font-size:13px;margin:12px 0}
+.pr-stock-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pr-stock-dialog input{width:100%;box-sizing:border-box;min-width:0;padding:12px;border-radius:9px;border:1px solid #6d92b7;background:#071a30;color:#fff;font:inherit}
+.pr-stock-dialog input:focus-visible{outline:2px solid #8cc5fa;outline-offset:2px}
+.pr-stock-dialog .primary{margin-top:10px}
+.pr-stock-dialog-result:not(:empty){padding:10px 12px;border:1px solid #5d8ab2;border-radius:9px;background:#123252}
+@media(max-width:450px){.pr-stock-dialog{padding:24px 17px}.pr-stock-form-grid{grid-template-columns:1fr;gap:0}}

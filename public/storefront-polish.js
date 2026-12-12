@@ -115,8 +115,8 @@
     if(status)status.textContent=words.length && !visible && cards.length?'No products match your search in this category.':'';
     const desc=$('#shop .sectionhead p');
     if(desc)desc.textContent=st.filter==='accessories'
-      ?'Explore accessories and contact us for availability.'
-      :'Browse our catalogue. Online ordering is temporarily paused.';
+      ?'Explore our accessories and see live availability.'
+      :'Find your favourite console and check current availability.';
   }
   function decorateProducts() {
     installFilters();
@@ -124,7 +124,7 @@
       const btn=$('[data-add]',card);if(!btn)return;
       const p=currentProducts().find(x=>x.id===btn.dataset.add);if(!p)return;
       const label=$('.stock',card);
-      if(label){label.textContent='Ask about availability';label.classList.remove('sold')}
+      if(label){label.textContent=Number(p.stock)>0?Number(p.stock)+' IN STOCK':'Checking availability…';label.classList.toggle('sold',Number(p.stock)<=0)}
       btn.disabled=true;
       card.setAttribute('data-product-kind',device(p)?'consoles':'accessories');
     });
