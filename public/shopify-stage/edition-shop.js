@@ -1,7 +1,7 @@
 import { renderEditionRating } from '../edition-rating.js?v=edition-details-1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
 import { showProductPhoto } from '../product-photo.js?v=no-photo-caption-1';
-import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } from '../catalogue.js?v=round-prices-1';
+import { colours, editions, editionHeadline, editionSummary, exteriorReferenceDisclaimer, isBestSeller, money } from '../catalogue.js?v=three-editions-1';
 
 const $ = selector => document.querySelector(selector);
 let current = 'standard';
@@ -13,16 +13,16 @@ export function installEditionShop(add) {
   addToCart = add;
   const params = new URLSearchParams(location.search);
   const edition = params.get('edition'), requestedColour = params.get('colour');
-  if (Object.hasOwn(editions, edition) && editions[edition].colours.includes(requestedColour)) {
+  if (Object.hasOwn(editions, edition)) {
     current = edition;
-    colour = requestedColour;
+    colour = editions[edition].colours.includes(requestedColour) ? requestedColour : editions[edition].colours[0];
   }
   const section = document.createElement('section');
   section.id = 'pr-edition-shop';
   section.className = 'pr-edition-shop';
   section.innerHTML = `
-    <div class="pr-ed-head"><span>CHOOSE YOUR R36S</span><h2>Three editions. Your favourite colour.</h2>
-    <p>Choose an edition and explore its colours.</p></div>
+    <div class="pr-ed-head"><span>CHOOSE YOUR R36S</span><h2>${editionHeadline}</h2>
+    <p>${editionSummary}</p></div>
     <div class="pr-ed-tabs" role="group" aria-label="R36S edition">
       ${Object.entries(editions).map(([id, edition]) => `
         <button type="button" data-edition="${id}" aria-pressed="false"><strong>${edition.name}</strong>
@@ -58,21 +58,15 @@ export function installEditionShop(add) {
         </div>
         <p class="pr-dual-explainer__note">The supplier advertises a V30 motherboard for this edition. The board shown above illustrates chip placement.</p>
       </div>
-    <h3 class="pr-ed-comparison-heading">Compare R36S editions</h3>
-    <div class="pr-ed-comparison">
-      ${Object.values(editions).map(edition => `<div><strong>${edition.name}</strong>
-        <ul>${edition.features.map(feature => `<li>${feature}</li>`).join('')}<li>${edition.colours.length} colours</li></ul></div>`).join('')}
-    </div>
     <p class="pr-ed-disclaimer">Storage capacity and any included game licences are pending verification.</p>`;
-  $('#shop').before(section);
+  $('#pr-colour-availability').after(section);
   section.querySelectorAll('[data-edition]').forEach(button => {
     button.addEventListener('click', () => selectEdition(button.dataset.edition));
   });
   $('#pr-ed-add').addEventListener('click', async () => {
     const product = selected();
     if (!product || $('#pr-ed-add').disabled) return;
-    $('#pr-ed-add').hidden = !catalogue.cartEnabled;
-  $('#pr-ed-add').disabled = true;
+    $('#pr-ed-add').disabled = true;
     const bundle = $('#pr-ed-bundle').checked ? availableBundle() : undefined;
     const result = await addToCart(product, bundle);
     renderSelection();
@@ -145,6 +139,12 @@ function renderSelection() {
   updateRestockNotify($('[data-restock-signup]'), { edition: current, colour,
     label: edition.name + ' · ' + label, source: 'shopify',
     hidden: Boolean(product?.available && catalogue.cartEnabled && catalogue.purchasingEnabled) });
+  if (colour === 'orange') {
+    const badge = document.createElement('span');
+    badge.className = 'pr-best-seller pr-dual-only';
+    badge.textContent = 'Dual RAM only';
+    $('#pr-ed-title').append(badge);
+  }
   $('#pr-ed-specs').textContent = edition.features.join(' · ');
   renderEditionRating($('#pr-ed-rating'), edition.rating);
   const dual = current === 'dual';

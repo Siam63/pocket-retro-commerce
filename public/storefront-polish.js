@@ -103,8 +103,8 @@
     cards.forEach(card=>{
       const id=$('[data-add]',card)?.dataset.add;
       const p=currentProducts().find(x=>x.id===id);
-      const searchable=String(p?.name||'').toLowerCase()+' '+String(p?.description||'').toLowerCase();
-      card.hidden=Boolean(p && (device(p)?'consoles':'accessories')!==st.filter) || words.some(word=>!searchable.includes(word));
+      const searchable=String(card.querySelector('h3')?.textContent||p?.name||'').toLowerCase()+' '+String(p?.description||'').toLowerCase();
+      card.hidden=Boolean((card.dataset.consoleColour ? 'consoles' : p && device(p) ? 'consoles' : 'accessories')!==st.filter) || words.some(word=>!searchable.includes(word));
       if(!card.hidden)visible++;
     });
     const status=$('#pr-search-status');

@@ -1,7 +1,7 @@
 import { renderEditionRating } from './edition-rating.js?v=edition-details-1';
 import { restockNotify, updateRestockNotify } from './restock-notify.js?v=2';
 import { showProductPhoto } from './product-photo.js?v=no-photo-caption-1';
-import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } from "./catalogue.js?v=two-edition-lineup-1";
+import { colours, editions, editionHeadline, editionSummary, exteriorReferenceDisclaimer, isBestSeller, money } from "./catalogue.js?v=three-editions-1";
 
 (() => {
   'use strict';
@@ -12,11 +12,9 @@ import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } f
     if (text !== undefined) el.textContent = text;
     return el;
   };
-  const offeredEditions = { dual: editions.dual, standard: editions.standard };
-  const editionLabel = key => key === 'standard' ? 'Single RAM Edition' : editions[key].name;
   const state = {edition:'dual',colour:'black'};
   function choose(edition,colour) {
-    if (!Object.hasOwn(offeredEditions, edition)) return;
+    if (!Object.hasOwn(editions, edition)) return;
     state.edition = edition;
     const supported = editions[edition].colours;
     state.colour = supported.includes(colour) ? colour : supported[0];
@@ -27,11 +25,11 @@ import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } f
     const section = create('section','pr-edition-shop');
     section.id = 'pr-edition-shop';
     section.innerHTML = `
-      <div class="pr-ed-head"><span>CHOOSE YOUR R36S</span><h2>Two editions. Your favourite colour.</h2>
-      <p>Dual RAM offers 12 colours. Single RAM comes in Black, Purple and White. Browse both editions and request a restock alert.</p></div>
+      <div class="pr-ed-head"><span>CHOOSE YOUR R36S</span><h2>${editionHeadline}</h2>
+      <p>${editionSummary}</p></div>
       <div class="pr-ed-tabs" role="group" aria-label="R36S edition">
-        ${Object.entries(offeredEditions).map(([key,edition]) => `<button type="button" data-edition="${key}" aria-pressed="${key === state.edition}">
-          <strong>${editionLabel(key)}</strong>${edition.position ? `<span class="pr-ed-position">${edition.position}</span>` : ""}${edition.badge ? `<span class="pr-ed-fan-favourite">${edition.badge}</span>` : ""}<em>${money(edition.price)}</em>
+        ${Object.entries(editions).map(([key,edition]) => `<button type="button" data-edition="${key}" aria-pressed="${key === state.edition}">
+          <strong>${edition.name}</strong>${edition.position ? `<span class="pr-ed-position">${edition.position}</span>` : ""}${edition.badge ? `<span class="pr-ed-fan-favourite">${edition.badge}</span>` : ""}<em>${money(edition.price)}</em>
         </button>`).join("")}
       </div>
       <div class="pr-ed-layout">
@@ -58,7 +56,7 @@ import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } f
         </div>
         <p class="pr-dual-explainer__note">Dual RAM describes the two RAM chips fitted to the motherboard, not two removable memory-card slots. Confirm the exact supplied hardware on arrival.</p>
       </div>`;
-    ($('#colours') || $('#shop')).before(section);
+    $('#pr-colour-availability').after(section);
     section.querySelectorAll('[data-edition]').forEach(button => {
       button.addEventListener('click', () => choose(button.dataset.edition,state.colour));
     });
@@ -84,12 +82,18 @@ import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } f
     const [label]=colours[state.colour];
     $('#pr-ed-colour').textContent=label;
     updateRestockNotify($('[data-restock-signup]'), { edition: state.edition, colour: state.colour,
-      label: editionLabel(state.edition) + ' · ' + label, source: 'catalogue' });
-    $('#pr-ed-kicker').textContent=editionLabel(state.edition).toUpperCase();
-    $('#pr-ed-tag').textContent=editionLabel(state.edition).toUpperCase();
-    $('#pr-ed-title').textContent=editionLabel(state.edition)+' · '+label;
+      label: edition.name + ' · ' + label, source: 'catalogue' });
+    $('#pr-ed-kicker').textContent=edition.name.toUpperCase();
+    $('#pr-ed-tag').textContent=edition.name.toUpperCase();
+    $('#pr-ed-title').textContent=edition.name+' · '+label;
     renderEditionRating($('#pr-ed-rating'),edition.rating);
     if(isBestSeller(state.edition,state.colour))$('#pr-ed-title').append(create('span','pr-best-seller','Best Seller'));
+    if (state.colour === 'orange') {
+      const badge = document.createElement('span');
+      badge.className = 'pr-best-seller pr-dual-only';
+      badge.textContent = 'Dual RAM only';
+      $('#pr-ed-title').append(badge);
+    }
     $('#pr-ed-specs').textContent=edition.features.join(' · ');
     showProductPhoto($('#pr-ed-image'), {
       edition: state.edition, colour: state.colour, sizes: '(max-width: 760px) 85vw, 43vw',
@@ -105,15 +109,17 @@ import { colours, editions, exteriorReferenceDisclaimer, isBestSeller, money } f
   function init() {
     const params = new URLSearchParams(location.search);
     const edition = params.get('edition'), colour = params.get('colour');
-    if (Object.hasOwn(offeredEditions, edition) && offeredEditions[edition].colours.includes(colour)) {
+    if (Object.hasOwn(editions, edition) ) {
       state.edition = edition;
-      state.colour = colour;
+      state.colour = editions[edition].colours.includes(colour) ? colour : editions[edition].colours[0];
     }
     install();render();
     window.addEventListener('pr:select-colour',event=>{
       const colour=event.detail?.colour;
       if (!Object.hasOwn(colours,colour||'')) return;
-      choose(editions[state.edition].colours.includes(colour)?state.edition:'dual',colour);
+      const requested = event.detail?.edition;
+      const target = Object.hasOwn(editions, requested) ? requested : state.edition;
+      choose(editions[target].colours.includes(colour) ? target : 'dual', colour);
     });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
