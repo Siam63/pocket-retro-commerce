@@ -46,7 +46,7 @@
     {
       id: 'accessories', title: 'Accessories & Savings', note: 'Bundles, add-ons and special offers',
       entries: [
-        ['Do you offer accessory bundle deals?', 'Yes. With an eligible console purchase, you can add the carrying-case-and-two-screen-protector set for $10 CAD extra, saving $4.99 compared with its $14.99 individual price. The offer depends on availability.', '/consoles', 'View editions'],
+        ['Do you offer accessory bundle deals?', 'Yes. With an eligible console purchase, you can add the carrying-case-and-two-screen-protector set for $10 CAD extra, saving $5.00 compared with its $15.00 individual price. The offer depends on availability.', '/consoles', 'View editions'],
         ['What does the No Box discount mean?', 'Selected consoles labeled No Box qualify for an extra 10% discount because they are supplied without their original retail packaging. This is a product-specific offer, not a shipping or checkout option.'],
         ['How does the $5 referral reward work?', 'Refer a friend to Pocket Retro. After their qualifying purchase is completed and verified, you can claim a single-use $5 CAD voucher for a future purchase. Contact us about an existing voucher while ordering is paused.', '/shipping-returns', 'Referral information'],
         ['Can I buy accessories without purchasing a console?', 'You can browse cases, screen protectors and SD card readers now. Ask us about availability while ordering is paused.', '/consoles', 'Browse accessories'],

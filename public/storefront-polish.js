@@ -170,7 +170,7 @@
       if(p.id==='bundle')caseQty+=qty;
     }
     const bundlePrice=items.find(x=>x.p.id==='bundle')?.p.price_cents;
-    const bundle=Number(bundlePrice)===1499?Math.min(deviceUnits,caseQty)*499:0;
+    const bundle=Number(bundlePrice)===1500?Math.min(deviceUnits,caseQty)*500:0;
     const subtotal=Math.max(0,gross-bundle-noBox);
     const form=$('#orderForm'),country=form?.elements.country?.value||'CA';
     const selectedCountry=country==='OTHER'?form?.elements.other_country?.value?.toUpperCase()||'INT':country;

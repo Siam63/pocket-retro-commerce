@@ -109,7 +109,7 @@ export async function onRequestPost({ request, env }) {
               "promo:device-accessory-bundle",
               "R36S + accessories bundle savings",
               promo.bundleQty,
-              -499,
+              -500,
               id,
             ),
           ]

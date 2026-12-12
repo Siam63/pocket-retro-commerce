@@ -16,8 +16,8 @@ export function isEligibleDevice(product) {
 export function calculateBundleOffer(chosen) {
   const accessory = chosen.find(p=>p.id==='bundle');
   // The base accessory set is $15, so the promotional add-on is exactly $10.
-  if (!accessory || Number(accessory.price_cents)!==1499) return {quantity:0,discount_cents:0};
+  if (!accessory || Number(accessory.price_cents)!==1500) return {quantity:0,discount_cents:0};
   const deviceUnits = chosen.filter(isEligibleDevice).reduce((n,p)=>n+Number(p.qty||0),0);
   const quantity=Math.min(deviceUnits,Number(accessory.qty||0));
-  return {quantity,discount_cents:quantity*499};
+  return {quantity,discount_cents:quantity*500};
 }
