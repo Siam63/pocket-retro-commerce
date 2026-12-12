@@ -18,7 +18,7 @@
 .pr-availability-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pr-availability #pr-availability-note { margin: 12px 0 0; font-size: .8rem; }
 .pr-dual-only.pr-best-seller { background: #145b96; box-shadow: 0 7px 18px #052d5080; }
-html[data-pr-active-route="accessories"] :is(#pr-colour-availability,#pr-edition-shop) { display: none; }
+html[data-pr-active-route="accessories"] #pr-edition-shop { display: none; }
 
 .pr-models > h4 { margin: 0 0 8px; color: #d3e8ff; font-size: clamp(1rem, 2.2vw, 1.25rem); }
 .pr-model-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
@@ -31,3 +31,12 @@ html[data-pr-active-route="accessories"] :is(#pr-colour-availability,#pr-edition
 .pr-model-specs td { overflow-wrap: anywhere; }
 .pr-models #pr-models-note { margin: 12px 0 0; }
 @media (max-width: 660px) { .pr-model-cards { grid-template-columns: 1fr; } }
+
+
+#pr-compare-page:empty { display: none; }
+body:has(#pr-compare-page:not(:empty)) > :is(.pr-restock-banner, #pr-holiday-banner) { display: none; }
+.pr-compare-heading { margin: 24px 0; }
+.pr-compare-heading p { margin: 0 0 6px; color: #a2dbff; font-weight: 750; }
+.pr-compare-heading h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); }
+.pr-compare-cta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; }
+.pr-compare-cta .primary { padding: 8px 14px; font-size: .9rem; }

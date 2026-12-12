@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { editions, consoleImage, localConsoleSources, isIllustrativeConsoleImage, isConsolePhotoPending, isBestSeller } from "../public/catalogue.js";
 
 test("storefront deep links preserve their URL and use the legacy page until Shopify browsing is enabled", async () => {
-  for (const path of ["/faq", "/gallery/", "/checkout", "/consoles", "/accessories"]) {
+  for (const path of ["/faq", "/gallery/", "/checkout", "/consoles", "/accessories", "/compare-editions", "/compare-editions/"]) {
     for (const enabled of [false, true]) {
       const request = new Request("https://fixture.example" + path);
       const response = await onRequest({

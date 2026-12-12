@@ -1,8 +1,8 @@
 import { showProductPhoto } from '../product-photo.js?v=no-photo-caption-1';
 import { accessories, imageURL, money } from '../catalogue.js?v=round-prices-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=three-editions-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=compare-page-1';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=no-photo-caption-1';
-import { installPages } from './pages.js?v=shared-console-1';
+import { installPages } from './pages.js?v=compare-page-1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 function element(tag, className, text) {
@@ -55,7 +55,7 @@ function renderAccessories() {
   }
   if (!isAccessories) {
     const link = element('a', 'primary', 'Compare R36S editions');
-    link.href = '#pr-edition-shop';
+    link.href = '/compare-editions';
     grid.append(link);
     return;
   }

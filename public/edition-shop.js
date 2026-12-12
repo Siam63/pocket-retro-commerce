@@ -26,7 +26,7 @@ import { colours, editions, editionHeadline, editionSummary, exteriorReferenceDi
     section.id = 'pr-edition-shop';
     section.innerHTML = `
       <div class="pr-ed-head"><span>CHOOSE YOUR R36S</span><h2>${editionHeadline}</h2>
-      <p>${editionSummary}</p></div>
+      <p>${editionSummary}</p><div class="pr-compare-cta"><span>Not sure which edition is right for you?</span><a class="primary" href="/compare-editions">Compare Editions →</a></div></div>
       <div class="pr-ed-tabs" role="group" aria-label="R36S edition">
         ${Object.entries(editions).map(([key,edition]) => `<button type="button" data-edition="${key}" aria-pressed="${key === state.edition}">
           <strong>${edition.name}</strong>${edition.position ? `<span class="pr-ed-position">${edition.position}</span>` : ""}${edition.badge ? `<span class="pr-ed-fan-favourite">${edition.badge}</span>` : ""}<em>${money(edition.price)}</em>
@@ -56,7 +56,7 @@ import { colours, editions, editionHeadline, editionSummary, exteriorReferenceDi
         </div>
         <p class="pr-dual-explainer__note">Dual RAM describes the two RAM chips fitted to the motherboard, not two removable memory-card slots. Confirm the exact supplied hardware on arrival.</p>
       </div>`;
-    $('#pr-colour-availability').after(section);
+    $('#shop .sectionhead').after(section);
     section.querySelectorAll('[data-edition]').forEach(button => {
       button.addEventListener('click', () => choose(button.dataset.edition,state.colour));
     });

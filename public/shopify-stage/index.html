@@ -31,10 +31,10 @@
   <script defer src="/shopify-stage/faq.js?v=3"></script>
   <script src="/nav-cleanup.js?v=1" defer></script>
   <link rel="stylesheet" href="/shopify-stage/storefront-polish.css?v=3">
-  <script type="module" src="/shopify-stage/store.js?v=three-editions-1"></script>
+  <script type="module" src="/shopify-stage/store.js?v=compare-page-1"></script>
   <link rel="stylesheet" href="/restock-notify.css?v=1">
-  <link rel="stylesheet" href="/colour-availability.css?v=three-editions-1">
-  <script type="module" src="/colour-availability.js?v=three-editions-1"></script>
+  <link rel="stylesheet" href="/colour-availability.css?v=compare-page-1">
+  <script type="module" src="/colour-availability.js?v=compare-page-1"></script>
 </head>
 <body>
 <header>
@@ -49,6 +49,7 @@
 
     <nav>
         <a href="#shop">Consoles</a>
+        <a href="/compare-editions">Compare Editions</a>
         <a href="#checkout">Checkout</a>
         <a href="#reviews">Reviews</a>
         <a href="/admin.html">Admin</a>
@@ -62,7 +63,6 @@
     <section id="shop">
         <div class="sectionhead"><h2>Consoles &amp; Accessories</h2>
             <p>Browse R36S accessories and check Shopify availability.</p></div>
-        <div id="pr-colour-availability"></div>
         <div class="grid" id="products">Loading inventory…</div>
     </section>
     <section class="checkout" id="checkout">
@@ -184,7 +184,8 @@
     <!-- END CUSTOMER REVIEWS -->
 
 
-    <footer>© Pocket Retro · <a href="mailto:REPLACE_SUPPORT_EMAIL">Contact support</a> · Shipping fees are displayed
+    <section id="pr-compare-page" aria-labelledby="pr-compare-title"></section>
+    <footer>© Pocket Retro · <a href="mailto:REPLACE_SUPPORT_EMAIL">Contact support</a> · <a href="/compare-editions">Compare Editions</a> · Shipping fees are displayed
         before payment.
     </footer>
 </main>

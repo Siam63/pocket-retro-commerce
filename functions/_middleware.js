@@ -3,7 +3,7 @@ import { shopifyStorefrontEnabled } from "./_commerce-mode.js";
 
 const storefrontPages = new Set([
   "/", "/index.html", "/consoles", "/accessories", "/gallery", "/checkout",
-  "/reviews", "/faq", "/shipping-returns", "/contact", "/about"
+  "/compare-editions", "/reviews", "/faq", "/shipping-returns", "/contact", "/about"
 ]);
 
 export async function onRequest(context) {

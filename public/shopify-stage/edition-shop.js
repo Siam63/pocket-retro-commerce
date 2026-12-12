@@ -22,7 +22,7 @@ export function installEditionShop(add) {
   section.className = 'pr-edition-shop';
   section.innerHTML = `
     <div class="pr-ed-head"><span>CHOOSE YOUR R36S</span><h2>${editionHeadline}</h2>
-    <p>${editionSummary}</p></div>
+    <p>${editionSummary}</p><div class="pr-compare-cta"><span>Not sure which edition is right for you?</span><a class="primary" href="/compare-editions">Compare Editions →</a></div></div>
     <div class="pr-ed-tabs" role="group" aria-label="R36S edition">
       ${Object.entries(editions).map(([id, edition]) => `
         <button type="button" data-edition="${id}" aria-pressed="false"><strong>${edition.name}</strong>
@@ -59,7 +59,7 @@ export function installEditionShop(add) {
         <p class="pr-dual-explainer__note">The supplier advertises a V30 motherboard for this edition. The board shown above illustrates chip placement.</p>
       </div>
     <p class="pr-ed-disclaimer">Storage capacity and any included game licences are pending verification.</p>`;
-  $('#pr-colour-availability').after(section);
+  $('#shop .sectionhead').after(section);
   section.querySelectorAll('[data-edition]').forEach(button => {
     button.addEventListener('click', () => selectEdition(button.dataset.edition));
   });

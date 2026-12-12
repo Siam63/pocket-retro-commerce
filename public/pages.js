@@ -1,8 +1,8 @@
 import { createContactPage } from "./contact-form.js?v=shared-console-1";
 
 (()=>{
-const routes={ '/consoles':['shop','pr-edition-shop','colours'], '/accessories':['shop'], '/gallery':['pr-gallery'], '/checkout':['checkout'], '/reviews':['reviews'], '/faq':['faq-page'], '/shipping-returns':['shipping'], '/contact':['contact-page'], '/about':['about-page']};
-const labels=['Consoles','Accessories','Gallery','Checkout','Reviews','FAQ','Shipping & Returns','Contact Us','About Us'];
+const routes={ '/consoles':['shop','pr-edition-shop','colours'], '/accessories':['shop'], '/gallery':['pr-gallery'], '/checkout':['checkout'], '/reviews':['reviews'], '/faq':['faq-page'], '/shipping-returns':['shipping'], '/contact':['contact-page'], '/about':['about-page'], '/compare-editions':['pr-compare-page']};
+const labels=['Consoles','Accessories','Gallery','Checkout','Reviews','FAQ','Shipping & Returns','Contact Us','About Us','Compare Editions'];
 const anchors={'#shop':'/consoles','#colours':'/consoles','#pr-edition-shop':'/consoles','#pr-gallery':'/gallery','#pr-bundle-offer':'/consoles','#checkout':'/checkout','#reviews':'/reviews','#shipping':'/shipping-returns','#referrals':'/shipping-returns'};
 function init(){
  const main=document.querySelector('main'),nav=document.querySelector('header nav');
@@ -13,8 +13,8 @@ function init(){
  // Admin link is shown only after verified authentication; direct login remains /admin.html.
  fetch('/api/admin-status').then(r=>r.json()).then(d=>{if(d.authenticated){const a=document.createElement('a');a.href='/admin.html';a.textContent='Inventory';nav.append(a);}}).catch(()=>{});
  const style=document.createElement('style');style.textContent='main > [data-route-hidden]{display:none!important} header nav{flex-wrap:wrap} #contact-form textarea{width:100%;min-height:140px}';document.head.append(style);
- function view(){const path=location.pathname.replace(/\/$/,'')||'/';const ids=routes[path];for(const el of main.children){if(el.tagName==='FOOTER')continue;const visible=ids?ids.includes(el.id):!['about-page','contact-page','faq-page'].includes(el.id);el.toggleAttribute('data-route-hidden',!visible);}for(const a of nav.querySelectorAll('a')){if(a.pathname===path)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}}
- document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||a.search||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;const href=a.getAttribute('href');const path=anchors[href]||(a.origin===location.origin&&routes[a.pathname]?a.pathname:null);if(!path)return;e.preventDefault();e.stopImmediatePropagation();history.pushState(null,'',path);view();window.scrollTo(0,0);},true);
+ function view(){const path=location.pathname.replace(/\/$/,'')||'/';const ids=routes[path];for(const el of main.children){if(el.tagName==='FOOTER')continue;const visible=ids?ids.includes(el.id):!['about-page','contact-page','faq-page','pr-compare-page'].includes(el.id);el.toggleAttribute('data-route-hidden',!visible);}for(const a of nav.querySelectorAll('a')){if(a.pathname===path)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}}
+ document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||a.pathname==='/compare-editions'||location.pathname.replace(/\/$/,'')==='/compare-editions'||a.search||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;const href=a.getAttribute('href');const path=anchors[href]||(a.origin===location.origin&&routes[a.pathname]?a.pathname:null);if(!path)return;e.preventDefault();e.stopImmediatePropagation();history.pushState(null,'',path);view();window.scrollTo(0,0);},true);
  window.prNavigate=path=>{history.pushState(null,'',path);view();window.scrollTo(0,0);}; window.addEventListener('popstate',view);view();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
