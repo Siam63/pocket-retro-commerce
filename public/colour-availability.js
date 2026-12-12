@@ -47,7 +47,7 @@ if (container && location.pathname.replace(/\/$/, '') === '/compare-editions') {
           <p>${edition.description}</p>
           <ul><li>${edition.specs.ram}</li><li>${edition.specs.customization}</li><li>${edition.colours.length} colours</li></ul>
           <strong>${money(edition.price)}</strong>
-          <a class="primary" href="/consoles?edition=${key}#pr-edition-shop" aria-label="Explore ${edition.name}">Explore Edition</a>
+          <a class="primary" href="/?edition=${key}#pr-catalogue-editions" aria-label="Explore ${edition.name}">Explore Edition</a>
         </article>`).join('')}</div>
       <div class="pr-availability-scroll" tabindex="0" role="region" aria-label="Technical model comparison">
         <table class="pr-model-specs" aria-label="Technical model comparison" aria-describedby="pr-models-note">

@@ -42,7 +42,6 @@ export const editions = {
 };
 
 export const editionHeadline = 'Three editions. Your favourite colour.';
-export const editionSummary = 'Lite and Standard are distinct Single RAM editions offered in Black, White and Purple. The flagship Dual RAM Edition comes in all 12 colours.';
 
 export function supportsConsoleColour(edition, colour) {
   return Object.hasOwn(editions, edition) && editions[edition].colours.includes(colour);

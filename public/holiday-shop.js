@@ -1,4 +1,5 @@
-import { colours, editions, isBestSeller, legacyConsoleVariant, localConsoleImage, supportsConsoleColour } from './catalogue.js?v=three-editions-1';
+import { editions, legacyConsoleVariant, supportsConsoleColour } from './catalogue.js?v=catalogue-filter-1';
+import { consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.js?v=catalogue-filter-1';
 
 /* Keep each supported edition and colour distinct when displaying legacy products. */
 (() => {
@@ -6,9 +7,6 @@ import { colours, editions, isBestSeller, legacyConsoleVariant, localConsoleImag
   const money = cents => '$'+(Math.round(Number(cents||0))/100).toFixed(2);
   const safe = str => String(str??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const safeImage = str => typeof str === 'string' && /^\/(?!\/)[\w./%-]+$/.test(str) && !str.includes('..') ? str : '';
-  function catalogueRating({score, count, unit = 'ratings'}) {
-    return `<div class="pr-catalogue-rating" role="img" aria-label="${score} out of 5 stars based on ${count} ${unit}"><span class="pr-catalogue-rating-stars" aria-hidden="true">★★★★★</span><strong>${score}</strong><span>(${count})</span></div>`;
-  }
   function info(p,extra=0) {
     const original=p.original_price_cents;
     const noBox=Boolean(p?.no_box===true||Number(p?.no_box)===1);
@@ -22,20 +20,15 @@ import { colours, editions, isBestSeller, legacyConsoleVariant, localConsoleImag
     return `<span class="pr-holiday-price">${v.original?`<s aria-label="Original price ${money(v.original)}">${money(v.original)}</s>`:''}<strong>${money(v.price)} CAD</strong>${v.percent?`<span class="pr-holiday-discount">${v.percent}% OFF</span>`:''}${v.noBox?'<span class="pr-no-box-tag">NO BOX · EXTRA 10% OFF</span>':''}</span>`;
   }
   function productCard(key, colour, product) {
-    const edition = editions[key];
-    const name = edition.name + ' · ' + colours[colour][0];
+    const card = consoleCatalogueCard(key, colour);
     const stock = Number(product?.stock) || 0;
-    const image = localConsoleImage(key, colour);
-    const badge = colour === 'orange' ? '<span class="pr-best-seller pr-dual-only">Dual RAM only</span>' :
-      isBestSeller(key, colour) ? '<span class="pr-best-seller">Best Seller</span>' : '';
-    return `<article class="product pr-holiday-card" data-console-colour="${colour}" data-console-edition="${key}" data-variant="${safe(product?.id)}">
-      ${badge}${product && info(product).noBox ? '<span class="pr-condition-badge">No Box</span>' : ''}
-      <img src="${image}" alt="${safe(name)}" loading="lazy"><h3>${safe(name)}</h3>${catalogueRating(edition.rating)}
-      <p class="pr-card-desc">${edition.specs.ram}</p><div class="price">${priceHTML(product || {price_cents: edition.price})}</div>
+    card.dataset.variant = product?.id || '';
+    if (product && info(product).noBox) card.insertAdjacentHTML('afterbegin', '<span class="pr-condition-badge">No Box</span>');
+    card.insertAdjacentHTML('beforeend', `
+      <div class="price">${priceHTML(product || {price_cents: editions[key].price})}</div>
       <span class="stock ${stock ? '' : 'sold'}">${stock ? stock + ' AVAILABLE' : 'Restock in progress'}</span>
-      <a href="/consoles?edition=${key}&amp;colour=${colour}#pr-edition-shop">View options</a>
-      ${stock ? `<button class="primary" type="button" data-add="${safe(product.id)}">Add to Cart</button>` : ''}
-    </article>`;
+      ${stock ? `<button class="primary" type="button" data-add="${safe(product.id)}">Add to Cart</button>` : ''}`);
+    return card;
   }
   function accessoryCard(p){
     const stock=Number(p.stock)||0,sold=stock<=0;
@@ -50,11 +43,12 @@ import { colours, editions, isBestSeller, legacyConsoleVariant, localConsoleImag
         byCombination.set(variant.edition + ':' + variant.colour, product);
       }
     }
-    const cards = Object.entries(editions).flatMap(([key, edition]) =>
-      edition.colours.map(colour => productCard(key, colour, byCombination.get(key + ':' + colour))));
-    for (const product of products) if (!legacyConsoleVariant(product.id)) cards.push(accessoryCard(product));
     const grid = document.getElementById('products');
-    grid.innerHTML = cards.join('');
+    grid.replaceChildren(...consoleCatalogueCards((key, colour) =>
+      productCard(key, colour, byCombination.get(key + ':' + colour))));
+    for (const product of products) {
+      if (!legacyConsoleVariant(product.id)) grid.insertAdjacentHTML('beforeend', accessoryCard(product));
+    }
     grid.querySelectorAll('[data-add]').forEach(button=>button.addEventListener('click',()=>{
       const p=products.find(x=>x.id===button.dataset.add);
       if(!p||typeof cart==='undefined'||typeof renderCart!=='function')return;
