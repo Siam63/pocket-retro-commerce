@@ -43,15 +43,15 @@ test("Shopify URLs cannot activate shopping when the independent storefront swit
   }
 });
 
-test("all 18 variants map to exact-colour images and correctly labelled exterior references", () => {
-  assert.deepEqual(Object.values(editions).map(edition => [edition.price, edition.colours.length]), [[5000,3],[5500,3],[6500,12]]);
-  assert.deepEqual(Object.values(editions).map(edition => edition.position), ["Affordable", "Best Value", "Baller Edition"]);
+test("all 15 variants map to exact-colour images and correctly labelled exterior references", () => {
+  assert.deepEqual(Object.values(editions).map(edition => [edition.price, edition.colours.length]), [[5500,3],[6500,12]]);
+  assert.deepEqual(Object.values(editions).map(edition => edition.position), ["Best Value", "Baller Edition"]);
 
   const shared = ["r36s-transparent-black.png", "r36s-solid-white.png", "r36s-transparent-purple.png"];
   const dual = [...shared, "r36s-transparent-blue.png", "r36s-transparent-green.png",
     "r36s-reference-solid-red.webp", "r36s-lake-blue-64gb.png", "r36s-reference-yellow.webp", "r36s-reference-pink.webp",
     "r36s-transparent-orange.webp", "r36s-reference-pure-white-v2.webp", "r36s-reference-transparent-red.webp"];
-  for (const [edition, names] of Object.entries({ lite: shared, standard: shared, dual })) {
+  for (const [edition, names] of Object.entries({ standard: shared, dual })) {
     assert.deepEqual(editions[edition].colours.map(colour => consoleImage(edition, colour)), names.map(name => name ? "/images/" + name : ""));
     for (const colour of editions[edition].colours) {
       const image = consoleImage(edition, colour);
@@ -64,12 +64,12 @@ test("all 18 variants map to exact-colour images and correctly labelled exterior
       for (const path of [image, ...derivatives]) assert.ok(readFileSync(new URL("../public" + path, import.meta.url)).length);
     }
   }
-  for (const [edition, label] of [["lite", "Lite Edition"], ["standard", "Standard Edition"]]) {
+  for (const [edition, label] of [["standard", "Standard Edition"]]) {
     for (const [colour, name] of [["black", "Vanta Black"], ["white", "Frost White"], ["purple", "Amethyst Purple"]]) {
       assert.equal(consoleImage(edition, colour, {
         url: "https://cdn.shopify.com/fixture.png",
         altText: "R36S " + label + " - " + name,
-      }), consoleImage(edition === "lite" ? "standard" : "lite", colour));
+      }), consoleImage("standard", colour));
     }
   }
   assert.equal(consoleImage("lite", "yellow"), "");
@@ -103,12 +103,12 @@ test("Pure White uses the same versioned photo family even with a supplied image
 });
 
 test("edition rating, favourite and best seller metadata match the approved content", () => {
-  assert.deepEqual(editions.lite.rating, { score: "4.9", count: 83, unit: "reviews" });
+  assert.equal(editions.lite, undefined);
   assert.deepEqual(Object.entries(editions).filter(([, edition]) => edition.badge).map(([key, edition]) => [key, edition.badge]),
     [["standard", "Fan Favourite!"]]);
   const best = Object.entries(editions).flatMap(([edition, { colours }]) =>
     colours.filter(colour => isBestSeller(edition, colour)).map(colour => [edition, colour]));
-  assert.deepEqual(best, [["lite", "black"], ["standard", "purple"], ["dual", "blue"]]);
+  assert.deepEqual(best, [["standard", "purple"], ["dual", "blue"]]);
   for (const edition of Object.values(editions)) {
     assert.doesNotMatch(edition.features.join(" "), /supplier-advertised/);
   }

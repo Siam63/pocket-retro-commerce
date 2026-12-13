@@ -15,16 +15,8 @@ export const colours = {
 
 const core = ['black', 'white', 'purple'];
 export const editions = {
-  lite: {
-    modelBadge: 'ESSENTIAL', subtitle: 'Simple. Affordable. Nostalgic.',
-    description: 'Designed for casual gamers who want to jump straight into retro gaming. Our most affordable and straightforward handheld gaming experience.',
-    specs: { ram: 'Single RAM (one chip)', chipset: 'Not specified', firmware: 'Preconfigured firmware', retro: 'Classic retro gaming', psp: 'Not supported', customization: 'Basic configuration', audience: 'Casual gamers and first-time handheld owners' },
-    name: 'Lite Edition', position: 'Affordable', price: 5000, colours: core,
-    rating: { score: '4.9', count: 83, unit: 'reviews' }, bestSeller: 'black',
-    features: ['3.5-inch display', 'HDMI output', 'No PSP or N64 support'],
-  },
   standard: {
-    modelBadge: 'ENHANCED', subtitle: 'More power. More possibilities.',
+    modelBadge: 'ENHANCED', subtitle: 'Retro gaming essentials.',
     description: 'Powered by the RK3326 chipset and configured with ArkOS, the Standard Edition delivers a versatile retro gaming experience with expanded customization and support for compatible PSP titles.',
     specs: { ram: 'Single RAM (one chip)', chipset: 'RK3326', firmware: 'ArkOS (version varies by configuration)', retro: 'Classic retro gaming', psp: 'Compatible titles', customization: 'Expanded customization', audience: 'Gaming enthusiasts' },
     name: 'Standard Edition', position: 'Best Value', badge: 'Fan Favourite!', price: 5500, colours: core,
@@ -32,8 +24,8 @@ export const editions = {
     features: ['RK3326 chipset', 'ArkOS firmware', 'PSP emulation support'],
   },
   dual: {
-    modelBadge: 'FLAGSHIP', subtitle: 'The ultimate Pocket Retro experience.',
-    description: 'Our highest-tier R36S configuration pairs two RAM chips with ArkOS 2.0 and the widest selection of colours.',
+    modelBadge: 'FLAGSHIP', subtitle: 'The premium Pocket Retro experience.',
+    description: 'Our highest-tier R36S configuration pairs two RAM chips with ArkOS 2.0 and the widest selection of colours. In our own testing, gameplay felt smoother in some titles.',
     specs: { ram: 'Dual RAM (two chips)', chipset: 'Not specified', firmware: 'ArkOS 2.0', retro: 'Classic retro gaming', psp: 'Compatibility varies by title', customization: 'Advanced customization', audience: 'Dedicated retro gaming enthusiasts' },
     name: 'Dual RAM Edition', position: 'Baller Edition', price: 6500, colours: Object.keys(colours),
     rating: { score: '5.0', count: 104 }, bestSeller: 'blue',
@@ -41,10 +33,18 @@ export const editions = {
   },
 };
 
-export const editionHeadline = 'Three editions. Your favourite colour.';
+export const editionHeadline = 'Two editions. Your favourite colour.';
 
 export function supportsConsoleColour(edition, colour) {
   return Object.hasOwn(editions, edition) && editions[edition].colours.includes(colour);
+}
+
+export function publicEdition(value) {
+  return value === 'lite' ? 'standard' : value;
+}
+
+export function isRetiredLiteProduct(id) {
+  return typeof id === 'string' && /-lite$/i.test(id);
 }
 
 export function legacyConsoleVariant(id) {
@@ -61,7 +61,7 @@ export function isBestSeller(edition, colour) {
   return Boolean(colour && editions[edition]?.bestSeller === colour);
 }
 
-const liteAndStandardImages = {
+const standardImages = {
   black: 'r36s-transparent-black.png',
   white: 'r36s-solid-white.png',
   purple: 'r36s-transparent-purple.png',
@@ -77,10 +77,9 @@ const dualExteriorReferences = {
 };
 
 const editionImages = {
-  lite: liteAndStandardImages,
-  standard: liteAndStandardImages,
+  standard: standardImages,
   dual: {
-    ...liteAndStandardImages,
+    ...standardImages,
     blue: 'r36s-transparent-blue.png',
     green: 'r36s-transparent-green.png',
     ...dualExteriorReferences,
@@ -122,7 +121,7 @@ export function imageURL(value) {
 // Shopify can return the product's first image for a variant with no assigned photo.
 // Require an exact colour label in the image metadata before displaying it.
 export function usesSharedConsoleImages(edition) {
-  return edition === 'lite' || edition === 'standard';
+  return edition === 'standard';
 }
 
 export function prefersLocalConsoleImage(edition, colour) {

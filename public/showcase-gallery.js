@@ -1,4 +1,4 @@
-import { isBestSeller, legacyConsoleVariant, localConsoleImage } from './catalogue.js?v=pure-white-v2';
+import { isBestSeller, legacyConsoleVariant, localConsoleImage } from './catalogue.js?v=two-editions-1';
 
 /* Pocket Retro: storefront carousel (no frameworks, no extra API or DB schema).
  * Console images, price, stock and availability come from /api/products.

@@ -1,7 +1,7 @@
 import { renderEditionRating } from './edition-rating.js?v=edition-details-1';
 import { restockNotify, updateRestockNotify } from './restock-notify.js?v=2';
-import { showProductPhoto } from './product-photo.js?v=pure-white-v2';
-import { colours, editions, editionHeadline, exteriorReferenceDisclaimer, isBestSeller, money } from "./catalogue.js?v=three-editions-1";
+import { showProductPhoto } from './product-photo.js?v=two-editions-1';
+import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, isBestSeller, money } from "./catalogue.js?v=two-editions-1";
 
 (() => {
   'use strict';
@@ -102,7 +102,7 @@ import { colours, editions, editionHeadline, exteriorReferenceDisclaimer, isBest
   }
   function init() {
     const params = new URLSearchParams(location.search);
-    const edition = params.get('edition'), colour = params.get('colour');
+    const edition = publicEdition(params.get('edition')), colour = params.get('colour');
     if (Object.hasOwn(editions, edition) ) {
       state.edition = edition;
       state.colour = editions[edition].colours.includes(colour) ? colour : editions[edition].colours[0];
@@ -111,7 +111,7 @@ import { colours, editions, editionHeadline, exteriorReferenceDisclaimer, isBest
     window.addEventListener('pr:select-colour',event=>{
       const colour=event.detail?.colour;
       if (!Object.hasOwn(colours,colour||'')) return;
-      const requested = event.detail?.edition;
+      const requested = publicEdition(event.detail?.edition);
       const target = Object.hasOwn(editions, requested) ? requested : state.edition;
       choose(editions[target].colours.includes(colour) ? target : 'dual', colour);
     });

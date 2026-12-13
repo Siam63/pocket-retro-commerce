@@ -49,7 +49,7 @@
     const section=make('section','pr-highlights');section.id='pr-highlights';
     const items=[
       ['◈','Ready for nostalgia','Classic handheld gaming in a portable format.'],
-      ['▣','Three editions','Compare Lite, Standard and Dual RAM.'],
+      ['▣','Two editions','Compare Standard and Dual RAM.'],
       ['✦','Tracked shipping','Shipping options are confirmed at checkout.'],
       ['⌖','Local pickup','Pickup is available in Ajax, Ontario.']
     ];

@@ -1,5 +1,5 @@
-import { showProductPhoto } from '../product-photo.js?v=pure-white-v2';
-import { colours, consoleImage, imageURL, isBestSeller, isConsolePhotoPending, money } from "../catalogue.js?v=pure-white-v2";
+import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
+import { colours, consoleImage, imageURL, isBestSeller, isConsolePhotoPending, money } from "../catalogue.js?v=two-editions-1";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const LIVE_IMAGES = [
@@ -88,7 +88,7 @@ export function renderGallery(products) {
   for (const colour of ordered) {
     const matches = products.filter(product => product.colour === colour && !isConsolePhotoPending(product.edition, colour) && imageURL(product.image));
     const product = matches.find(p => p.edition === 'standard') || matches[0];
-    const edition = product?.edition || ['standard','dual','lite'].find(key => consoleImage(key, colour));
+    const edition = product?.edition || ['standard','dual'].find(key => consoleImage(key, colour));
     if (!edition) continue;
     const src = product?.image || consoleImage(edition, colour);
     const label = colourLabel(colour);

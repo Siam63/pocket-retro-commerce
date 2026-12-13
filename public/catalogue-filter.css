@@ -6,7 +6,7 @@
 
 #pr-catalogue-editions { scroll-margin-top: 120px; }
 #shop[data-catalogue-category="accessories"] #pr-catalogue-editions { display: none; }
-.pr-catalogue-edition-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pr-catalogue-edition-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .pr-catalogue-edition-tabs button { padding: 10px 8px; min-height: 52px; border: 1px solid #405779; border-radius: 10px; background: #112038; color: #eaf3ff; text-align: left; font: inherit; cursor: pointer; transition: background .15s, border-color .15s; }
 .pr-catalogue-edition-tabs button:hover { border-color: #8ecbff; }
 .pr-catalogue-edition-tabs button[aria-pressed="true"] { border-color: #78c9ff; background: #173b61; box-shadow: inset 0 0 0 1px #78c9ff; }
@@ -23,9 +23,6 @@
 #products .pr-console-card-link h3 { min-height: 2.5em; }
 #products .pr-console-card-link:hover h3 { color: #a8daff; }
 #products .pr-console-card-link:focus-visible, .pr-catalogue-edition-tabs button:focus-visible { outline: 2px solid #a8daff; outline-offset: 2px; }
-@media (max-width: 580px) {
-  .pr-catalogue-edition-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (prefers-reduced-motion: reduce) {
   .pr-catalogue-edition-tabs button { transition: none; }
 }

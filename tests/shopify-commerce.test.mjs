@@ -60,11 +60,11 @@ function cartFixture({ quantity = 1, codes = [], url = `https://${domain}/checko
   };
 }
 
-test("catalogue maps exactly the 18 supported configurations, live prices, and accessory IDs", async t => {
+test("catalogue maps exactly the 15 supported configurations, live prices, and accessory IDs", async t => {
   t.mock.method(globalThis, "fetch", async (url, options) => {
     assert.equal(url, `https://${domain}/api/2026-04/graphql.json`);
     assert.equal(options.headers["Shopify-Storefront-Private-Token"], env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN);
-    assert.deepEqual(JSON.parse(options.body).variables.ids, [productId(1), productId(2), productId(3), variantId(100)]);
+    assert.deepEqual(JSON.parse(options.body).variables.ids, [productId(2), productId(3), variantId(100)]);
     const nodes = structuredClone(catalogueNodes);
     nodes[0].variants.nodes.push(fixtureVariant(150, "Sapphire Blue", "50.00"));
     nodes[1].variants.nodes[1].price = cad("53.25");
@@ -74,8 +74,12 @@ test("catalogue maps exactly the 18 supported configurations, live prices, and a
   const response = await getProducts({ request, env });
   assert.equal(response.headers.get("cache-control"), "no-store");
   const data = await response.json();
-  assert.equal(data.products.length, 19);
+  assert.equal(data.products.length, 16);
   for (const [i, [edition, keys, price]] of permitted.entries()) {
+    if (edition === "lite") {
+      assert.ok(data.products.every(p => p.edition !== "lite"));
+      continue;
+    }
     assert.deepEqual(data.products.filter(p => p.edition === edition).map(p => [
       p.colour, p.id, p.price_cents, p.available,
     ]), keys.split(" ").map((key, j) => [
@@ -92,12 +96,12 @@ test("missing secrets, unpublished products, ambiguous options, foreign currency
   assert.deepEqual(await unconfigured.json(), { products: [], status: "unconfigured", cartEnabled: false });
   const fetch = t.mock.method(globalThis, "fetch", async () => {
     const nodes = structuredClone(catalogueNodes);
-    nodes[0].variants.nodes.push(fixtureVariant(151, "Vanta Black", "50.00"));
-    nodes[0].variants.nodes[1].price.currencyCode = "USD";
-    return Response.json({ data: { nodes: [nodes[0], null, null, null] } });
+    nodes[1].variants.nodes.push(fixtureVariant(151, "Vanta Black", "55.00"));
+    nodes[1].variants.nodes[1].price.currencyCode = "USD";
+    return Response.json({ data: { nodes: [nodes[1], null, null] } });
   });
   const partial = await getProducts({ request, env });
-  assert.deepEqual((await partial.json()).products.map(p => p.id), [variantId(22)]);
+  assert.deepEqual((await partial.json()).products.map(p => p.id), [variantId(42)]);
   fetch.mock.mockImplementation(async () => { throw Error("network fixture"); });
   const offline = await getProducts({ request, env });
   assert.equal(offline.status, 503);
@@ -204,8 +208,8 @@ test("mapping rejects malformed, duplicate and wrong-kind IDs before sending Sho
   const fetch = t.mock.method(globalThis, "fetch");
   const log = t.mock.method(console, "warn", () => {});
   const request = new Request(origin + "/api/products");
-  for (const bad of ['{"lite":', { lite: [productId(1)] }, { lite: variantId(1) },
-    { lite: productId(1), dual: productId(1) }, { bundle: productId(1) }, { other: variantId(1) }]) {
+  for (const bad of ['{"lite":', { standard: [productId(1)] }, { standard: variantId(1) },
+    { standard: productId(1), dual: productId(1) }, { bundle: productId(1) }, { other: variantId(1) }]) {
     assert.equal((await getProducts({ request, env: { ...env, SHOPIFY_PRODUCT_IDS: bad } })).status, 503);
   }
   assert.equal(fetch.mock.callCount(), 0);
@@ -277,7 +281,7 @@ test("Preview diagnostics independently probe shop and separate failure categori
   }
   assert.equal(consoleImage("dual","blue",blue),blue.url);
   assert.equal(consoleImage("dual","orange",blue),"/images/r36s-transparent-orange.webp");
-  assert.equal(consoleImage("lite", "black"), "/images/r36s-transparent-black.png");
+  assert.equal(consoleImage("lite", "black"), "");
   assert.equal(consoleImage("dual", "orange", { url: blue.url, altText: "R36S Standard Edition - Solar Orange" }), "/images/r36s-transparent-orange.webp");
   assert.equal(consoleImage("dual", "orange", { url: blue.url, altText: "R36S Dual RAM Edition - Solar Orange" }), blue.url);
   assert.equal(consoleImage("dual", "blue", { ...blue, url: "https://unverified.example/image.png" }), "/images/r36s-transparent-blue.png");
@@ -309,9 +313,9 @@ test("US buyer identity reaches Shopify and cart can recover after an upstream o
   assert.equal(fetch.mock.callCount(),3);
 });
 
-test("Shopify excludes and rejects all 18 unsupported edition-colour combinations", async t => {
+test("Shopify excludes and rejects unsupported Standard colours and all retired Lite products", async t => {
   const nodes = structuredClone(catalogueNodes);
-  const unsupportedIds = [];
+  const unsupportedIds = nodes[0].variants.nodes.map(variant => variant.id);
   const extraColours = Object.keys(colours).filter(key => !["black", "white", "purple"].includes(key));
   for (const index of [0, 1]) {
     for (const colour of extraColours) {
@@ -326,20 +330,20 @@ test("Shopify excludes and rejects all 18 unsupported edition-colour combination
   });
   const response = await getProducts({ request: new Request(origin + "/api/products"), env });
   const products = (await response.json()).products;
-  assert.equal(products.filter(p => p.edition).length, 18);
+  assert.equal(products.filter(p => p.edition).length, 15);
   assert.deepEqual(products.filter(p => p.colour === "orange").map(p => p.edition), ["dual"]);
   for (const variantId of unsupportedIds) {
     assert.equal((await postCart({ request: browserRequest("add", { variantId }, false), env })).status, 409);
   }
-  assert.equal(mocked.mock.callCount(), 19);
+  assert.equal(mocked.mock.callCount(), 22);
 });
 
-test("legacy mappings preserve separate Lite, Standard and Dual RAM product IDs", () => {
+test("legacy parsing recognizes retired Lite IDs without enabling them", () => {
   for (const [edition, keys] of permitted) {
     for (const colour of Object.keys(colours)) {
       const variant = legacyConsoleVariant(colour + "-" + edition);
       assert.deepEqual(variant, { edition, colour });
-      assert.equal(supportsConsoleColour(variant.edition, variant.colour), keys.split(" ").includes(colour));
+      assert.equal(supportsConsoleColour(variant.edition, variant.colour), edition !== "lite" && keys.split(" ").includes(colour));
     }
   }
   assert.deepEqual(legacyConsoleVariant("tblack"), { edition: "standard", colour: "black" });
@@ -353,4 +357,14 @@ test("an unsupported console already in a cart cannot have its quantity increase
   assert.equal(response.status,409);
   assert.match((await response.json()).error,/does not support/);
   assert.equal(mocked.mock.callCount(),1);
+});
+
+
+test("a retired Lite line cannot be increased or checked out", async t => {
+  const variant = {...item, product: {title: "R36S Lite Edition"}};
+  const fetch = t.mock.method(globalThis, "fetch", async () => Response.json({data:{cart:cartFixture({variant})}}));
+  const active = {...env, SHOPIFY_PURCHASING_ENABLED: "true"};
+  assert.equal((await postCart({request:browserRequest("update",{lineId,quantity:2,expectedQuantity:1}),env:active})).status,409);
+  assert.equal((await postCart({request:browserRequest("checkout"),env:active})).status,409);
+  assert.equal(fetch.mock.callCount(),2);
 });

@@ -1,7 +1,7 @@
 import { renderEditionRating } from '../edition-rating.js?v=edition-details-1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
-import { showProductPhoto } from '../product-photo.js?v=pure-white-v2';
-import { colours, editions, editionHeadline, exteriorReferenceDisclaimer, isBestSeller, money } from '../catalogue.js?v=three-editions-1';
+import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
+import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, isBestSeller, money } from '../catalogue.js?v=two-editions-1';
 
 const $ = selector => document.querySelector(selector);
 let current = 'dual';
@@ -12,7 +12,7 @@ let addToCart;
 export function installEditionShop(add) {
   addToCart = add;
   const params = new URLSearchParams(location.search);
-  const edition = params.get('edition'), requestedColour = params.get('colour');
+  const edition = publicEdition(params.get('edition')), requestedColour = params.get('colour');
   if (Object.hasOwn(editions, edition)) {
     current = edition;
     colour = editions[edition].colours.includes(requestedColour) ? requestedColour : editions[edition].colours[0];
@@ -76,7 +76,7 @@ export function installEditionShop(add) {
     const value = event.detail?.colour;
     if (!Object.hasOwn(colours, value)) return;
     colour = value;
-    const requested = event.detail?.edition;
+    const requested = publicEdition(event.detail?.edition);
     if (Object.hasOwn(editions, requested) && editions[requested].colours.includes(value)) selectEdition(requested);
     else selectEdition(editions[current].colours.includes(value) ? current : 'dual');
   });

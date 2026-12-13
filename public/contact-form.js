@@ -1,4 +1,4 @@
-import { colours, editions } from "./catalogue.js?v=shared-console-1";
+import { colours, editions, publicEdition } from "./catalogue.js?v=two-editions-1";
 
 export const restockInquiry = `
   <form class="pr-ed-inquiry-form" id="pr-ed-inquiry-form" action="/contact" method="get">
@@ -62,7 +62,8 @@ export function createContactPage() {
   if (query.get("inquiry") === "restock") {
     kind.value = "restock";
     quantity.value = restockQuantity(query.get("quantity"));
-    if (Object.hasOwn(editions,query.get("edition"))) edition.value = query.get("edition");
+    const requested = publicEdition(query.get("edition"));
+    if (Object.hasOwn(editions, requested)) edition.value = requested;
   }
   updateColours(query.get("colour") || "");
   updateKind();

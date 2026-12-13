@@ -1,9 +1,9 @@
-import { showProductPhoto } from '../product-photo.js?v=pure-white-v2';
-import { accessories, editions, imageURL, money } from '../catalogue.js?v=pure-white-v2';
-import { consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=pure-white-v2';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=pure-white-v2';
-import { installGallery, renderGallery } from './showcase-gallery.js?v=pure-white-v2';
-import { installPages } from './pages.js?v=compare-page-1';
+import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
+import { accessories, editions, imageURL, money } from '../catalogue.js?v=two-editions-1';
+import { consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=two-editions-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=two-editions-1';
+import { installGallery, renderGallery } from './showcase-gallery.js?v=two-editions-1';
+import { installPages } from './pages.js?v=two-editions-1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 function element(tag, className, text) {

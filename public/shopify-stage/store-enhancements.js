@@ -8,7 +8,7 @@
    const bar=E('aside','pr-announcements');bar.id='pr-announcements';
    bar.setAttribute('aria-label','Pocket Retro offers and updates');
    const items=[
-     ['Compare Lite, Standard and Dual RAM','#pr-edition-shop'],
+     ['Compare Standard and Dual RAM','#pr-edition-shop'],
      ['See the R36S in our gallery','#pr-gallery'],
      ['Shipping and returns','#shipping']
    ];

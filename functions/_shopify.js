@@ -131,13 +131,14 @@ export function cadCents(price) {
 export function parseProductMappings(value) {
   const mappings = typeof value === "string" ? JSON.parse(value || "{}") : value ?? {};
   if (!mappings || typeof mappings !== "object" || Array.isArray(mappings)) throw Error("Expected a mapping object");
-  for (const [key, id] of Object.entries(mappings)) {
+  const current = Object.fromEntries(Object.entries(mappings).filter(([key]) => key !== "lite"));
+  for (const [key, id] of Object.entries(current)) {
     const valid = typeof id === "string" && (Object.hasOwn(editions, key) ? productIdPattern.test(id)
       : Object.hasOwn(accessories, key) && variantIdPattern.test(id));
     if (!valid) throw Error("Invalid mapping entry");
   }
-  if (new Set(Object.values(mappings)).size !== Object.keys(mappings).length) throw Error("Duplicate mapping ID");
-  return mappings;
+  if (new Set(Object.values(current)).size !== Object.keys(current).length) throw Error("Duplicate mapping ID");
+  return current;
 }
 
 export async function catalogue(config, env, request) {
