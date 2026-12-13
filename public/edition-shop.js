@@ -29,7 +29,7 @@ import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDis
       <div class="pr-compare-cta"><span>Not sure which edition is right for you?</span><a class="primary" href="/compare-editions">Compare Editions →</a></div></div>
       <div class="pr-ed-tabs" role="group" aria-label="R36S edition">
         ${Object.entries(editions).map(([key,edition]) => `<button type="button" data-edition="${key}" aria-pressed="${key === state.edition}">
-          <strong>${edition.name}</strong>${edition.position ? `<span class="pr-ed-position">${edition.position}</span>` : ""}${edition.badge ? `<span class="pr-ed-fan-favourite">${edition.badge}</span>` : ""}<em>${money(edition.price)}</em>
+          <strong>${edition.name}</strong>${edition.position ? `<span class="pr-ed-position">${edition.position}</span>` : ""}${edition.badge ? `<span class="pr-ed-best-seller-tag">${edition.badge}</span>` : ""}<em>${money(edition.price)}</em>
         </button>`).join("")}
       </div>
       <div class="pr-ed-layout">
