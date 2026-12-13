@@ -1,7 +1,7 @@
 import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
 import { accessories, editions, imageURL, money } from '../catalogue.js?v=two-editions-1';
 import { consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=two-editions-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=two-editions-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=dual-frost-bestseller-2';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=two-editions-1';
 import { installPages } from './pages.js?v=two-editions-1';
 

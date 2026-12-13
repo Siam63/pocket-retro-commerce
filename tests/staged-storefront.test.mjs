@@ -105,7 +105,7 @@ test("Pure White uses the same versioned photo family even with a supplied image
 test("edition rating, favourite and best seller metadata match the approved content", () => {
   assert.equal(editions.lite, undefined);
   assert.deepEqual(Object.entries(editions).filter(([, edition]) => edition.badge).map(([key, edition]) => [key, edition.badge]),
-    [["standard", "Fan Favourite!"]]);
+    [["dual", "Best Seller!"]]);
   const best = Object.entries(editions).flatMap(([edition, { colours }]) =>
     colours.filter(colour => isBestSeller(edition, colour)).map(colour => [edition, colour]));
   assert.deepEqual(best, [["standard", "purple"], ["dual", "blue"]]);
