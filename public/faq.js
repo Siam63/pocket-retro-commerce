@@ -7,14 +7,14 @@
     {
       id: 'consoles', title: 'Consoles & Gaming', note: 'Picking the right edition and getting started',
       entries: [
-        ['What is the difference between Lite, Standard and Dual RAM?', 'Lite is our entry-level edition. Standard is a separate Single RAM edition with the RK3326 chipset, ArkOS firmware and support for compatible PSP titles. The flagship Dual RAM Edition has two RAM chips and uses ArkOS 2.0.', '/consoles', 'Compare editions'],
+        ['What is the difference between Standard and Dual RAM?', 'Standard uses the RK3326 chipset and a single RAM chip. Dual RAM is our premium edition with two RAM chips and ArkOS 2.0. In our own testing, some games felt smoother on Dual RAM. Results vary by title and settings.', '/compare-editions', 'Compare editions'],
         ['Does Dual RAM mean the console has two SD card slots?', 'No. Dual RAM refers to two RAM chips on the device motherboard. It does not mean two removable SD card slots.'],
         ['Do the consoles come with games pre-installed?', 'The supplied configuration can vary. Contact us for details about the current batch.'],
         ['Are the R36S consoles ready to play out of the box?', 'Yes. The consoles are configured for retro gaming. Charge the device as directed, turn it on, and browse the included game library.'],
         ['Which retro gaming systems can the R36S play?', 'The R36S uses emulators for a variety of classic platforms. Performance and compatibility depend on the system, game and firmware; not every title is guaranteed to run perfectly. Contact us if you have a specific platform in mind.', '/contact', 'Ask about compatibility'],
         ['Can I add or remove games?', 'Yes. You can manage compatible game files using the console microSD card and a computer with a suitable reader. Back up your card first and only add games you are entitled to use.'],
         ['Can I save my game progress?', 'Many included emulators support in-game saves or save states, depending on the game and platform. Save features vary between systems.'],
-        ['Does every colour come in all three editions?', 'Lite and Standard are each offered in Vanta Black, Amethyst Purple and Frost White. Dual RAM has 12 exterior colour options, including Lake Blue and Solar Orange. Check the edition selector for the full list and ask us about availability.', '/consoles', 'View colours'],
+        ['Does every colour come in both editions?', 'Standard is offered in Vanta Black, Amethyst Purple and Frost White. Dual RAM has 12 exterior colour options, including Lake Blue and Solar Orange. Check the edition selector for the full list and ask us about availability.', '/consoles', 'View colours'],
         ['Do I need Wi-Fi to play?', 'Most games already included on the memory card are designed for offline play. Any network-based features depend on the particular device configuration and accessories.'],
         ['Can I use my own microSD card?', 'You can use compatible cards, but setting up the operating system and game files requires care. Make a backup before changing cards, as incompatible or incorrectly prepared cards can prevent the console from booting.']
       ]

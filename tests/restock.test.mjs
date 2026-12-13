@@ -48,21 +48,21 @@ function post(body, path="/api/restock/subscribe") {
   return new Request(source+path,{method:"POST",headers:{Origin:source,"Content-Type":"application/json"},body:JSON.stringify(body)});
 }
 
-test("the additive migration preserves existing contacts, and all 18 SKUs can collect explicit consent", async () => {
+test("the additive migration preserves existing contacts, and all 15 SKUs can collect explicit consent", async () => {
   const env=db();
   for(const product of restockProducts) {
     const response=await subscribe(post({...fixture,edition:product.edition,colour:product.colour}),env);
     assert.equal(response.status,200,product.sku);
   }
   const catalogue=readFileSync(new URL("../MONDAY-LAUNCH-CHECKLIST.md",import.meta.url),"utf8");
-  assert.equal(restockProducts.length,18);
-  assert.equal(new Set(restockProducts.map(product=>product.sku)).size,18);
+  assert.equal(restockProducts.length,15);
+  assert.equal(new Set(restockProducts.map(product=>product.sku)).size,15);
   for(const product of restockProducts) assert(catalogue.includes(product.sku));
   assert.equal(env.sqlite.prepare("SELECT count(*) n FROM contact_messages").get().n,1);
   const totals=await restockAggregate(env.DB);
   assert.equal(totals.customers,1);
-  assert.equal(totals.subscriptions,18);
-  assert.equal(totals.units,36);
+  assert.equal(totals.subscriptions,15);
+  assert.equal(totals.units,30);
   assert.equal(totals.potentialCents,restockProducts.reduce((sum,item)=>sum+item.price*2,0));
   assert(!JSON.stringify(totals).includes(fixture.email));
 });

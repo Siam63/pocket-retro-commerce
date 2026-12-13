@@ -1,5 +1,5 @@
-import { editions, legacyConsoleVariant, supportsConsoleColour } from './catalogue.js?v=catalogue-filter-1';
-import { consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.js?v=pure-white-v2';
+import { editions, isRetiredLiteProduct, legacyConsoleVariant, supportsConsoleColour } from './catalogue.js?v=two-editions-1';
+import { consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.js?v=two-editions-1';
 
 /* Keep each supported edition and colour distinct when displaying legacy products. */
 (() => {
@@ -47,7 +47,7 @@ import { consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.
     grid.replaceChildren(...consoleCatalogueCards((key, colour) =>
       productCard(key, colour, byCombination.get(key + ':' + colour))));
     for (const product of products) {
-      if (!legacyConsoleVariant(product.id)) grid.insertAdjacentHTML('beforeend', accessoryCard(product));
+      if (!isRetiredLiteProduct(product.id) && !legacyConsoleVariant(product.id)) grid.insertAdjacentHTML('beforeend', accessoryCard(product));
     }
     grid.querySelectorAll('[data-add]').forEach(button=>button.addEventListener('click',()=>{
       const p=products.find(x=>x.id===button.dataset.add);

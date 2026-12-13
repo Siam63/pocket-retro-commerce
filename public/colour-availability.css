@@ -20,7 +20,7 @@
 html[data-pr-active-route="accessories"] #pr-edition-shop { display: none; }
 
 .pr-models > h4 { margin: 0 0 8px; color: #d3e8ff; font-size: clamp(1rem, 2.2vw, 1.25rem); }
-.pr-model-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.pr-model-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
 .pr-model-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: clamp(12px, 2vw, 20px); border: 1px solid #344760; border-radius: 12px; background: #101c2f; }
 .pr-model-card[data-model="dual"] { border-color: #4c9ce2; }
 .pr-model-card h4, .pr-model-card p, .pr-model-card ul { margin: 0; }

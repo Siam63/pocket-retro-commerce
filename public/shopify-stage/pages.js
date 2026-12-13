@@ -1,4 +1,4 @@
-import { createContactPage } from "../contact-form.js?v=shared-console-1";
+import { createContactPage } from "../contact-form.js?v=two-editions-1";
 
 const routes={ '/consoles':['shop','pr-edition-shop'], '/accessories':['shop'], '/gallery':['pr-gallery'], '/checkout':['checkout'], '/reviews':['reviews'], '/faq':['faq-page'], '/shipping-returns':['shipping'], '/contact':['contact-page'], '/about':['about-page'], '/compare-editions':['pr-compare-page']};
 const labels=['Consoles','Accessories','Gallery','Checkout','Reviews','FAQ','Shipping & Returns','Contact Us','About Us','Compare Editions'];

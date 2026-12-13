@@ -88,10 +88,12 @@ function snapshot(cart) {
     total: cadCents(cart.cost.totalAmount),
     lines: cart.lines.nodes.map(line => {
       const variant = line.merchandise;
+      const retired = /^(?:R36S )?Lite Edition(?:\s|$)/i.test(variant.product.title);
       return {
         id: line.id,
         quantity: line.quantity,
-        available: variant.availableForSale === true,
+        available: !retired && variant.availableForSale === true,
+        ...(retired ? { retired: true } : {}),
         name: [variant.product.title, variant.title === "Default Title" ? "" : variant.title].filter(Boolean).join(" · "),
         ...cartLinePhoto(variant),
         total: cadCents(line.cost.totalAmount),
@@ -213,7 +215,7 @@ export async function onRequestPost({ request, env }) {
       const line = current.lines.find(item => item.id === lineId && item.quantity === expectedQuantity);
       if (!line)
         return reply(config, cart, { error: "This item has changed. Review your cart and try again.", status: 409 });
-      if (action === "update" && quantity > line.quantity && line.edition && !line.colour)
+      if (action === "update" && quantity > line.quantity && (line.retired || (line.edition && !line.colour)))
         return reply(config, cart, { error: "This edition does not support the selected colour.", status: 409 });
       operation = action === "remove" ? "cartLinesRemove" : "cartLinesUpdate";
       if (action === "remove") variables.lineIds = [lineId];

@@ -1,7 +1,6 @@
-import { colours, editions, isBestSeller, localConsoleImage, money } from './catalogue.js?v=pure-white-v2';
+import { colours, editions, isBestSeller, localConsoleImage, money, publicEdition } from './catalogue.js?v=two-editions-1';
 
 const options = [
-  ['lite', 'Lite'],
   ['standard', 'Standard'],
   ['dual', 'Dual RAM'],
   ['all', 'All Consoles'],
@@ -88,7 +87,7 @@ if (mount && grid) {
     const button = event.target.closest('[data-catalogue-edition]');
     if (button) select(button.dataset.catalogueEdition);
   });
-  const requested = new URLSearchParams(location.search).get('edition');
+  const requested = publicEdition(new URLSearchParams(location.search).get('edition'));
   select(options.some(([key]) => key === requested) ? requested : 'dual');
   mount.append(tabs, results);
 }

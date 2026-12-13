@@ -2,7 +2,7 @@
  * Existing console notification subscriptions are used for out-of-stock consoles.
  * Accessory notifications are explicit manual requests to Pocket Retro support.
  */
-import { colours, editions, legacyConsoleVariant } from './catalogue.js?v=catalogue-filter-1';
+import { colours, editions, legacyConsoleVariant } from './catalogue.js?v=two-editions-1';
 
 (() => {
   'use strict';
@@ -156,7 +156,7 @@ import { colours, editions, legacyConsoleVariant } from './catalogue.js?v=catalo
     const status=$('#pr-ed-stock'), signup=$('[data-restock-signup]');
     if (!status || !signup) return;
     const kicker=($('#pr-ed-kicker')?.textContent||'').toUpperCase();
-    const edition=kicker.includes('DUAL')?'dual':kicker.includes('STANDARD')?'standard':kicker.includes('LITE')?'lite':null;
+    const edition=kicker.includes('DUAL')?'dual':kicker.includes('STANDARD')?'standard':null;
     const selected=($('#pr-ed-colour')?.textContent||'').trim().toLowerCase();
     const colour=Object.entries(colours).find(([,value])=>value[0].toLowerCase()===selected)?.[0];
     if (!edition || !colour) return;

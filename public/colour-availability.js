@@ -1,4 +1,4 @@
-import { colours, editions, money, supportsConsoleColour } from './catalogue.js?v=compare-page-1';
+import { colours, editions, money, supportsConsoleColour } from './catalogue.js?v=two-editions-1';
 
 const container = document.getElementById('pr-compare-page');
 if (container && location.pathname.replace(/\/$/, '') === '/compare-editions') {
@@ -37,7 +37,7 @@ if (container && location.pathname.replace(/\/$/, '') === '/compare-editions') {
     <div class="pr-compare-heading"><p>Compare Editions</p><h1 id="pr-compare-title">Find Your Perfect Console.</h1></div>
     <section class="pr-availability pr-models" aria-labelledby="pr-models-title">
       <h3 id="pr-models-title">Differences in Models</h3>
-      <h4>Three editions. One timeless gaming experience.</h4>
+      <h4>Two editions. One timeless gaming experience.</h4>
       <p>Whether you're rediscovering your childhood favourites or looking for a more advanced retro gaming experience, there's a Pocket Retro edition for you.</p>
       <div class="pr-model-cards">${columns.map(([key, edition]) => `
         <article class="pr-model-card" data-model="${key}">

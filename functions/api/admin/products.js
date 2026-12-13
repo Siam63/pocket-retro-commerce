@@ -1,3 +1,4 @@
+import { isRetiredLiteProduct } from "../../../public/catalogue.js";
 import { json, fail, requireAdmin } from "../../_lib.js";
 import { ensureHoliday2026, holidayMeta } from "../../_holiday2026.js";
 import { ensureEditionsV3 } from "../../_editions_v3.js";
@@ -9,7 +10,7 @@ export async function onRequestGet({ request, env }) {
     return json({
       products: (
         await env.DB.prepare("SELECT products.*,(SELECT list_cents FROM pr_manual_prices WHERE id=products.id) AS list_cents,(SELECT sale_cents FROM pr_manual_prices WHERE id=products.id) AS sale_cents FROM products ORDER BY sort_order").all()
-      ).results.map(p=>({...p,list_cents:p.list_cents??holidayMeta(p).original_price_cents??p.price_cents,sale_cents:p.list_cents!=null?p.sale_cents:holidayMeta(p).original_price_cents!=null?p.price_cents:null})),
+      ).results.filter(p=>!isRetiredLiteProduct(p.id)).map(p=>({...p,list_cents:p.list_cents??holidayMeta(p).original_price_cents??p.price_cents,sale_cents:p.list_cents!=null?p.sale_cents:holidayMeta(p).original_price_cents!=null?p.price_cents:null})),
     });
   } catch {
     return fail("Unauthorized", 401);
@@ -21,6 +22,7 @@ export async function onRequestPatch({ request, env }) {
     await ensureHoliday2026(env.DB);
     await ensureEditionsV3(env.DB);
     const p = await request.json();
+    if (isRetiredLiteProduct(p?.id)) return fail("This product is retired.", 404);
     if (
       typeof p.id !== "string" ||
       !Number.isInteger(p.stock) ||

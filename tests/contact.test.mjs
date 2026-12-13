@@ -26,7 +26,7 @@ function fixture(t) {
       }
     }
   };
-  const sample = { kind:"restock",first_name:"Fixture",last_name:"User",email:"test@example.test",edition:"lite",colour:"black",quantity:"2" };
+  const sample = { kind:"restock",first_name:"Fixture",last_name:"User",email:"test@example.test",edition:"standard",colour:"black",quantity:"2" };
   function send(overrides={},origin="https://fixture.example",body) {
     return onRequestPost({env:{DB:db},request:new Request("https://fixture.example/api/contact",{
       method:"POST",headers:{Origin:origin,"Content-Type":"application/json"},
@@ -42,7 +42,7 @@ test("restock inquiries retain approved preferences in the existing contact inbo
   assert.deepEqual(results.map(result=>result.status).sort(),[200,429]);
   const rows=sqlite.prepare("SELECT subject,description FROM contact_messages").all();
   assert.equal(rows.length,1);
-  assert.equal(rows[0].subject,"Restock inquiry · Lite Edition");
+  assert.equal(rows[0].subject,"Restock inquiry · Standard Edition");
   assert.equal(rows[0].description,"Colour: Vanta Black\nQuantity: 2");
 });
 
