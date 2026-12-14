@@ -277,3 +277,61 @@ matching URI. Do not deploy a shared app-wide subscription to other shops.
 - [Shopify client credentials grant](https://shopify.dev/docs/apps/build/authentication-authorization/client-credentials-grant)
 - [List app-owned Shopify webhooks](https://shopify.dev/docs/api/admin-graphql/2026-10/queries/webhookSubscriptions)
 - [Cloudflare Access path precedence and public overrides](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/)
+
+### Approved registration and simulated purchase
+
+The verifier remains read-only by default. After reviewing merchant-created
+webhooks under **Shopify Admin → Settings → Notifications → Webhooks**, and
+authorizing this one Preview subscription, run:
+
+```sh
+node scripts/verify-shopify-capi.mjs --register
+```
+
+Enter the Client ID and hidden app secret in the terminal. Confirm that the
+report shows the exact Preview shop, app, topic, destination, and zero existing
+subscriptions before typing `REGISTER ORDERS_PAID`. The utility checks
+subscriptions again after confirmation, registers one shop-specific JSON
+webhook, and reads the list back. If Shopify's response is ambiguous, it reads
+back without sending a second mutation. A healthy result is
+`"subscriptions": {"exact": 1, "elsewhere": 0}`. An already-existing exact
+subscription is shown without creating another.
+
+For a single test checkout after registration:
+
+1. Confirm **Shopify Admin → Settings → Payments** still shows the test gateway
+   on `pocket-retro-preview.myshopify.com`. In **Settings → Customer events**,
+   inspect connected app pixels and custom pixels for other Meta senders. Also
+   inspect **Meta Events Manager → the test dataset → partner integrations**.
+   Keep real credentials, real cards and live inventory out of the test.
+2. Open the [branch Preview storefront](https://feature-meta-pixel-capi.pocket-retro-commerce.pages.dev/)
+   in a signed-in fresh browser session. Accept advertising preferences, view a
+   product, and add one available test variant to the cart. Keep Meta Test Events
+   open. Without clicking any dashboard retry button, check that these fresh
+   test events arrive automatically.
+3. Start checkout through the Preview cart. Confirm the Shopify-hosted
+   checkout belongs to the test shop and shows the expected test item and
+   total. Use a test-only customer address and a mailbox you control. Do not
+   share checkout links, order IDs or customer information in chat.
+4. Select the configured test gateway. For Shopify's Test payment gateway
+   (Bogus Gateway), use card name `Test payment gateway`, card number `1`,
+   any future expiry and a three-digit CVV. For Shopify Payments test mode
+   use Shopify's documented test card, never a real payment method.
+5. Confirm the test order is marked **Paid** and has the
+   `pocket_retro_attribution` additional detail. In Shopify webhook delivery
+   logs, verify the paid notification reached the exact Preview URL.
+   Verify one test Purchase in Meta with the actual amount and currency,
+   then replay the same signed Shopify delivery if available. Acceptance
+   requires a successful repeat webhook acknowledgement with no second D1
+   Purchase or Meta send. Share only sanitized counts and HTTP statuses.
+
+The app's browser implementation sends `fbq("track", "PageView", ...)` and
+the server sends `event_name: "PageView"`; the custom-event branch is only
+used for RemoveFromCart. Test-code mode suppresses the browser Pixel, so the
+Test Events view shows the server PageView. Meta's comparison labels for
+server events do not change the event name. Use the event details to check
+**received from Server**, its exact event name and its processing status
+before changing any event mapping. Access to Meta's UI is needed to confirm
+the classification on the specific dataset.
+
+- [Shopify payment gateway test settings](https://help.shopify.com/en/manual/checkout-settings/test-orders/payments-test-mode)

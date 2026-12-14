@@ -82,3 +82,49 @@ test("protected storefront preflight verifies authentication and reports only ma
   assert.deepEqual(result.mappings,[{key:"standard",visible:0}]);
   assert.doesNotMatch(JSON.stringify(result),/temporary-fixture|gid:/);
 });
+
+test("registration requires affirmative approval and verifies exactly one Preview subscription",async()=>{
+  let writes=0;
+  let lastApproval=false;
+  const fetcher=async(url,options)=>{
+    if(url.endsWith("/oauth/access_token")) return Response.json({access_token:token,scope:"read_orders",expires_in:86399});
+    const body=JSON.parse(options.body);
+    if(body.query.includes("currentAppInstallation")) return Response.json({data:{shop:{myshopifyDomain:shop},currentAppInstallation:installation}});
+    if(body.query.startsWith("mutation")){
+      assert.equal(lastApproval,true);
+      assert.equal(new URL(url).hostname,shop);
+      assert.match(body.query,/topic: ORDERS_PAID/);
+      assert.deepEqual(body.variables,{subscription:{uri:target,format:"JSON"}});
+      writes++;
+      return Response.json({data:{webhookSubscriptionCreate:{webhookSubscription:{uri:target},userErrors:[]}}});
+    }
+    return Response.json({data:{webhookSubscriptions:{nodes:writes?[{uri:target}]:[],pageInfo:{hasNextPage:false}}}});
+  };
+  assert.equal((await verifyShopifyInstallation(client,fetcher,{approveRegistration:()=>false})).registration,"declined");
+  assert.equal(writes,0);
+  const result=await verifyShopifyInstallation(client,fetcher,{approveRegistration:report=>{
+    assert.deepEqual(report.subscriptions,{exact:0,elsewhere:0});
+    lastApproval=true;
+    return true;
+  }});
+  assert.equal(result.registration,"verified");
+  assert.deepEqual(result.subscriptions,{exact:1,elsewhere:0});
+  assert.equal((await verifyShopifyInstallation(client,fetcher,{approveRegistration:()=>assert.fail()})).registration,"already_present");
+  assert.equal(writes,1);
+});
+
+test("an ambiguous mutation is reconciled read-only and never retried",async()=>{
+  let writes=0;
+  const result=await verifyShopifyInstallation(client,async(url,options)=>{
+    if(url.endsWith("/oauth/access_token")) return Response.json({access_token:token,scope:"read_orders",expires_in:86399});
+    const {query}=JSON.parse(options.body);
+    if(query.includes("currentAppInstallation")) return Response.json({data:{shop:{myshopifyDomain:shop},currentAppInstallation:installation}});
+    if(query.startsWith("mutation")) {
+      writes++;
+      throw new Error("network fixture");
+    }
+    return Response.json({data:{webhookSubscriptions:{nodes:writes?[{uri:target}]:[],pageInfo:{hasNextPage:false}}}});
+  },{approveRegistration:()=>true});
+  assert.equal(result.registration,"verified_after_ambiguous_response");
+  assert.equal(writes,1);
+});
