@@ -16,7 +16,7 @@ export function metaConfig(env) {
   if (env.META_TRACKING_ENABLED !== "true" || !/^\d{10,25}$/.test(env.META_PIXEL_ID || "") ||
       !/^v\d{2}\.0$/.test(env.META_GRAPH_API_VERSION || "") || !env.META_CAPI_ACCESS_TOKEN?.trim() || !env.DB ||
       (env.META_TEST_EVENT_CODE && !/^[a-z0-9_-]{1,64}$/i.test(env.META_TEST_EVENT_CODE))) return null;
-  return { pixel: env.META_PIXEL_ID, graph: env.META_GRAPH_API_VERSION, token: env.META_CAPI_ACCESS_TOKEN,
+  return { pixel: env.META_PIXEL_ID, graph: env.META_GRAPH_API_VERSION, token: env.META_CAPI_ACCESS_TOKEN.trim(),
     test: /^[a-z0-9_-]{1,64}$/i.test(env.META_TEST_EVENT_CODE || "") ? env.META_TEST_EVENT_CODE : undefined };
 }
 
@@ -171,31 +171,101 @@ export async function saveMetaEvent(env, session, payload, visit = null) {
       JSON.stringify(payload),Number(Boolean(metaConfig(env)?.test)),session.id,now()).run();
 }
 
-export async function deliverMeta(env, id, fetcher = fetch) {
-  const config = metaConfig(env);
-  if (!config) return;
-  const time = now();
-  const row = await env.DB.prepare(`UPDATE meta_events SET state='sending',attempts=attempts+1,next_attempt=?
-    WHERE id=? AND state IN ('pending','sending') AND next_attempt<=? AND attempts<4 AND test=?
-    AND payload IS NOT NULL AND occurred>=? AND EXISTS (SELECT 1 FROM meta_sessions s WHERE s.id=meta_events.session_id AND s.expires>?)
-    RETURNING payload,attempts`)
-    .bind(time+60,id,time,Number(Boolean(config.test)),time-6*86400,time).first();
-  if (!row) return;
-  let ok=false, retry=true;
+const maxAttempts = 4;
+const deliveryLifetime = 6 * 86400;
+const activeDelivery = `state IN ('pending','sending') AND attempts<${maxAttempts}
+  AND test=? AND payload IS NOT NULL AND occurred>=?
+  AND EXISTS (SELECT 1 FROM meta_sessions s WHERE s.id=meta_events.session_id AND s.expires>?)`;
+
+function numericCode(value) {
+  return Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
+function retryAfter(response, time) {
+  const raw=response.headers.get("retry-after");
+  if (!raw) return 0;
+  const seconds=/^\d+$/.test(raw) ? Number(raw) : Math.ceil(Date.parse(raw)/1000-time);
+  return Number.isFinite(seconds) ? Math.max(0,Math.min(seconds,3600)) : 0;
+}
+
+async function sendMeta(config, payload, fetcher, time) {
+  if (!/^[!-~]+$/.test(config.token)) return {reason:"token_format",retryable:false};
+  const signal=AbortSignal.timeout(8000);
+  const url="https://graph.facebook.com/"+config.graph+"/"+config.pixel+"/events";
+  const options={method:"POST",redirect:"error",signal,
+    headers:{"content-type":"application/json",authorization:"Bearer "+config.token},
+    body:JSON.stringify({data:[payload],...(config.test ? {test_event_code:config.test} : {})})};
+  let response;
   try {
-    const response = await fetcher("https://graph.facebook.com/"+config.graph+"/"+config.pixel+"/events", {
-      method:"POST", redirect:"error", signal:AbortSignal.timeout(3500),
-      headers:{"content-type":"application/json","authorization":"Bearer "+config.token},
-      body:JSON.stringify({data:[JSON.parse(row.payload)], ...(config.test ? {test_event_code:config.test} : {})}),
-    });
-    const result = response.ok ? await response.json() : null;
-    ok = result?.events_received === 1;
-    retry = response.status === 429 || response.status >= 500;
-  } catch { /* Retry the same event ID after an ambiguous response. */ }
-  const state = ok ? "delivered" : retry && row.attempts < 4 ? "pending" : "failed";
-  await env.DB.prepare(`UPDATE meta_events SET state=?,next_attempt=?,payload=CASE WHEN ?='pending' THEN payload ELSE NULL END
-    WHERE id=? AND state='sending' AND attempts=?`).bind(state,time+60*2**row.attempts,state,id,row.attempts).run();
-  if (!ok) console.warn("meta tracking: delivery", state);
+    // A Workers runtime fetch requires its global receiver. An injected test
+    // transport is deliberately invoked separately.
+    response=await (fetcher ? fetcher(url,options) : globalThis.fetch(url,options));
+  } catch (error) {
+    const reason=signal.aborted || ["TimeoutError","AbortError"].includes(error?.name)
+      ? "network_timeout" : /illegal invocation/i.test(error?.message || "") ? "transport_invocation" : "network_failure";
+    return {reason,retryable:reason!=="transport_invocation"};
+  }
+
+  let result;
+  try { result=await response.json(); }
+  catch {
+    if (signal.aborted) return {http:response.status,reason:"network_timeout",retryable:true};
+  }
+  const http=response.status;
+  if (response.ok && result?.events_received === 1) return {http,reason:"accepted",retryable:false};
+  const code=numericCode(result?.error?.code);
+  const subcode=numericCode(result?.error?.error_subcode);
+  const throttled=http===429 || [4,17,32,613].includes(code);
+  const auth=http===401 || http===403 || code===190 || code===102 || code===10 || code===200;
+  const retryable=!auth && (throttled || http>=500 || result?.error?.is_transient===true || (response.ok && !result));
+  const reason=auth ? "meta_authentication" : throttled ? "meta_rate_limit" : http>=500 ? "meta_unavailable" :
+    response.ok ? (result ? "meta_unacknowledged" : "invalid_response") : "meta_rejected";
+  return {http,code,subcode,reason,retryable,delay:retryAfter(response,time)};
+}
+
+export async function deliverMeta(env, id, fetcher) {
+  const config=metaConfig(env);
+  if (!config) return "disabled";
+  const time=now();
+  const row=await env.DB.prepare(`UPDATE meta_events SET state='sending',attempts=attempts+1,next_attempt=?
+    WHERE id=? AND next_attempt<=? AND ${activeDelivery} RETURNING payload,attempts`)
+    .bind(time+60,id,time,Number(Boolean(config.test)),time-deliveryLifetime,time).first();
+  if (!row) return "skipped";
+  let payload;
+  try { payload=JSON.parse(row.payload); } catch { /* Log a fixed reason below. */ }
+  const result=payload ? await sendMeta(config,payload,fetcher,time) : {reason:"invalid_event",retryable:false};
+  const retry=result.retryable && row.attempts<maxAttempts;
+  const state=result.reason==="accepted" ? "delivered" : retry ? "pending" : "failed";
+  const observed=now();
+  const next=retry ? observed+Math.max(60*2**row.attempts,result.delay || 0) : 0;
+  await env.DB.batch([
+    env.DB.prepare(`INSERT OR IGNORE INTO meta_delivery_attempts
+      (event_id,attempt,observed,reason,http_status,meta_code,meta_subcode,retryable)
+      SELECT id,attempts,?,?,?,?,?,? FROM meta_events WHERE id=? AND state='sending' AND attempts=?`)
+      .bind(observed,result.reason,result.http??null,result.code??null,result.subcode??null,Number(retry),id,row.attempts),
+    env.DB.prepare(`UPDATE meta_events SET state=?,next_attempt=?,payload=CASE WHEN ?='pending' THEN payload ELSE NULL END
+      WHERE id=? AND state='sending' AND attempts=?`).bind(state,next,state,id,row.attempts),
+  ]);
+  console.info("meta tracking: delivery",{state,reason:result.reason,http:result.http,code:result.code,subcode:result.subcode,retry});
+  return state;
+}
+
+export async function metaDeliveryStatus(env, config, since) {
+  const time=now();
+  const mode=Number(Boolean(config?.test));
+  const [eligibility,counts,reasons]=await env.DB.batch([
+    env.DB.prepare(`SELECT COALESCE(SUM(CASE WHEN next_attempt<=? THEN 1 ELSE 0 END),0) AS eligible,
+      MIN(CASE WHEN next_attempt>? THEN next_attempt END) AS next_retry
+      FROM meta_events WHERE ${activeDelivery}`).bind(time,time,mode,time-deliveryLifetime,time),
+    env.DB.prepare(`SELECT state,test,COUNT(*) AS events,COALESCE(SUM(attempts),0) AS attempts
+      FROM meta_events WHERE occurred>=? GROUP BY state,test`).bind(since),
+    env.DB.prepare(`SELECT a.reason,a.http_status,a.meta_code,a.meta_subcode,a.retryable,
+      e.test,COUNT(*) AS attempts,MAX(a.observed) AS latest
+      FROM meta_delivery_attempts a JOIN meta_events e ON e.id=a.event_id
+      WHERE a.observed>=? GROUP BY a.reason,a.http_status,a.meta_code,a.meta_subcode,a.retryable,e.test
+      ORDER BY latest DESC LIMIT 40`).bind(since),
+  ]);
+  return {queue:eligibility.results[0],delivery:counts.results,diagnostics:reasons.results};
 }
 
 export const validReference = id => typeof id === "string" && idPattern.test(id);
@@ -227,22 +297,30 @@ export function trackLegacyPayment(env, id, waitUntil) {
   })().catch(()=>console.warn("meta tracking: legacy payment attribution unavailable")));
 }
 
-export async function drainMeta(env) {
-  const config = metaConfig(env);
-  if (!env.DB) return 0;
+export async function drainMeta(env, {limit=8,maintenance=false}={}) {
+  const config=metaConfig(env);
+  const summary={processed:0,delivered:0,pending:0,failed:0,skipped:0};
+  if (!env.DB) return summary;
   const time=now();
-  await env.DB.batch([
+  if (maintenance) await env.DB.batch([
     env.DB.prepare("DELETE FROM meta_rate WHERE bucket<?").bind(Math.floor(time/60)-120),
     env.DB.prepare("DELETE FROM meta_checkouts WHERE expires<=?").bind(time),
     env.DB.prepare("DELETE FROM meta_legacy_orders WHERE NOT EXISTS (SELECT 1 FROM meta_checkouts WHERE reference=meta_legacy_orders.reference)"),
     env.DB.prepare("DELETE FROM meta_sessions WHERE expires<=?").bind(time),
     env.DB.prepare(`UPDATE meta_events SET payload=NULL,state='expired' WHERE payload IS NOT NULL AND
-      (occurred<? OR (state='sending' AND next_attempt<=? AND attempts>=4) OR NOT EXISTS (SELECT 1 FROM meta_sessions s WHERE s.id=meta_events.session_id))`).bind(time-6*86400,time),
+      (occurred<? OR (state='sending' AND next_attempt<=? AND attempts>=${maxAttempts}) OR NOT EXISTS (SELECT 1 FROM meta_sessions s WHERE s.id=meta_events.session_id))`)
+      .bind(time-deliveryLifetime,time),
     env.DB.prepare("DELETE FROM meta_events WHERE occurred<?").bind(time-366*86400),
   ]);
-  if (!config) return 0;
-  const rows=await env.DB.prepare(`SELECT id FROM meta_events WHERE state IN ('pending','sending') AND next_attempt<=?
-    AND payload IS NOT NULL AND attempts<4 AND test=? ORDER BY occurred LIMIT 8`).bind(time,Number(Boolean(config.test))).all();
-  await Promise.all(rows.results.map(({id})=>deliverMeta(env,id)));
-  return rows.results.length;
+  if (!config) return summary;
+  const rows=await env.DB.prepare(`SELECT id FROM meta_events WHERE next_attempt<=? AND ${activeDelivery}
+    ORDER BY occurred LIMIT ?`).bind(time,Number(Boolean(config.test)),time-deliveryLifetime,time,limit).all();
+  const results=await Promise.all(rows.results.map(({id})=>deliverMeta(env,id)));
+  for (const state of results) {
+    if (["delivered","pending","failed"].includes(state)) {
+      summary[state]++;
+      summary.processed++;
+    } else summary.skipped++;
+  }
+  return summary;
 }

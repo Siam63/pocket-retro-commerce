@@ -177,3 +177,21 @@ estimated in the admin UI.
 - [Meta Graph API support schedule](https://developers.facebook.com/docs/graph-api/changelog/versions)
 - [Shopify webhook registration](https://shopify.dev/docs/api/admin-graphql/latest/mutations/webhookSubscriptionCreate)
 - [Cloudflare Pages bindings](https://developers.cloudflare.com/pages/functions/bindings/)
+
+## Delivery diagnostics
+
+The protected **Advertising Measurement → Meta delivery and test events**
+section shows attempted sends, current eligibility, scheduled retries, HTTP
+status, and numeric Meta error codes. **Process one eligible event** validates
+an existing consented event with its original ID and without editing the
+queue. **Process eligible retries** handles up to eight. A processed count
+means the worker claimed and attempted the event. The reported delivered
+count requires Meta to acknowledge receiving it. HTTP 202 from the browser
+endpoint only acknowledges queuing.
+
+The diagnostics use migration `0005_meta_delivery_diagnostics.sql`, which
+adds a separate table and leaves existing events untouched. PR #28 Preview
+uses the isolated preview database. For a future authorized rollout, apply the
+new migration to the intended environment before deploying the updated worker.
+Dashboard responses and live logs contain fixed reason labels and numeric
+statuses only, never Graph API messages, request headers or payloads.

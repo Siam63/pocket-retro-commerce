@@ -71,11 +71,15 @@
         <p data-meta-status role="status"></p>
         <dl data-meta-metrics class="restock-admin-metrics"></dl>
         <details><summary>Referrals and campaigns</summary><ul data-meta-traffic></ul></details>
-        <details><summary>Meta delivery and test events</summary><ul data-meta-delivery></ul></details>
+        <details><summary>Meta delivery and test events</summary>
+            <p data-meta-queue></p><ul data-meta-delivery></ul><ul data-meta-diagnostics></ul>
+        </details>
         <p>Ad spend, CPA and ROAS are unavailable here. Use Meta Ads Manager for those metrics.</p>
         <button type="button" data-meta-retry>Process eligible retries</button>
+        <button type="button" data-meta-retry-one>Process one eligible event</button>
+        <p data-meta-retry-status role="status"></p>
     </section>
-    <script type="module" src="/admin-meta.js"></script>
+    <script type="module" src="/admin-meta.js?v=delivery-2"></script>
     <footer>Changes are saved directly to the live inventory.</footer>
 </main>
 </body>

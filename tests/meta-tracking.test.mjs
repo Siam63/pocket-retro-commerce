@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {DatabaseSync} from "node:sqlite";
 import {test} from "node:test";
-import {changeConsent,checkoutAttribution,deliverMeta,metaConfig,sha256} from "../functions/_meta.js";
+import {changeConsent,checkoutAttribution,deliverMeta,drainMeta,metaDeliveryStatus,metaConfig,sha256} from "../functions/_meta.js";
 import {onRequestGet as status,onRequestPost as track} from "../functions/api/meta/track.js";
 import {onRequestPost as paid,verifyShopify} from "../functions/api/meta/shopify-paid.js";
 
@@ -12,12 +12,13 @@ function fixture(t) {
   const sqlite=new DatabaseSync(":memory:");
   t.after(()=>sqlite.close());
   sqlite.exec(readFileSync(new URL("../migrations/0004_meta_tracking.sql",import.meta.url),"utf8"));
+  sqlite.exec(readFileSync(new URL("../migrations/0005_meta_delivery_diagnostics.sql",import.meta.url),"utf8"));
   const DB={
     prepare(sql) {
       const statement=sqlite.prepare(sql);
       const bind=(...args)=>({
         first:async()=>statement.get(...args),
-        run:async()=>statement.run(...args),
+        run:async()=>/^\s*SELECT/i.test(sql) ? {results:statement.all(...args)} : statement.run(...args),
         all:async()=>({results:statement.all(...args)}),
       });
       return {...bind(),bind};
@@ -252,4 +253,47 @@ test("preview fails closed without a valid test code and skips live paid orders"
   assert.equal((await paid({request:webhook(),env:live,waitUntil:()=>assert.fail()})).status,404);
   assert.equal((await paid({request:webhook(),env,waitUntil:()=>assert.fail()})).status,200);
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM meta_events").get().n,0);
+});
+
+
+test("delivery diagnostics distinguish errors and report actual eligible processing without leaking upstream text",async t=>{
+  const {env,sqlite}=fixture(t);
+  const response=await changeConsent(request({}),env,{accept:true});
+  const cookie=response.headers.get("set-cookie").split(";")[0];
+  const tasks=[];
+  let upstream=Response.json({error:{code:190,error_subcode:463,message:"private payload and "+token}},{status:401});
+  const calls=[];
+  const invocations=t.mock.method(globalThis,"fetch",async function(_url,options){
+    assert.equal(this,globalThis);
+    calls.push(JSON.parse(options.body));
+    if(upstream instanceof Error) throw upstream;
+    return upstream.clone();
+  });
+  const queue=async()=> {
+    const id=crypto.randomUUID();
+    await track({request:request({name:"PageView",id,path:"/"},cookie),env,waitUntil:task=>tasks.push(task)});
+    return id;
+  };
+  const rejected=await queue();
+  await Promise.all(tasks.splice(0));
+  assert.equal(invocations.mock.callCount(),1);
+  assert.equal(calls[0].test_event_code,"TEST_FIXTURE");
+  assert.deepEqual({...sqlite.prepare("SELECT reason,http_status,meta_code,meta_subcode,retryable FROM meta_delivery_attempts WHERE event_id=?").get(rejected)},
+    {reason:"meta_authentication",http_status:401,meta_code:190,meta_subcode:463,retryable:0});
+  upstream=new DOMException("private exception", "TimeoutError");
+  const retried=await queue();
+  await Promise.all(tasks.splice(0));
+  let status=await metaDeliveryStatus(env,metaConfig(env),0);
+  assert.equal(status.queue.eligible,0);
+  assert.ok(status.queue.next_retry>0);
+  assert.doesNotMatch(JSON.stringify(status),/private|fixture-only|not-a-real-token/);
+  sqlite.prepare("UPDATE meta_events SET next_attempt=0 WHERE id=?").run(retried);
+  assert.equal((await metaDeliveryStatus(env,metaConfig(env),0)).queue.eligible,1);
+  upstream=Response.json({events_received:1});
+  assert.deepEqual(await drainMeta(env,{limit:1}),{processed:1,delivered:1,pending:0,failed:0,skipped:0});
+  assert.equal(calls.at(-1).data[0].event_id,retried);
+  status=await metaDeliveryStatus(env,metaConfig(env),0);
+  assert.equal(status.queue.eligible,0);
+  assert.ok(status.diagnostics.some(row=>row.reason==="network_timeout"&&row.retryable===1));
+  assert.ok(status.diagnostics.some(row=>row.reason==="accepted"&&row.http_status===200));
 });

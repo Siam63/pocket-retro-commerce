@@ -2,6 +2,12 @@ const section = document.querySelector("#pr-meta-admin");
 const get = selector => section.querySelector(selector);
 const status = get("[data-meta-status]");
 let sequence = 0;
+const reasons={
+  accepted:"Accepted by Meta",network_timeout:"Network timeout",network_failure:"Network request failed",
+  transport_invocation:"Worker transport invocation failed",meta_authentication:"Meta authentication or permission error",
+  meta_rate_limit:"Meta rate limit",meta_unavailable:"Meta server error",meta_unacknowledged:"Meta did not acknowledge the event",
+  token_format:"Invalid secret format",invalid_response:"Invalid Meta response",meta_rejected:"Meta rejected the event",invalid_event:"Invalid queued event",
+};
 
 function write(selector, pairs, tag = "li") {
   const nodes = pairs.map(([label,value])=>{
@@ -39,19 +45,41 @@ async function refresh() {
       ["First-party attributed revenue",revenue || "—"],
     ],"div");
     write("[data-meta-traffic]",result.traffic.map(row=>[[row.source,row.campaign].filter(Boolean).join(" / "),row.views+" page views"]));
-    write("[data-meta-delivery]",result.delivery.map(row=>[(row.test ? "Test / " : "")+row.state,row.events]));
+    write("[data-meta-delivery]",result.delivery.map(row=>[(row.test ? "Test / " : "")+row.state,
+      row.events+" events, "+row.attempts+" delivery attempts"]));
+    const queue=result.queue;
+    get("[data-meta-queue]").textContent=queue.eligible+" eligible now. Next scheduled retry "+
+      (queue.next_retry ? new Date(queue.next_retry*1000).toLocaleString() : "—")+".";
+    write("[data-meta-diagnostics]",result.diagnostics.map(row=>[
+      (row.test ? "Test / " : "")+(reasons[row.reason] || "Unknown result"),
+      [row.attempts+" attempts", row.http_status!=null ? "HTTP "+row.http_status : "",
+        row.meta_code!=null ? "Meta code "+row.meta_code : "", row.meta_subcode!=null ? "subcode "+row.meta_subcode : "",
+        row.retryable ? "retry scheduled" : ""].filter(Boolean).join(" · "),
+    ]));
     status.textContent=result.enabled ? "Tracking configuration is active." : "Tracking is disabled.";
-    get("[data-meta-retry]").disabled=!result.enabled;
+    for (const button of section.querySelectorAll("[data-meta-retry],[data-meta-retry-one]")) button.disabled=!result.enabled;
   } catch (error) { if (current===sequence) status.textContent=error.message; }
 }
 get("[data-period]").addEventListener("change",refresh);
-get("[data-meta-retry]").addEventListener("click",async event=>{
-  const button=event.currentTarget;
-  button.disabled=true;
+async function retry(limit) {
+  const buttons=section.querySelectorAll("[data-meta-retry],[data-meta-retry-one]");
+  for (const button of buttons) button.disabled=true;
+  const status=get("[data-meta-retry-status]");
+  status.textContent="Processing eligible events…";
   try {
-    const response=await fetch("/api/admin/meta",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
-    if (!response.ok) throw Error();
+    const response=await fetch("/api/admin/meta",{method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify({limit})});
+    if (!response.headers.get("content-type")?.includes("application/json")) throw Error("Admin access is required.");
+    const result=await response.json();
+    if (!response.ok) throw Error(result.error || "Retry request failed (HTTP "+response.status+").");
+    status.textContent="Processed "+result.processed+" · delivered "+result.delivered+
+      " · retry scheduled "+result.pending+" · failed "+result.failed+" · skipped "+result.skipped;
     await refresh();
-  } catch { status.textContent="Unable to process retries."; button.disabled=false; }
-});
+  } catch (error) {
+    status.textContent=error.message;
+    for (const button of buttons) button.disabled=false;
+  }
+}
+get("[data-meta-retry]").addEventListener("click",()=>retry(8));
+get("[data-meta-retry-one]").addEventListener("click",()=>retry(1));
 refresh();
