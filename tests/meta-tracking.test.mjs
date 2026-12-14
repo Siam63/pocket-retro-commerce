@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {DatabaseSync} from "node:sqlite";
 import {test} from "node:test";
-import {changeConsent,checkoutAttribution,deliverMeta,drainMeta,metaDeliveryStatus,metaConfig,sha256} from "../functions/_meta.js";
+import {changeConsent,checkoutAttribution,deliverMeta,drainMeta,metaDeliveryStatus,metaConfig,metaTransportFailure,probeMetaConnection,sha256} from "../functions/_meta.js";
 import {onRequestGet as status,onRequestPost as track} from "../functions/api/meta/track.js";
 import {onRequestPost as paid,verifyShopify} from "../functions/api/meta/shopify-paid.js";
 
@@ -265,6 +265,8 @@ test("delivery diagnostics distinguish errors and report actual eligible process
   const calls=[];
   const invocations=t.mock.method(globalThis,"fetch",async function(_url,options){
     assert.equal(this,globalThis);
+    if(options.redirect==="error") throw new TypeError('Invalid redirect value. Use "follow" or "manual".');
+    assert.equal(options.redirect,"manual");
     calls.push(JSON.parse(options.body));
     if(upstream instanceof Error) throw upstream;
     return upstream.clone();
@@ -296,4 +298,49 @@ test("delivery diagnostics distinguish errors and report actual eligible process
   assert.equal(status.queue.eligible,0);
   assert.ok(status.diagnostics.some(row=>row.reason==="network_timeout"&&row.retryable===1));
   assert.ok(status.diagnostics.some(row=>row.reason==="accepted"&&row.http_status===200));
+});
+
+
+test("Workers-compatible Meta requests refuse redirect hops and probes never include credentials",async t=>{
+  const {env,sqlite}=fixture(t);
+  const config=metaConfig(env);
+  let probed=0;
+  const probe=await probeMetaConnection(config,async(url,options)=>{
+    probed++;
+    assert.equal(url,"https://graph.facebook.com/v25.0/123456789012345/events");
+    assert.equal(options.method,"GET");
+    assert.equal(options.redirect,"manual");
+    assert.equal(options.headers,undefined);
+    assert.equal(options.body,undefined);
+    return new Response(null,{status:400});
+  });
+  assert.equal(probed,1);
+  assert.equal(probe.http,400);
+  assert.equal(probe.reachable,true);
+  const cookie=(await changeConsent(request({}),env,{accept:true})).headers.get("set-cookie").split(";")[0];
+  let calls=0;
+  t.mock.method(globalThis,"fetch",async(url,options)=>{
+    calls++;
+    assert.match(url,/^https:\/\/graph\.facebook\.com\//);
+    assert.equal(options.redirect,"manual");
+    return new Response(null,{status:302,headers:{location:"https://untrusted.example/path"}});
+  });
+  const tasks=[];
+  await track({request:request({name:"PageView",id:crypto.randomUUID(),path:"/"},cookie),env,waitUntil:task=>tasks.push(task)});
+  await Promise.all(tasks);
+  assert.equal(calls,1);
+  const state=sqlite.prepare("SELECT reason,http_status,retryable FROM meta_delivery_attempts").get();
+  assert.deepEqual({...state},{reason:"upstream_redirect",http_status:302,retryable:0});
+});
+
+test("transport exceptions are allowlisted to fixed labels without message or cause data",()=>{
+  const cases=[
+    [new TypeError('Invalid redirect value. Use "follow" or "manual".'),"runtime_redirect_mode",false],
+    [new TypeError("network fetch failed",{cause:{code:"ENOTFOUND"}}),"dns_failure",true],
+    [new TypeError("certificate failure"),"tls_failure",true],
+    [new TypeError("connection reset"),"connection_failure",true],
+    [new ReferenceError("private-data"),"runtime_request_failure",false],
+    [new DOMException("private-data","TimeoutError"),"network_timeout",true],
+  ];
+  for(const [error,reason,retryable] of cases) assert.deepEqual(metaTransportFailure(error),{reason,retryable});
 });

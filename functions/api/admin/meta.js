@@ -1,5 +1,5 @@
 import {now, requireAdmin} from "../../_lib.js";
-import {drainMeta, metaDeliveryStatus, metaRequestConfig, metaResponse, smallJSON} from "../../_meta.js";
+import {drainMeta, metaDeliveryStatus, metaRequestConfig, metaResponse, probeMetaConnection, smallJSON} from "../../_meta.js";
 
 const periods={daily:1,weekly:7,monthly:30,yearly:365};
 
@@ -26,6 +26,12 @@ export async function onRequestPost({request,env}) {
   try { await requireAdmin(request,env); } catch { return metaResponse({},401); }
   const config=metaRequestConfig(env,request);
   if (!config) return metaResponse({error:"Tracking is disabled for this environment."},409);
+  if (input.action==="probe") {
+    if (!config.test) return metaResponse({error:"The connectivity probe is available in Test Events mode only."},409);
+    const result=await probeMetaConnection(config);
+    console.info("meta tracking: connectivity",result);
+    return metaResponse(result);
+  }
   try {
     return metaResponse(await drainMeta(env,{limit:input.limit}));
   } catch { return metaResponse({error:"The delivery queue could not be processed."},503); }

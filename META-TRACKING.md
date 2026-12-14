@@ -195,3 +195,14 @@ uses the isolated preview database. For a future authorized rollout, apply the
 new migration to the intended environment before deploying the updated worker.
 Dashboard responses and live logs contain fixed reason labels and numeric
 statuses only, never Graph API messages, request headers or payloads.
+
+The Meta transport uses `redirect: "manual"` and rejects any 3xx response
+without following it. The Pages compatibility date, `2026-10-01`, predates
+Cloudflare's default support for `redirect: "error"`. The older send failed
+before making an outbound request. **Test Meta connectivity** runs an
+authenticated Preview diagnostic with an outbound, credential-free HTTPS GET
+to the configured Graph events URL. A Meta HTTP response, including a 400
+for the credential-free probe, confirms working DNS, TCP and TLS. The probe
+also checks whether the deployed runtime accepts the older redirect option,
+and never submits a test conversion. Use **Process one eligible event** for the
+separate authenticated CAPI test.

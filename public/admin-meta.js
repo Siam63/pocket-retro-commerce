@@ -6,6 +6,9 @@ const reasons={
   accepted:"Accepted by Meta",network_timeout:"Network timeout",network_failure:"Network request failed",
   transport_invocation:"Worker transport invocation failed",meta_authentication:"Meta authentication or permission error",
   meta_rate_limit:"Meta rate limit",meta_unavailable:"Meta server error",meta_unacknowledged:"Meta did not acknowledge the event",
+  runtime_redirect_mode:"Redirect mode unsupported by the Worker",upstream_redirect:"Unexpected Meta redirect",
+  dns_failure:"DNS lookup failed",tls_failure:"TLS handshake failed",connection_failure:"Connection failed",
+  runtime_request_failure:"Worker request construction failed",https_response:"HTTPS connection established",
   token_format:"Invalid secret format",invalid_response:"Invalid Meta response",meta_rejected:"Meta rejected the event",invalid_event:"Invalid queued event",
 };
 
@@ -82,4 +85,22 @@ async function retry(limit) {
 }
 get("[data-meta-retry]").addEventListener("click",()=>retry(8));
 get("[data-meta-retry-one]").addEventListener("click",()=>retry(1));
+get("[data-meta-probe]").addEventListener("click",async event=>{
+  const button=event.currentTarget;
+  const output=get("[data-meta-probe-status]");
+  button.disabled=true;
+  output.textContent="Checking Meta HTTPS without credentials…";
+  try {
+    const response=await fetch("/api/admin/meta",{method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify({action:"probe"})});
+    const result=await response.json();
+    if (!response.ok) throw Error(result.error || "Probe failed.");
+    output.textContent=[
+      reasons[result.reason] || "Unknown result",
+      result.http ? "Meta HTTP "+result.http : "No HTTP response",
+      result.errorRedirectMode ? "Worker supports redirect:error" : "Worker rejects redirect:error",
+    ].join(" · ");
+  } catch (error) { output.textContent=error.message; }
+  finally { button.disabled=false; }
+});
 refresh();

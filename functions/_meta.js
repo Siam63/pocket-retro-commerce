@@ -188,22 +188,72 @@ function retryAfter(response, time) {
   return Number.isFinite(seconds) ? Math.max(0,Math.min(seconds,3600)) : 0;
 }
 
+export function metaTransportFailure(error, signal) {
+  const name=error?.name;
+  const code=error?.cause?.code ?? error?.code;
+  // Inspect only known signatures and return fixed labels. Messages, causes,
+  // stacks, hostnames and request data must never enter telemetry.
+  const message=typeof error?.message==="string" ? error.message : "";
+  if (signal?.aborted || ["TimeoutError","AbortError"].includes(name) || code==="ETIMEDOUT")
+    return {reason:"network_timeout",retryable:true};
+  if (/illegal invocation/i.test(message)) return {reason:"transport_invocation",retryable:false};
+  if (/redirect/i.test(message) && /unsupported|not supported|invalid|only|not implemented/i.test(message))
+    return {reason:"runtime_redirect_mode",retryable:false};
+  if (/redirect/i.test(message)) return {reason:"upstream_redirect",retryable:false};
+  if (["ENOTFOUND","EAI_AGAIN"].includes(code) || /dns|resolve host|name resolution/i.test(message))
+    return {reason:"dns_failure",retryable:true};
+  if (["ERR_TLS_CERT_ALTNAME_INVALID","CERT_HAS_EXPIRED","UNABLE_TO_VERIFY_LEAF_SIGNATURE","EPROTO"].includes(code) ||
+      /tls|ssl|certificate|handshake/i.test(message))
+    return {reason:"tls_failure",retryable:true};
+  if (["ECONNRESET","ECONNREFUSED","ENETUNREACH","EHOSTUNREACH"].includes(code) ||
+      /connection (?:refused|reset|closed|failed)|network unreachable|failed to connect/i.test(message))
+    return {reason:"connection_failure",retryable:true};
+  if (["RangeError","ReferenceError","SyntaxError"].includes(name) || /invalid header|invalid url|outside a request/i.test(message))
+    return {reason:"runtime_request_failure",retryable:false};
+  return {reason:"network_failure",retryable:true};
+}
+
+const graphEventsURL = config => "https://graph.facebook.com/"+config.graph+"/"+config.pixel+"/events";
+const graphFetch = (url,options,fetcher) => fetcher ? fetcher(url,options) : globalThis.fetch(url,options);
+const isRedirect = status => status>=300 && status<400;
+
+export async function probeMetaConnection(config, fetcher) {
+  const signal=AbortSignal.timeout(8000);
+  const url=graphEventsURL(config);
+  let errorRedirectMode=true;
+  try { new Request(url,{redirect:"error"}); }
+  catch { errorRedirectMode=false; }
+  let response;
+  try {
+    // GET, no headers or event body. Any HTTP response confirms that DNS,
+    // connection and HTTPS negotiation succeeded from this runtime.
+    response=await graphFetch(url,{method:"GET",redirect:"manual",signal},fetcher);
+  } catch (error) {
+    return {reachable:false,errorRedirectMode,...metaTransportFailure(error,signal)};
+  }
+  if (response.body) await response.body.cancel().catch(()=>{});
+  return {reachable:true,http:response.status,errorRedirectMode,
+    reason:isRedirect(response.status) ? "upstream_redirect" : "https_response"};
+}
+
 async function sendMeta(config, payload, fetcher, time) {
   if (!/^[!-~]+$/.test(config.token)) return {reason:"token_format",retryable:false};
   const signal=AbortSignal.timeout(8000);
-  const url="https://graph.facebook.com/"+config.graph+"/"+config.pixel+"/events";
-  const options={method:"POST",redirect:"error",signal,
+  const url=graphEventsURL(config);
+  // The configured Workers compatibility date predates redirect:error.
+  // Manual mode leaves the origin response visible without following it.
+  const options={method:"POST",redirect:"manual",signal,
     headers:{"content-type":"application/json",authorization:"Bearer "+config.token},
     body:JSON.stringify({data:[payload],...(config.test ? {test_event_code:config.test} : {})})};
   let response;
   try {
-    // A Workers runtime fetch requires its global receiver. An injected test
-    // transport is deliberately invoked separately.
-    response=await (fetcher ? fetcher(url,options) : globalThis.fetch(url,options));
+    response=await graphFetch(url,options,fetcher);
   } catch (error) {
-    const reason=signal.aborted || ["TimeoutError","AbortError"].includes(error?.name)
-      ? "network_timeout" : /illegal invocation/i.test(error?.message || "") ? "transport_invocation" : "network_failure";
-    return {reason,retryable:reason!=="transport_invocation"};
+    return metaTransportFailure(error,signal);
+  }
+  if (isRedirect(response.status)) {
+    if (response.body) await response.body.cancel().catch(()=>{});
+    return {http:response.status,reason:"upstream_redirect",retryable:false};
   }
 
   let result;
