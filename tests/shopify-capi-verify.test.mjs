@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {verifyShopifyInstallation} from "../scripts/verify-shopify-capi.mjs";
+import {inspectCapiPreviewShop} from "../functions/_meta-shopify-preview.js";
+
+const shop="pocket-retro-preview.myshopify.com";
+const client={clientId:"sample-client",clientSecret:"example-private-fixture"};
+const token="temporary-fixture-token";
+const target="https://feature-meta-pixel-capi.pocket-retro-commerce.pages.dev/api/meta/shopify-paid";
+const installation={app:{title:"Pocket Retro CAPI"},accessScopes:[{handle:"read_orders"}]};
+
+test("temporary Shopify verification pins the test shop, lists only app-owned paid webhooks, and never returns credentials",async()=>{
+  const calls=[];
+  const result=await verifyShopifyInstallation(client,async(url,options)=>{
+    calls.push({url,options});
+    assert.equal(new URL(url).hostname,shop);
+    assert.equal(options.redirect,"manual");
+    if(url.endsWith("/oauth/access_token")){
+      assert.equal(options.body.get("grant_type"),"client_credentials");
+      assert.equal(options.body.get("client_secret"),client.clientSecret);
+      return Response.json({access_token:token,scope:"read_orders",expires_in:86399});
+    }
+    assert.match(url,/\/2026-10\/graphql\.json$/);
+    assert.equal(options.headers["x-shopify-access-token"],token);
+    const {query,variables}=JSON.parse(options.body);
+    assert.match(query,/^query /);
+    if(query.includes("currentAppInstallation")) return Response.json({data:{shop:{myshopifyDomain:shop},currentAppInstallation:installation}});
+    assert.match(query,/topics: \[ORDERS_PAID\]/);
+    return Response.json({data:{webhookSubscriptions:!variables.after ?
+      {nodes:[{uri:target}],pageInfo:{hasNextPage:true,endCursor:"next"}} :
+      {nodes:[{uri:"https://different.example/order-paid"}],pageInfo:{hasNextPage:false}}}});
+  });
+  assert.equal(calls.length,4);
+  assert.deepEqual(result.subscriptions,{exact:1,elsewhere:1});
+  assert.deepEqual(result.scopes,["read_orders"]);
+  assert.doesNotMatch(JSON.stringify(result),/fixture|different\.example/);
+});
+
+test("wrong installations, missing scope and redirects fail without leaking upstream content",async()=>{
+  for(const details of [
+    {shop:{myshopifyDomain:"wrong.myshopify.com"},currentAppInstallation:installation},
+    {shop:{myshopifyDomain:shop},currentAppInstallation:{...installation,app:{title:"Other app"}}},
+    {shop:{myshopifyDomain:shop},currentAppInstallation:{...installation,accessScopes:[]}},
+  ]) {
+    let calls=0;
+    await assert.rejects(verifyShopifyInstallation(client,async()=>{
+      calls++;
+      return calls===1?Response.json({access_token:token,scope:"read_orders",expires_in:86399}):Response.json({data:details});
+    }),/different store|not Pocket Retro CAPI|missing read_orders/);
+    assert.equal(calls,2);
+  }
+  await assert.rejects(verifyShopifyInstallation(client,async()=>new Response(client.clientSecret,{
+    status:302,headers:{location:"https://different.example"},
+  })),error=>error.message.endsWith("HTTP 302.")&&!error.message.includes(client.clientSecret));
+});
+
+test("protected storefront preflight refuses mismatched store domains before fetching Shopify",async t=>{
+  const fetch=t.mock.method(globalThis,"fetch");
+  const request=new Request(target);
+  const check=await inspectCapiPreviewShop(request,{SHOPIFY_STORE_DOMAIN:"wrong.myshopify.com",
+    SHOPIFY_STOREFRONT_PRIVATE_TOKEN:token});
+  assert.equal(check.status,"check_preview_store_and_token");
+  assert.equal(fetch.mock.callCount(),0);
+  assert.doesNotMatch(JSON.stringify(check),/temporary-fixture|wrong\.myshopify/);
+});
+
+test("protected storefront preflight verifies authentication and reports only mapped visible counts",async t=>{
+  const productId="gid://shopify/Product/123";
+  const empty=()=>({status:"draft",id:productId,variants:{nodes:[]}});
+  const fetch=t.mock.method(globalThis,"fetch",async(url,options)=>{
+    assert.equal(new URL(url).hostname,shop);
+    assert.equal(options.headers["Shopify-Storefront-Private-Token"],token);
+    const body=JSON.parse(options.body);
+    if(body.query.includes("PocketRetroShop")) return Response.json({data:{shop:{name:"Preview"}}});
+    assert.deepEqual(body.variables.ids,[productId]);
+    return Response.json({data:{nodes:[empty()]}});
+  });
+  const result=await inspectCapiPreviewShop(new Request(target),{SHOPIFY_STORE_DOMAIN:shop,
+    SHOPIFY_STOREFRONT_PRIVATE_TOKEN:token,SHOPIFY_PRODUCT_IDS:JSON.stringify({standard:productId})});
+  assert.equal(fetch.mock.callCount(),2);
+  assert.equal(result.status,"no_published_mapped_products");
+  assert.deepEqual(result.mappings,[{key:"standard",visible:0}]);
+  assert.doesNotMatch(JSON.stringify(result),/temporary-fixture|gid:/);
+});

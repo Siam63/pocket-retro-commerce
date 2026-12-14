@@ -103,4 +103,36 @@ get("[data-meta-probe]").addEventListener("click",async event=>{
   } catch (error) { output.textContent=error.message; }
   finally { button.disabled=false; }
 });
+if (location.hostname==="feature-meta-pixel-capi.pocket-retro-commerce.pages.dev") {
+  const button=get("[data-meta-shopify]");
+  button.hidden=false;
+  button.addEventListener("click",async()=>{
+    button.disabled=true;
+    const output=get("[data-meta-shopify-status]");
+    output.textContent="Checking the test storefront…";
+    try {
+      const response=await fetch("/api/admin/meta",{method:"POST",headers:{"content-type":"application/json"},
+        body:JSON.stringify({action:"shopify-preview"})});
+      const result=await response.json();
+      if (!response.ok) throw Error("Preview verification is unavailable.");
+      const labels={
+        catalogue_verified:"Test storefront credentials and mapped products verified",
+        no_published_mapped_products:"Test storefront authenticated. No mapped products are published.",
+        check_preview_store_and_token:"Check the Preview store domain and private Storefront token",
+        invalid_product_mappings:"Preview product mappings are invalid",
+        storefront_identity_unavailable:"Test storefront identity could not be verified",
+        storefront_verification_failed:"Shopify rejected the verification or could not be reached",
+      };
+      output.textContent=[labels[result.status],
+        ...(result.mappings || []).map(row=>row.key+" "+row.visible+" visible"),
+        "Storefront "+(result.storefrontEnabled?"on":"off"),
+        "Cart "+(result.cartEnabled?"on":"off"),
+        "Checkout "+(result.purchasingEnabled?"on":"off"),
+        "Webhook signing secret "+(result.webhookSigningSecretConfigured?"configured":"missing"),
+        "Verify test payments in Shopify Admin",
+      ].join(" · ");
+    } catch (error) { output.textContent=error.message; }
+    finally { button.disabled=false; }
+  });
+}
 refresh();

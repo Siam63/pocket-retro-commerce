@@ -206,3 +206,74 @@ for the credential-free probe, confirms working DNS, TCP and TLS. The probe
 also checks whether the deployed runtime accepts the older redirect option,
 and never submits a test conversion. Use **Process one eligible event** for the
 separate authenticated CAPI test.
+
+## Pocket Retro CAPI Preview verification
+
+The Shopify app **Pocket Retro CAPI** is installed on
+`pocket-retro-preview.myshopify.com` with `read_orders`. Run the read-only
+verifier from this branch in an interactive terminal:
+
+```sh
+node scripts/verify-shopify-capi.mjs
+```
+
+Enter the Client ID, then the hidden client secret prompt. The script generates
+a temporary Admin token, verifies the shop and installed app, and reports
+granted scopes and app-owned `ORDERS_PAID` subscription counts. It does not
+print or store the token or secret. A matching subscription means no duplicate
+should be added. Merchant-created webhooks are separate. Check Shopify Admin
+**Settings → Notifications → Webhooks** for an existing paid-order delivery to
+the same URL. Report only the counts for matching and other subscriptions.
+
+In Cloudflare **Workers & Pages → pocket-retro-commerce → Settings → Preview**,
+verify `DB` points to `pocket-retro-preview-db` and use the isolated Shopify
+store credentials only. The private Storefront token is separate from the
+temporary Admin token:
+
+- `SHOPIFY_STORE_DOMAIN` must be `pocket-retro-preview.myshopify.com`.
+- `SHOPIFY_STOREFRONT_PRIVATE_TOKEN` must be that test store's private Headless
+  Storefront token. The token must have the existing read-product and cart
+  permissions. Leave it encrypted.
+- `SHOPIFY_PRODUCT_IDS` contains **test-store** GIDs. Map console editions
+  to product GIDs and accessories to variant GIDs. Publish the intended test
+  catalogue to that test store's Headless channel only.
+- `META_SHOPIFY_WEBHOOK_SECRET` is the **Pocket Retro CAPI client secret**
+  entered as an encrypted Preview secret. It is never the temporary Admin
+  token or the private Storefront token.
+
+In the signed-in [Preview admin](https://feature-meta-pixel-capi.pocket-retro-commerce.pages.dev/admin.html),
+choose **Verify Preview Shopify configuration**. It checks the target domain
+before any Shopify request, authenticates through the existing Storefront
+client, and lists visible variant counts by mapping key. It does not create a
+cart or update any setting. In the **test store's** Shopify Admin, open
+**Settings → Payments** and confirm Shopify Payments is in test mode or the
+Bogus Gateway is active. Check that only test credentials and test payment
+methods will be used before enabling Preview checkout flags. A PayPal sandbox
+setting in Cloudflare does not prove Shopify checkout is in test mode.
+
+For the ingress exception, use the exact Preview alias and path
+`feature-meta-pixel-capi.pocket-retro-commerce.pages.dev/api/meta/shopify-paid`.
+An administrator can use **Zero Trust → Access controls → Applications →
+Configure → Public hostname → Public path override**. Set the path to
+`/api/meta/shopify-paid` without a wildcard and scope the override to the exact
+branch hostname. If the Pages-managed application only exposes a wildcard
+Preview destination, use a more-specific self-hosted application for that
+exact host and path with a Bypass policy; do not apply the override to the
+wildcard. Verify an unsigned POST reaches the application and is rejected with
+HTTP 401 when the environment is configured, while `/admin.html`,
+`/api/admin/meta`, and unrelated Preview paths still prompt for Cloudflare
+Access.
+
+After separate approval and a confirmed zero matching subscription count,
+register a **shop-specific** JSON webhook using Admin GraphQL version
+`2026-10`, topic `ORDERS_PAID` and URI
+`https://feature-meta-pixel-capi.pocket-retro-commerce.pages.dev/api/meta/shopify-paid`.
+The `webhookSubscriptionCreate` inputs are `topic: ORDERS_PAID` and
+`webhookSubscription: { uri: "<exact destination>", format: JSON }`. Use
+credentials of the same app and store verified by the script. Check the
+mutation's `userErrors`, list subscriptions again, and verify precisely one
+matching URI. Do not deploy a shared app-wide subscription to other shops.
+
+- [Shopify client credentials grant](https://shopify.dev/docs/apps/build/authentication-authorization/client-credentials-grant)
+- [List app-owned Shopify webhooks](https://shopify.dev/docs/api/admin-graphql/2026-10/queries/webhookSubscriptions)
+- [Cloudflare Access path precedence and public overrides](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/)

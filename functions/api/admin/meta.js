@@ -1,3 +1,4 @@
+import {capiPreviewOrigin,inspectCapiPreviewShop} from "../../_meta-shopify-preview.js";
 import {now, requireAdmin} from "../../_lib.js";
 import {drainMeta, metaDeliveryStatus, metaRequestConfig, metaResponse, probeMetaConnection, smallJSON} from "../../_meta.js";
 
@@ -24,6 +25,10 @@ export async function onRequestPost({request,env}) {
   const input=await smallJSON(request);
   if (!input || (input.limit!==undefined && (!Number.isInteger(input.limit) || input.limit<1 || input.limit>8))) return metaResponse({error:"Invalid retry request."},400);
   try { await requireAdmin(request,env); } catch { return metaResponse({},401); }
+  if (input.action==="shopify-preview") {
+    if (new URL(request.url).origin!==capiPreviewOrigin) return metaResponse({},404);
+    return metaResponse(await inspectCapiPreviewShop(request,env));
+  }
   const config=metaRequestConfig(env,request);
   if (!config) return metaResponse({error:"Tracking is disabled for this environment."},409);
   if (input.action==="probe") {

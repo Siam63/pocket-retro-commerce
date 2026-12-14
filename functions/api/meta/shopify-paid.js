@@ -1,3 +1,4 @@
+import {capiPreviewOrigin,capiPreviewShop} from "../../_meta-shopify-preview.js";
 import {now} from "../../_lib.js";
 import {allowMetaRequest, deliverMeta, eventPayload, metaAttribute, metaConfig, metaRequestConfig, metaData,
   metaResponse, readBody, saveMetaEvent, sha256, validReference} from "../../_meta.js";
@@ -39,7 +40,9 @@ export async function shopifyPurchase(env, order, shop) {
 
 export async function onRequestPost({request,env,waitUntil}) {
   const shop = env.SHOPIFY_STORE_DOMAIN?.trim().toLowerCase();
-  if (!metaRequestConfig(env,request) || !env.META_SHOPIFY_WEBHOOK_SECRET || !shop) return metaResponse({},404);
+  const url = new URL(request.url);
+  if (!metaRequestConfig(env,request) || !env.META_SHOPIFY_WEBHOOK_SECRET || !shop ||
+      (url.origin===capiPreviewOrigin && (shop!==capiPreviewShop || url.pathname!=="/api/meta/shopify-paid"))) return metaResponse({},404);
   if (request.headers.get("x-shopify-shop-domain") !== shop ||
       request.headers.get("x-shopify-topic") !== "orders/paid") return metaResponse({},401);
   try {
