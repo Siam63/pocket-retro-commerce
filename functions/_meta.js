@@ -7,6 +7,7 @@ const maxSessionAge = 30 * 86400;
 const cookie = "__Host-pr-meta";
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const productionOrigin = "https://shoppocketretro.com";
+const productionPixel = "29998880216394782";
 const campaignPattern = /^[a-z0-9][a-z0-9_-]{0,79}$/i;
 const clickPattern = /^[a-z0-9_-]{1,256}$/i;
 const browserId = /^fb\.1\.\d{13}\.[a-z0-9_-]{1,256}$/i;
@@ -16,13 +17,15 @@ export function metaConfig(env) {
   if (env.META_TRACKING_ENABLED !== "true" || !/^\d{10,25}$/.test(env.META_PIXEL_ID || "") ||
       !/^v\d{2}\.0$/.test(env.META_GRAPH_API_VERSION || "") || !env.META_CAPI_ACCESS_TOKEN?.trim() || !env.DB ||
       (env.META_TEST_EVENT_CODE && !/^[a-z0-9_-]{1,64}$/i.test(env.META_TEST_EVENT_CODE))) return null;
-  return { pixel: env.META_PIXEL_ID, graph: env.META_GRAPH_API_VERSION, token: env.META_CAPI_ACCESS_TOKEN.trim(),
-    test: /^[a-z0-9_-]{1,64}$/i.test(env.META_TEST_EVENT_CODE || "") ? env.META_TEST_EVENT_CODE : undefined };
+  const pixel=env.META_PIXEL_ID;
+  const test=env.META_TEST_EVENT_CODE || undefined;
+  if (test ? pixel===productionPixel || pixel!==env.META_PREVIEW_PIXEL_ID : pixel!==productionPixel) return null;
+  return {pixel,graph:env.META_GRAPH_API_VERSION,token:env.META_CAPI_ACCESS_TOKEN.trim(),test};
 }
 
 export function metaRequestConfig(env, request) {
   const config = metaConfig(env);
-  return config && (new URL(request.url).origin === productionOrigin || config.test) ? config : null;
+  return config && (new URL(request.url).origin===productionOrigin ? !config.test : Boolean(config.test)) ? config : null;
 }
 
 export const hex = bytes => Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
@@ -161,20 +164,22 @@ export function eventPayload({name,id,time,url,agent,ip,session,data,emailHash})
 }
 
 export async function saveMetaEvent(env, session, payload, visit = null) {
+  const config=metaConfig(env);
+  if (!config) return;
   const attribution = JSON.parse(session.attribution);
   const data = payload.custom_data;
   return env.DB.prepare(`INSERT OR IGNORE INTO meta_events
-    (id,name,occurred,session_id,visit_id,source,campaign,cents,currency,payload,state,test)
-    SELECT ?,?,?,?,?,?,?,?,?,?,'pending',? WHERE EXISTS (SELECT 1 FROM meta_sessions WHERE id=? AND expires>?)`)
+    (id,name,occurred,session_id,visit_id,source,campaign,cents,currency,payload,state,test,destination_pixel)
+    SELECT ?,?,?,?,?,?,?,?,?,?,'pending',?,? WHERE EXISTS (SELECT 1 FROM meta_sessions WHERE id=? AND expires>?)`)
     .bind(payload.event_id,payload.event_name,payload.event_time,session.id,visit,attribution.utm_source || attribution.referral || null,
       attribution.utm_campaign || null,data.value == null ? null : Math.round(data.value * 100),data.currency || null,
-      JSON.stringify(payload),Number(Boolean(metaConfig(env)?.test)),session.id,now()).run();
+      JSON.stringify(payload),Number(Boolean(config.test)),config.pixel,session.id,now()).run();
 }
 
 const maxAttempts = 4;
 const deliveryLifetime = 6 * 86400;
 const activeDelivery = `state IN ('pending','sending') AND attempts<${maxAttempts}
-  AND test=? AND payload IS NOT NULL AND occurred>=?
+  AND test=? AND destination_pixel=? AND payload IS NOT NULL AND occurred>=?
   AND EXISTS (SELECT 1 FROM meta_sessions s WHERE s.id=meta_events.session_id AND s.expires>?)`;
 
 function numericCode(value) {
@@ -279,7 +284,7 @@ export async function deliverMeta(env, id, fetcher) {
   const time=now();
   const row=await env.DB.prepare(`UPDATE meta_events SET state='sending',attempts=attempts+1,next_attempt=?
     WHERE id=? AND next_attempt<=? AND ${activeDelivery} RETURNING payload,attempts`)
-    .bind(time+60,id,time,Number(Boolean(config.test)),time-deliveryLifetime,time).first();
+    .bind(time+60,id,time,Number(Boolean(config.test)),config.pixel,time-deliveryLifetime,time).first();
   if (!row) return "skipped";
   let payload;
   try { payload=JSON.parse(row.payload); } catch { /* Log a fixed reason below. */ }
@@ -306,7 +311,7 @@ export async function metaDeliveryStatus(env, config, since) {
   const [eligibility,counts,reasons]=await env.DB.batch([
     env.DB.prepare(`SELECT COALESCE(SUM(CASE WHEN next_attempt<=? THEN 1 ELSE 0 END),0) AS eligible,
       MIN(CASE WHEN next_attempt>? THEN next_attempt END) AS next_retry
-      FROM meta_events WHERE ${activeDelivery}`).bind(time,time,mode,time-deliveryLifetime,time),
+      FROM meta_events WHERE ${activeDelivery}`).bind(time,time,mode,config?.pixel ?? "",time-deliveryLifetime,time),
     env.DB.prepare(`SELECT state,test,COUNT(*) AS events,COALESCE(SUM(attempts),0) AS attempts
       FROM meta_events WHERE occurred>=? GROUP BY state,test`).bind(since),
     env.DB.prepare(`SELECT a.reason,a.http_status,a.meta_code,a.meta_subcode,a.retryable,
@@ -364,7 +369,7 @@ export async function drainMeta(env, {limit=8,maintenance=false}={}) {
   ]);
   if (!config) return summary;
   const rows=await env.DB.prepare(`SELECT id FROM meta_events WHERE next_attempt<=? AND ${activeDelivery}
-    ORDER BY occurred LIMIT ?`).bind(time,Number(Boolean(config.test)),time-deliveryLifetime,time,limit).all();
+    ORDER BY occurred LIMIT ?`).bind(time,Number(Boolean(config.test)),config.pixel,time-deliveryLifetime,time,limit).all();
   const results=await Promise.all(rows.results.map(({id})=>deliverMeta(env,id)));
   for (const state of results) {
     if (["delivered","pending","failed"].includes(state)) {

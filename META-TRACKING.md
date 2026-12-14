@@ -77,7 +77,8 @@ Production environment unchanged.
 | Name | Type | Preview value |
 | --- | --- | --- |
 | `META_TRACKING_ENABLED` | Text | `false` during setup, then `true` only for the test run. |
-| `META_PIXEL_ID` | Text | The dataset that issued the test code. Use `29998880216394782` only if deliberately testing through that dataset's Test Events view. |
+| `META_PIXEL_ID` | Text | A dedicated test dataset with no production ad account, campaign, audience or optimization connection. The production dataset is rejected in test mode. |
+| `META_PREVIEW_PIXEL_ID` | Text | The same dedicated dataset ID as `META_PIXEL_ID`. Required in test mode. |
 | `META_GRAPH_API_VERSION` | Text | `v25.0`. Meta lists Graph API v25.0 as supported through July 29, 2028. |
 | `META_TEST_EVENT_CODE` | Text | The session code from **Events Manager → Data Sources → dataset → Test Events**. Required by the server on non-production origins. |
 | `META_CAPI_ACCESS_TOKEN` | Secret | The CAPI token generated for the same dataset. |
@@ -375,3 +376,36 @@ The prior generic failure does not establish which reason Shopify returned.
 - [Shopify protected customer data and request steps](https://shopify.dev/docs/apps/launch/protected-customer-data)
 - [Shopify 2026-10 webhook mutation](https://shopify.dev/docs/api/admin-graphql/2026-10/mutations/webhookSubscriptionCreate)
 - [Shopify 2026-10 UserError schema](https://shopify.dev/docs/api/admin-graphql/2026-10/objects/UserError)
+
+
+## Dataset isolation and production release checklist
+
+Meta Test Events submissions can be used for targeting and ads measurement.
+In Events Manager, create a dedicated dataset disconnected from production
+advertising, generate its own CAPI token and Test Events code, and set both
+Preview pixel ID variables to that dataset. Leave production settings alone.
+Migration `0006_meta_dataset_isolation.sql` binds new events to their original
+destination. Legacy rows with no verified destination stay in D1 and are
+ineligible for delivery. Apply this migration explicitly to the verified Preview
+database before deploying the updated branch.
+
+- In protected Preview diagnostics, confirm the expected test Shopify store,
+  isolated D1, enabled test checkout, and exact registered webhook. Verify
+  the test gateway and absence of external fulfillment automation in Shopify.
+- Start with a fresh browser visit. Confirm consented events arrive on their
+  first attempt without an admin retry and a declined visit sends no events.
+- Record the Shopify paid total including shipping, tax and discounts, and
+  the currency. Verify the attribution reference, signed webhook, and one
+  D1 Purchase with the matching value and currency. Require HTTP 200 with
+  Meta reporting one accepted event and a signed duplicate delivery producing
+  no extra send. Record aggregate results without customer or order identifiers.
+- After separate release approval, verify the production binding and migration
+  state, apply the outstanding Meta migrations only, and deploy with tracking
+  disabled. Confirm checkout and Cloudflare Access still work. Use the
+  production dataset and matching encrypted CAPI token, with no Test Events
+  code. Confirm the production Shopify webhook and eliminate overlapping
+  integrations before any separately authorized activation.
+- To stop new sends, disable `META_TRACKING_ENABLED` for the affected deployment
+  and redeploy. Preserve the queue for investigation.
+
+[Meta Test Events and advertising measurement](https://developers.facebook.com/documentation/ads-commerce/conversions-api/using-the-api#testEvents)

@@ -13,6 +13,7 @@ function fixture(t) {
   t.after(()=>sqlite.close());
   sqlite.exec(readFileSync(new URL("../migrations/0004_meta_tracking.sql",import.meta.url),"utf8"));
   sqlite.exec(readFileSync(new URL("../migrations/0005_meta_delivery_diagnostics.sql",import.meta.url),"utf8"));
+  sqlite.exec(readFileSync(new URL("../migrations/0006_meta_dataset_isolation.sql",import.meta.url),"utf8"));
   const DB={
     prepare(sql) {
       const statement=sqlite.prepare(sql);
@@ -29,7 +30,7 @@ function fixture(t) {
       catch (error) {sqlite.exec("ROLLBACK");throw error;}
     },
   };
-  const env={DB,META_TRACKING_ENABLED:"true",META_PIXEL_ID:"123456789012345",META_GRAPH_API_VERSION:"v25.0",
+  const env={DB,META_TRACKING_ENABLED:"true",META_PIXEL_ID:"123456789012345",META_PREVIEW_PIXEL_ID:"123456789012345",META_GRAPH_API_VERSION:"v25.0",
     META_CAPI_ACCESS_TOKEN:token,META_TEST_EVENT_CODE:"TEST_FIXTURE",META_SHOPIFY_WEBHOOK_SECRET:"fixture-webhook-key",
     SHOPIFY_STORE_DOMAIN:"fixture.myshopify.com"};
   return {env,sqlite};
@@ -343,4 +344,26 @@ test("transport exceptions are allowlisted to fixed labels without message or ca
     [new DOMException("private-data","TimeoutError"),"network_timeout",true],
   ];
   for(const [error,reason,retryable] of cases) assert.deepEqual(metaTransportFailure(error),{reason,retryable});
+});
+
+
+test("Preview test events cannot target the production dataset or a substitute Preview dataset",async t=>{
+  const {env,sqlite}=fixture(t);
+  const productionPixel="29998880216394782";
+  assert.equal(metaConfig({...env,META_PIXEL_ID:productionPixel,META_PREVIEW_PIXEL_ID:productionPixel}),null);
+  assert.equal(metaConfig({...env,META_PREVIEW_PIXEL_ID:undefined}),null);
+  assert.equal(metaConfig({...env,META_PREVIEW_PIXEL_ID:"123456789999999"}),null);
+  const consent=await changeConsent(request({}),env,{accept:true});
+  const cookie=consent.headers.get("set-cookie").split(";")[0];
+  const id=crypto.randomUUID();
+  const tasks=[];
+  t.mock.method(globalThis,"fetch",async()=>new Response(null,{status:503}));
+  await track({request:request({name:"PageView",id,path:"/"},cookie),env,waitUntil:task=>tasks.push(task)});
+  await Promise.all(tasks);
+  sqlite.exec("UPDATE meta_events SET next_attempt=0");
+  assert.equal(sqlite.prepare("SELECT destination_pixel FROM meta_events").get().destination_pixel,env.META_PIXEL_ID);
+  const different={...env,META_PIXEL_ID:"123456789999999",META_PREVIEW_PIXEL_ID:"123456789999999"};
+  assert.equal(await deliverMeta(different,id,()=>assert.fail("Changed dataset cannot claim queued events")),"skipped");
+  sqlite.exec("UPDATE meta_events SET destination_pixel=NULL");
+  assert.equal(await deliverMeta(env,id,()=>assert.fail("Unknown original dataset cannot claim queued events")),"skipped");
 });
