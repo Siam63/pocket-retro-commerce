@@ -42,7 +42,7 @@ test("disabled by default, reject and withdraw, sanitize attribution, never disc
   const {env,sqlite}=fixture(t);
   for(const absent of ["META_TRACKING_ENABLED","META_CAPI_ACCESS_TOKEN","META_GRAPH_API_VERSION","META_PIXEL_ID","DB"]){
     assert.equal(metaConfig({...env,[absent]:undefined}),null);
-    assert.deepEqual(await status({env:{...env,[absent]:undefined}}).json(),{enabled:false});
+    assert.deepEqual(await status({env:{...env,[absent]:undefined},request:request({})}).json(),{enabled:false});
   }
   const accepted=await changeConsent(request({}),env,{accept:true,attribution:{utm_campaign:"fall_26",utm_term:"name@example.test",fbclid:"AA_BB",referral:"facebook"}});
   const body=await accepted.text();
@@ -186,6 +186,27 @@ test("consented Shopify checkout preserves unrelated cart attributes and writes 
   assert.equal(attributes[1].key,"pocket_retro_attribution");
   assert.ok(!trackingCookie.includes(attributes[1].value));
   assert.doesNotMatch(JSON.stringify(attributes),/winter|fixture/);
+
+  const webhookBody=JSON.stringify({admin_graphql_api_id:"gid://shopify/Order/987",financial_status:"paid",
+    updated_at:new Date().toISOString(),test:true,
+    note_attributes:attributes.map(({key,value})=>({name:key,value})),
+    total_price_set:{presentment_money:{amount:"55.00",currency_code:"CAD"}}});
+  const tasks=[];
+  const sent=[];
+  globalThis.fetch.mock.mockImplementation(async(_url,options)=>{
+    sent.push(JSON.parse(options.body));
+    return Response.json({events_received:1});
+  });
+  const webhook=await paid({request:new Request(origin+"/api/meta/shopify-paid",{method:"POST",body:webhookBody,headers:{
+    "x-shopify-shop-domain":env.SHOPIFY_STORE_DOMAIN,"x-shopify-topic":"orders/paid",
+    "x-shopify-hmac-sha256":await signature(webhookBody,env.META_SHOPIFY_WEBHOOK_SECRET),
+  }}),env,waitUntil:task=>tasks.push(task)});
+  assert.equal(webhook.status,200);
+  await Promise.all(tasks);
+  assert.equal(sent.length,1);
+  assert.equal(sent[0].data[0].event_name,"Purchase");
+  assert.equal(sent[0].data[0].custom_data.value,55);
+
 });
 
 test("legacy payment reporting requires a linked consented order in paid state",async t=>{
@@ -210,4 +231,25 @@ test("legacy payment reporting requires a linked consented order in paid state",
   assert.equal(events.length,1,JSON.stringify({links:sqlite.prepare("SELECT * FROM meta_legacy_orders").all(),orders:sqlite.prepare("SELECT id,paid_at,status FROM orders").all(),events:sqlite.prepare("SELECT name,state FROM meta_events").all()}));
   assert.equal(events[0].event_id,await sha256("legacy:PR-TEST"));
   assert.equal(events[0].custom_data.value,72);
+});
+
+
+test("preview fails closed without a valid test code and skips live paid orders",async t=>{
+  const {env,sqlite}=fixture(t);
+  const live={...env,META_TEST_EVENT_CODE:undefined};
+  assert.deepEqual(await status({env:live,request:request({})}).json(),{enabled:false});
+  assert.deepEqual(await status({env,request:request({})}).json(),{enabled:true});
+  const cookie=(await changeConsent(request({}),env,{accept:true})).headers.get("set-cookie").split(";")[0];
+  const reference=await checkoutAttribution(request({},cookie),env);
+  const body=JSON.stringify({financial_status:"paid",test:false,admin_graphql_api_id:"gid://shopify/Order/999",
+    note_attributes:[{name:reference.key,value:reference.value}],updated_at:new Date().toISOString(),
+    total_price_set:{presentment_money:{currency_code:"CAD",amount:"65.00"}}});
+  const webhook=()=>new Request(origin+"/api/meta/shopify-paid",{method:"POST",body,headers:{
+    "x-shopify-topic":"orders/paid","x-shopify-shop-domain":env.SHOPIFY_STORE_DOMAIN,
+    "x-shopify-hmac-sha256":signed,
+  }});
+  const signed=await signature(body,env.META_SHOPIFY_WEBHOOK_SECRET);
+  assert.equal((await paid({request:webhook(),env:live,waitUntil:()=>assert.fail()})).status,404);
+  assert.equal((await paid({request:webhook(),env,waitUntil:()=>assert.fail()})).status,200);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM meta_events").get().n,0);
 });

@@ -1,18 +1,18 @@
 import {now} from "../../_lib.js";
-import {allowMetaRequest, changeConsent, clientIP, consentSession, deliverMeta, eventPayload, metaConfig,
+import {allowMetaRequest, changeConsent, clientIP, consentSession, deliverMeta, eventPayload, metaRequestConfig,
   metaData, metaResponse, saveMetaEvent, sanitizeAttribution, smallJSON, sourceURL, validReference} from "../../_meta.js";
 
 const events = new Set(["PageView","ViewContent","AddToCart","RemoveFromCart","InitiateCheckout","Search"]);
 
-export function onRequestGet({env}) {
-  return metaResponse({enabled:Boolean(metaConfig(env))});
+export function onRequestGet({env,request}) {
+  return metaResponse({enabled:Boolean(metaRequestConfig(env,request))});
 }
 
 export async function onRequestPost({request,env,waitUntil}) {
   const input = await smallJSON(request);
   if (!input || typeof input !== "object") return metaResponse({},400);
   try {
-    const config = metaConfig(env);
+    const config = metaRequestConfig(env,request);
     if (input.action === "consent" && input.accept === false) return await changeConsent(request,env,input);
     if (!config) return metaResponse({active:false});
     if (!await allowMetaRequest(env,request,"browser",120)) return metaResponse({},429);

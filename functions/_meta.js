@@ -5,7 +5,8 @@ export const metaRoutes = new Set(["/", "/consoles", "/accessories", "/compare-e
   "/gallery", "/faq", "/reviews", "/shipping-returns", "/contact", "/about", "/checkout"]);
 const maxSessionAge = 30 * 86400;
 const cookie = "__Host-pr-meta";
-const idPattern = /^[0-9a-f-]{36}$/;
+const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const productionOrigin = "https://shoppocketretro.com";
 const campaignPattern = /^[a-z0-9][a-z0-9_-]{0,79}$/i;
 const clickPattern = /^[a-z0-9_-]{1,256}$/i;
 const browserId = /^fb\.1\.\d{13}\.[a-z0-9_-]{1,256}$/i;
@@ -17,6 +18,11 @@ export function metaConfig(env) {
       (env.META_TEST_EVENT_CODE && !/^[a-z0-9_-]{1,64}$/i.test(env.META_TEST_EVENT_CODE))) return null;
   return { pixel: env.META_PIXEL_ID, graph: env.META_GRAPH_API_VERSION, token: env.META_CAPI_ACCESS_TOKEN,
     test: /^[a-z0-9_-]{1,64}$/i.test(env.META_TEST_EVENT_CODE || "") ? env.META_TEST_EVENT_CODE : undefined };
+}
+
+export function metaRequestConfig(env, request) {
+  const config = metaConfig(env);
+  return config && (new URL(request.url).origin === productionOrigin || config.test) ? config : null;
 }
 
 export const hex = bytes => Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
@@ -93,7 +99,7 @@ export async function changeConsent(request, env, input) {
     ]);
     return metaResponse({ active: false }, 200, "", 0);
   }
-  const config = metaConfig(env);
+  const config = metaRequestConfig(env,request);
   if (!config || input.accept !== true) return metaResponse({ active: false });
   const old = await consentSession(request, env);
   const session = old?.id || crypto.randomUUID();
@@ -123,7 +129,7 @@ export function sourceURL(request, path) {
 }
 
 export async function checkoutAttribution(request, env, path = "/checkout") {
-  if (!metaConfig(env)) return null;
+  if (!metaRequestConfig(env,request)) return null;
   try {
     const session = await consentSession(request, env);
     const agent = request.headers.get("user-agent")?.slice(0, 512);

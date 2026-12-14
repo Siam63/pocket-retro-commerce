@@ -1,4 +1,4 @@
-import { checkoutAttribution, metaAttribute, metaConfig } from "../_meta.js";
+import { checkoutAttribution, metaAttribute, metaRequestConfig } from "../_meta.js";
 import { shopifyStorefrontEnabled } from "../_commerce-mode.js";
 import { fail, json } from "../_lib.js";
 import { colours, editions, consoleImage, imageURL } from "../../public/catalogue.js";
@@ -185,7 +185,7 @@ export async function onRequestPost({ request, env }) {
       if (!current.lines.length || current.lines.some(line => !line.available || line.total == null) || current.total == null)
         return reply(config, cart, { error: "Review unavailable items before continuing to checkout.", status: 409 });
       const checkoutUrl = checkedURL(cart.checkoutUrl, config, env);
-      if (metaConfig(env)) {
+      if (metaRequestConfig(env,request)) {
         try {
           const attribute = await checkoutAttribution(request,env);
           const existing = cart.attributes || [];

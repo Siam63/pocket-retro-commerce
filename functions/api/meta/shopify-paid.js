@@ -1,5 +1,5 @@
 import {now} from "../../_lib.js";
-import {allowMetaRequest, deliverMeta, eventPayload, metaAttribute, metaConfig, metaData,
+import {allowMetaRequest, deliverMeta, eventPayload, metaAttribute, metaConfig, metaRequestConfig, metaData,
   metaResponse, readBody, saveMetaEvent, sha256, validReference} from "../../_meta.js";
 
 export async function verifyShopify(bytes, signature, secret) {
@@ -39,7 +39,7 @@ export async function shopifyPurchase(env, order, shop) {
 
 export async function onRequestPost({request,env,waitUntil}) {
   const shop = env.SHOPIFY_STORE_DOMAIN?.trim().toLowerCase();
-  if (!metaConfig(env) || !env.META_SHOPIFY_WEBHOOK_SECRET || !shop) return metaResponse({},404);
+  if (!metaRequestConfig(env,request) || !env.META_SHOPIFY_WEBHOOK_SECRET || !shop) return metaResponse({},404);
   if (request.headers.get("x-shopify-shop-domain") !== shop ||
       request.headers.get("x-shopify-topic") !== "orders/paid") return metaResponse({},401);
   try {
@@ -49,6 +49,7 @@ export async function onRequestPost({request,env,waitUntil}) {
     if (!await allowMetaRequest(env,request,"paid-webhook",120)) return metaResponse({},429);
     let order;
     try { order=JSON.parse(new TextDecoder().decode(bytes)); } catch { return metaResponse({},400); }
+    if (new URL(request.url).origin !== "https://shoppocketretro.com" && order?.test !== true) return metaResponse({});
     const id = await shopifyPurchase(env,order,shop);
     if (id) waitUntil(deliverMeta(env,id).catch(()=>console.warn("meta tracking: purchase delivery unavailable")));
     return metaResponse({});

@@ -41,28 +41,51 @@ change purchase flags, register webhooks, modify Shopify or publish ads.
   1/7/30/365 days. Revenue is shown by observed currency without conversion.
   Test deliveries are excluded from the first-party metrics.
 
-## Cloudflare setup
+## Cloudflare Preview setup for PR #28
 
-Apply migration `0004_meta_tracking.sql` to the correct Pages D1 binding
-before enabling the feature. Use isolated preview first.
+The Pages project is `pocket-retro-commerce` with production branch `main`.
+Its stable branch Preview host is
+`https://feature-meta-pixel-capi.pocket-retro-commerce.pages.dev`. Confirm
+the deployment still points to the PR head before validating.
+
+| Environment | D1 binding | Database | Database ID |
+| --- | --- | --- | --- |
+| Preview | `DB` | `pocket-retro-preview-db` | `52fe4671-177c-4158-85ed-1147e6afab48` |
+| Production | `DB` | `pocket-retro-db` | `b547f84b-659d-42da-83f4-00de907f33ec` |
+
+The binding IDs were checked against the effective Cloudflare project
+configuration and the Preview database was identified by name and ID before
+applying migration 0004. Only the five Meta tables and their indexes were
+created. Preview still has a separate pending private-checkout migration
+`0003_private_checkout.sql`; standard checkout can be used for this test.
+For a fresh isolated Preview database, apply only this file after checking the
+ID. Direct file execution is idempotent and does not mark Wrangler's migration
+ledger.
 
 ```sh
-npx wrangler d1 migrations apply DB --remote --env preview
-npx wrangler d1 migrations apply DB --remote
+npx wrangler@4.171.0 d1 info pocket-retro-preview-db --env preview --json
+npx wrangler@4.171.0 d1 execute pocket-retro-preview-db --remote --env preview --file migrations/0004_meta_tracking.sql
 ```
 
-Run the production command only during an approved release. Confirm that each
-command targets the intended D1 database before approving the migration.
+In Cloudflare, open **Workers & Pages → pocket-retro-commerce → Settings**,
+select **Preview**, and verify **Bindings → D1 → DB** against the ID above.
+Use **Variables and Secrets → Add**. Select **Text** for listed variables and
+**Secret** for both encrypted credentials. Enter secret values directly in the
+dashboard. Save and redeploy the PR branch with Preview selected. Leave the
+Production environment unchanged.
 
-| Variable | Setup |
-| --- | --- |
-| `META_TRACKING_ENABLED` | Leave unset or `false` until authorized. |
-| `META_PIXEL_ID` | Production dataset/Pixel `29998880216394782`. |
-| `META_GRAPH_API_VERSION` | `v25.0`, or a supported version verified against Meta's current release notes. |
-| `META_CAPI_ACCESS_TOKEN` | Encrypted Pages secret, generated for the dataset in Meta Events Manager. |
-| `META_TEST_EVENT_CODE` | Optional Events Manager Test Events code. When present, the browser Pixel is suppressed and CAPI uses the test code. |
-| `META_SHOPIFY_WEBHOOK_SECRET` | Encrypted Pages secret used by the Shopify webhook subscription to sign deliveries. Use the app client secret for app-managed subscriptions. |
-| `SHOPIFY_STORE_DOMAIN` | Existing exact `myshopify.com` hostname. |
+| Name | Type | Preview value |
+| --- | --- | --- |
+| `META_TRACKING_ENABLED` | Text | `false` during setup, then `true` only for the test run. |
+| `META_PIXEL_ID` | Text | The dataset that issued the test code. Use `29998880216394782` only if deliberately testing through that dataset's Test Events view. |
+| `META_GRAPH_API_VERSION` | Text | `v25.0`. Meta lists Graph API v25.0 as supported through July 29, 2028. |
+| `META_TEST_EVENT_CODE` | Text | The session code from **Events Manager → Data Sources → dataset → Test Events**. Required by the server on non-production origins. |
+| `META_CAPI_ACCESS_TOKEN` | Secret | The CAPI token generated for the same dataset. |
+| `META_SHOPIFY_WEBHOOK_SECRET` | Secret | The client secret of the app registering the test-store webhook. |
+| `SHOPIFY_STORE_DOMAIN` | Text | The exact test store's `myshopify.com` hostname, without a scheme. |
+
+The non-production guards reject live-mode requests without a test code, and
+Preview skips paid orders that Shopify has not marked as test orders.
 
 The ad account `1023747120231980` is for verifying dataset ownership and access
 in Meta. This code does not use the account for Ads Insights. Keep all tokens
@@ -77,36 +100,67 @@ process eight eligible events at a time. If no worker is deployed, use that
 button regularly for retries and retention cleanup. Retries are bounded and
 reuse the original event ID.
 
-## Shopify and Meta setup
+## Shopify webhook ownership and registration
 
-1. Review Shopify **Settings → Customer events** and the **Facebook &
-   Instagram** sales channel. In Meta Events Manager, inspect connected
-   partner integrations for the same dataset. Confirm this integration is
-   the sole source of Headless Purchase events or coordinate a shared event ID
-   strategy before enabling it. The repository has no existing Meta Pixel
-   implementation, but installed Shopify pixels and channel settings are
-   external and must be audited by an authorized operator.
-2. Use an installed Shopify app with `read_orders` and the applicable
-   protected customer data approval. Subscribe to `ORDERS_PAID` on a supported
-   Admin API version, initially pointing to the isolated preview endpoint
-   `/api/meta/shopify-paid`. Use the production address
-   `https://shoppocketretro.com/api/meta/shopify-paid` only after approval.
-   Keep the webhook callable by Shopify and retain Cloudflare Access on
-   `/admin.html` and `/api/admin/*`. The webhook verifies raw-body HMAC,
-   shop identity, paid state, order ID, consent and currency. Verify the actual
-   paid-order payload includes the checkout reference in `note_attributes`
-   and the presentment-money price set. A webhook without these is excluded.
-3. With a test store or approved test transaction, set the Test Events code
-   and enable tracking in preview. Accept advertising preferences, view a
-   product, and complete a test checkout. Check Meta Test Events and the
-   protected Advertising Measurement admin panel, including a retried
-   delivery. Verify that rejection and withdrawal prevent future sends.
-4. Confirm privacy wording and consent behavior against your operational and
-   jurisdictional requirements. Confirm production purchase flags separately.
-   Activate live measurement only after explicit approval. Clear the Test
-   Events code, set the intended dataset secrets and enable Pages and the
-   outbox worker consistently. Orders processed in test mode are intentionally
-   never replayed as live conversions.
+A read-only audit of production shop `3hny9f-0h.myshopify.com` confirmed
+**Pocket Retro BI** has `read_orders`. **Pocket Retro Inventory Sync** does
+not. **Pocket Retro Headless** is the documented Storefront sales channel
+publication. Its Storefront token cannot register an Admin webhook. Prefer an
+approved webhook app on the isolated test shop. If using Pocket Retro BI,
+confirm it is authorized for this purpose, installed on the test shop, and
+approved for any protected fields needed. Avoid changing the installed
+Inventory Sync or Headless credentials. The webhook can report without email
+when that protected field is unavailable.
+
+1. Configure the test shop's existing Preview Storefront bindings
+   `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_STOREFRONT_PRIVATE_TOKEN` and
+   `SHOPIFY_PRODUCT_IDS` with test values. Use a test gateway and approved test
+   SKU. Set `SHOPIFY_STOREFRONT_ENABLED`, `SHOPIFY_CART_ENABLED` and
+   `SHOPIFY_PURCHASING_ENABLED` to `true` only in the isolated Preview when
+   ready. Preserve production flags, inventory and product prices.
+2. In Shopify's Dev Dashboard, open the approved test app and confirm
+   `read_orders` and applicable protected customer data access. For a
+   shop-specific subscription, use the app's **test-store Admin API** to call
+   `webhookSubscriptionCreate` with topic `ORDERS_PAID`, JSON format, and
+   destination `https://feature-meta-pixel-capi.pocket-retro-commerce.pages.dev/api/meta/shopify-paid`.
+   Alternatively add `orders/paid` as an app-managed webhook subscription
+   for the test app and release that test-app configuration. Track the
+   subscription ID. Configure its signing app client secret in the Pages
+   **Preview** secret `META_SHOPIFY_WEBHOOK_SECRET`. Keep Cloudflare Access
+   on admin routes. The current preview webhook returns a Cloudflare Access
+   redirect. Before registration, arrange approved public ingress limited to
+   this signed webhook path. Keep Access on the rest of the Preview.
+3. Confirm the active Shopify API version in the app. Follow the official
+   subscription and raw-body signing docs below. A Storefront API token, Meta
+   token, or signing secret belonging to a different Shopify app will not
+   authenticate delivery.
+
+## End-to-end Test Events acceptance
+
+1. In Shopify **Settings → Customer events** and **Facebook & Instagram**,
+   and in Meta Events Manager partner integrations, check for other senders
+   on the same dataset. Keep the test isolated from production integrations.
+2. Open the redeployed Preview. Confirm `GET /api/meta/track` returns
+   `{"enabled":true}` with test configuration and that the protected admin
+   routes still require authentication. Reject advertising and confirm no
+   events appear. Accept in a new Preview visit and confirm CAPI test
+   PageView and ViewContent. Update the cart and initiate checkout. Confirm
+   the expected event names, actual cart contents and CAD amounts in Test
+   Events. Test-code mode intentionally suppresses browser Pixel traffic,
+   so use the mocked browser regression for paired browser/CAPI IDs.
+3. Complete payment using the isolated Shopify test gateway. In Shopify's
+   webhook delivery details, verify the event is `orders/paid`, contains
+   `test: true`, and includes the opaque `pocket_retro_attribution` value
+   in `note_attributes` and a presentment amount. It must not contain the
+   consent cookie in the attributes. Confirm a single Purchase in Meta Test
+   Events with the Shopify paid amount. Resend the delivery and confirm it
+   does not create a second delivery or purchase record. Opening checkout
+   or the confirmation page alone must not create Purchase.
+4. Withdraw consent and repeat an ordinary Preview browsing action. Confirm
+   there is no new event. Check **Advertising Measurement → Meta delivery
+   and test events** for delivery totals. Set Preview tracking back to
+   `false` after validation. Live authorization, a production migration and
+   any production webhook registration remain separate steps.
 
 This integration does not insert a Pixel into Shopify Checkout or an order
 status page. Storefront-to-checkout attribution depends on cart attribute
@@ -119,3 +173,7 @@ estimated in the admin UI.
 - [Meta event deduplication](https://developers.facebook.com/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events)
 - [Shopify webhook signatures](https://shopify.dev/docs/apps/build/webhooks/verify-deliveries)
 - [Shopify cart attribute mutation](https://shopify.dev/docs/api/storefront/2026-04/mutations/cartAttributesUpdate)
+
+- [Meta Graph API support schedule](https://developers.facebook.com/docs/graph-api/changelog/versions)
+- [Shopify webhook registration](https://shopify.dev/docs/api/admin-graphql/latest/mutations/webhookSubscriptionCreate)
+- [Cloudflare Pages bindings](https://developers.cloudflare.com/pages/functions/bindings/)

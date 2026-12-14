@@ -1,5 +1,6 @@
 const endpoint = "/api/meta/track";
 const preference = "pr-advertising";
+const pendingWithdrawal = "pr-advertising-withdrawal";
 const paths = new Set(["/", "/consoles", "/accessories", "/compare-editions",
   "/gallery", "/faq", "/reviews", "/shipping-returns", "/contact", "/about", "/checkout"]);
 const campaignKeys = ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid"];
@@ -14,6 +15,10 @@ let preferenceWrite = Promise.resolve();
 
 function settings() {
   try { return localStorage.getItem(preference); } catch { return null; }
+}
+
+function withdrawalPending() {
+  try { return localStorage.getItem(pendingWithdrawal) === "pending"; } catch { return false; }
 }
 
 function post(input) {
@@ -120,7 +125,10 @@ async function setConsent(accept) {
   active=false;
   pixelEnabled=false;
   lastPage=lastContent="";
-  try { localStorage.setItem(preference,accept ? "accept" : "reject"); } catch {}
+  try {
+    localStorage.setItem(preference,accept ? "accept" : "reject");
+    if (!accept) localStorage.setItem(pendingWithdrawal,"pending");
+  } catch {}
   if (!accept) {
     try { sessionStorage.removeItem("pr-meta-visit"); } catch {}
     if (initialized) window.fbq("consent","revoke");
@@ -133,6 +141,9 @@ async function setConsent(accept) {
     const response=await post({action:"consent",accept,...(accept ? {attribution:attribution()} : {})});
     if (!response.ok) throw Error("Preference service unavailable");
     const data=await response.json();
+    if (current===generation && (!accept || data.active)) {
+      try { localStorage.removeItem(pendingWithdrawal); } catch {}
+    }
     if (current!==generation || !accept || !data.active || settings()!=="accept") return;
     active=true;
     pixelEnabled=!data.test;
@@ -151,7 +162,7 @@ async function install() {
   if (!link) return;
   let enabled=false;
   try { enabled=(await (await fetch(endpoint,{cache:"no-store"})).json()).enabled===true; } catch {}
-  if (!enabled && settings()!=="accept") return;
+  if (!enabled && settings()!=="accept" && !withdrawalPending()) return;
   link.hidden=false;
   const dialog=document.createElement("dialog");
   dialog.className="pr-meta-dialog";
@@ -199,7 +210,12 @@ async function install() {
       if (initialized) window.fbq("consent","revoke");
     }
   });
+  const retryWithdrawal=()=>{
+    if (withdrawalPending() && settings()!=="accept") setConsent(false).catch(()=>{});
+  };
+  window.addEventListener("online",retryWithdrawal);
   if (enabled && settings()==="accept") setConsent(true).catch(()=>{});
+  else retryWithdrawal();
 }
 
 install();
