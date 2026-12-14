@@ -1,4 +1,4 @@
-/* Pocket Retro: four-page customer-review carousel (3 per page).
+/* Pocket Retro: customer-review carousel (3 per page).
    Photos are shop-owner supplied community gallery images; pairing with a review
    is illustrative and does not claim that the reviewer took the photo.
 */
@@ -16,7 +16,20 @@
     {name:'Mary',country:'',quote:'I was having a few technical difficulties with the device, but Siam was able to resolve them. Now it\'s working like new :)',photo:null},
     {name:'Anna K.',country:'',quote:'Got a blue, purple and red device for my nieces and nephews for Christmas! They\'re going to love it. Thanks Siam for the swift transaction!',photo:'blue-box',photoAlt:'Blue R36S console and its original packaging'},
     {name:'Hilary',country:'',quote:'Perfect birthday gift for my 6 year old. He\'s been loving his.',photo:null},
-    {name:'Manny',country:'',quote:'Super device. The screen is nice and bright, me and my kids have been playing Mario Kart non stop for days lol.',photo:'red-room',photoAlt:'Red R36S console in a home gaming setup'}
+    {name:'Manny',country:'',quote:'Super device. The screen is nice and bright, me and my kids have been playing Mario Kart non stop for days lol.',photo:'red-room',photoAlt:'Red R36S console in a home gaming setup'},
+    {name:"Natasha",country:'',quote:"Fantastic little device. Fits in my coat pocket and I can play it on my way to school.",photo:null},
+    {name:"Vincent Cho",country:'',quote:"This might actually be one of my favourite purchases of 2026. Insane how many games are packed into such a small device.",photo:null},
+    {name:"Arsalan M.",country:'',quote:"Ordered mine to Hamilton and received my device in 3 days. No issues with the device. Thanks.",photo:null},
+    {name:"Bri K.",country:'',quote:"LOVE LOVE LOVE IT!! SOO many games from my childhood Im definitely buying more in the future",photo:null},
+    {name:"Sharukh Hossain",country:'',quote:"devices look exactly as pictured, fit in my backpack and I take it literally everywhere lol",photo:null},
+    {name:"RK",country:'',quote:"Fantastic little device. Fits in my coat pocket and I can play it on my way to school.",photo:null},
+    {name:"Abdul",country:'',quote:"Really love it, my kids have been playing non-stop. Thanks Siam.",photo:null},
+    {name:"Vik Raman",country:'',quote:"They explained the difference between standard edition and the dual ram. Went for the dual ram as it is an original. Highly recommend it. No issues playing games.",photo:null},
+    {name:"Hassan",country:'',quote:"very easy to add and delete games. Confirm it works on Mac 👍👍",photo:null},
+    {name:"Rin A.",country:'',quote:"All I can say is wow… wish I had one of these growing up.",photo:null},
+    {name:"Stephen Olier",country:'',quote:"Grew up playing N64 and gameboy colour and these had a great selection for each. Been playing God of War as well and the dual RAM version hasn’t struggled one bit.",photo:null},
+    {name:"Hassan",country:'',quote:"I highly recommend anyone looking to buy one to get the dual RAM. Had difficulty playing some 3d games on the standard edition.",photo:null},
+    {name:"Aneesa",country:'',quote:"5 out of 5 service. Siam handled all my questions and I was able to ask questions over the phone. My daughter is enjoying very much, thank you 😊",photo:null}
   ];
   const PHOTOS=Object.freeze({
     'purple-box':'/images/reviews/purple-box.webp',
@@ -27,7 +40,7 @@
     'red-desk':'/images/reviews/red-desk.webp',
     'blue-rear':'/images/reviews/blue-rear.webp'
   });
-  const PER_PAGE=3, PAGE_COUNT=REVIEWS.length/PER_PAGE, AUTO_MS=12000;
+  const PER_PAGE=3, PAGE_COUNT=Math.ceil(REVIEWS.length/PER_PAGE), AUTO_MS=12000;
   const E=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;};
   const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let page=0,timer=0;
@@ -38,7 +51,7 @@
     if(!previous)return;
     root.dataset.pr2026='2';
     const viewport=E('div','pr-review-viewport');
-    viewport.setAttribute('aria-label','Customer reviews, four pages of three reviews');
+    viewport.setAttribute('aria-label',`Customer reviews, ${PAGE_COUNT} pages of up to ${PER_PAGE} reviews`);
     viewport.setAttribute('aria-roledescription','carousel');
     const track=E('div','pr-review-track');
     const pages=[];
