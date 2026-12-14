@@ -128,3 +128,76 @@ test("an ambiguous mutation is reconciled read-only and never retried",async()=>
   assert.equal(result.registration,"verified_after_ambiguous_response");
   assert.equal(writes,1);
 });
+
+test("registration reports sanitized Shopify permission denials and never retries them",async()=>{
+  for(const status of [200,403]){
+    let writes=0;
+    let reads=0;
+    const response={errors:[{message:"Access denied: protected customer data Level 1 for private@example.test",
+      path:["webhookSubscriptionCreate","private@example.test"],extensions:{code:"ACCESS_DENIED",token}}]};
+    await assert.rejects(verifyShopifyInstallation(client,async(url,options)=>{
+      if(url.endsWith("/oauth/access_token")) return Response.json({access_token:token,scope:"read_orders",expires_in:86399});
+      const {query}=JSON.parse(options.body);
+      if(query.includes("currentAppInstallation")) return Response.json({data:{shop:{myshopifyDomain:shop},currentAppInstallation:installation}});
+      if(query.startsWith("mutation")) { writes++; return Response.json(response,{status}); }
+      reads++;
+      return Response.json({data:{webhookSubscriptions:{nodes:[],pageInfo:{hasNextPage:false}}}});
+    },{approveRegistration:()=>true}),error=>{
+      assert.equal(error.diagnostic.registration.httpStatus,status);
+      assert.deepEqual(error.diagnostic.subscriptions,{exact:0,elsewhere:0});
+      assert.deepEqual(error.diagnostic.registration.errors,[{source:"graphql",code:"ACCESS_DENIED",
+        field:["webhookSubscriptionCreate","[redacted]"],message:"Shopify requires or denied protected customer data access."}]);
+      assert.doesNotMatch(JSON.stringify(error.diagnostic),/private@example|fixture-token/);
+      return true;
+    });
+    assert.equal(writes,1);
+    assert.equal(reads,3);
+  }
+});
+
+test("registration requests userErrors.message and reports safe fields and normalized text",async()=>{
+  let writes=0;
+  await assert.rejects(verifyShopifyInstallation(client,async(url,options)=>{
+    if(url.endsWith("/oauth/access_token")) return Response.json({access_token:token,scope:"read_orders",expires_in:86399});
+    const {query}=JSON.parse(options.body);
+    if(query.includes("currentAppInstallation")) return Response.json({data:{shop:{myshopifyDomain:shop},currentAppInstallation:installation}});
+    if(query.startsWith("mutation")) {
+      writes++;
+      assert.match(query,/userErrors \{ field message \}/);
+      return Response.json({data:{webhookSubscriptionCreate:{webhookSubscription:null,userErrors:[
+        {field:["webhookSubscription","uri"],message:"Invalid URI https://example.test/?secret="+token},
+        {field:["private@example.test"],message:"private@example.test",extensions:{code:token}},
+      ]}}});
+    }
+    return Response.json({data:{webhookSubscriptions:{nodes:[],pageInfo:{hasNextPage:false}}}});
+  },{approveRegistration:()=>true}),error=>{
+    assert.equal(error.diagnostic.registration.code,"MUTATION_USER_ERRORS");
+    assert.equal(error.diagnostic.registration.httpStatus,200);
+    assert.deepEqual(error.diagnostic.registration.errors[0],{source:"userErrors",field:["webhookSubscription","uri"],
+      message:"Shopify rejected the webhook destination."});
+    assert.deepEqual(error.diagnostic.registration.errors[1].field,["[redacted]"]);
+    assert.doesNotMatch(JSON.stringify(error.diagnostic),/example\.test|fixture-token/);
+    return true;
+  });
+  assert.equal(writes,1);
+});
+
+test("ambiguous transport plus failed read-back reports both errors without exposing details",async()=>{
+  let writes=0;
+  await assert.rejects(verifyShopifyInstallation(client,async(url,options)=>{
+    if(url.endsWith("/oauth/access_token")) return Response.json({access_token:token,scope:"read_orders",expires_in:86399});
+    const {query}=JSON.parse(options.body);
+    if(query.includes("currentAppInstallation")) return Response.json({data:{shop:{myshopifyDomain:shop},currentAppInstallation:installation}});
+    if(query.startsWith("mutation")) {
+      writes++;
+      throw new Error("private@example.test "+token);
+    }
+    if(writes) return new Response("private@example.test",{status:503});
+    return Response.json({data:{webhookSubscriptions:{nodes:[],pageInfo:{hasNextPage:false}}}});
+  },{approveRegistration:()=>true}),error=>{
+    assert.deepEqual(error.diagnostic,{registration:{httpStatus:null,code:"NO_HTTP_RESPONSE"},
+      readback:{httpStatus:503,code:"HTTP_ERROR"}});
+    return true;
+  });
+  assert.equal(writes,1);
+});

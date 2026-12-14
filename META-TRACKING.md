@@ -335,3 +335,43 @@ before changing any event mapping. Access to Meta's UI is needed to confirm
 the classification on the specific dataset.
 
 - [Shopify payment gateway test settings](https://help.shopify.com/en/manual/checkout-settings/test-orders/payments-test-mode)
+
+### If Shopify declines the subscription
+
+The verifier reports the Shopify HTTP status, known GraphQL error codes, and
+safe input field paths. It requests both `userErrors.field` and
+`userErrors.message`. For the terminal report it maps recognized messages to
+allowlisted explanations and withholds unknown text. This avoids disclosing
+tokens, customer fields, or arbitrary Shopify error strings. A rejected or
+ambiguous mutation is followed by a read-only listing, and is never retried
+automatically. Share only the terminal's sanitized diagnostic block and
+subscription counts.
+
+`read_orders` authorizes the topic scope. Shopify's protected customer data
+approval is separate and can't be inferred from `currentAppInstallation`
+showing `read_orders`. The order-level event requires access to protected
+customer data (Level 1). Optional identifying fields such as email are Level
+2. The purchase handler works when Shopify omits email.
+
+In Shopify **Dev Dashboard → Apps → Pocket Retro CAPI → Settings → Access
+requests → Protected customer data access → Manage**, verify that **Customer
+data** is granted or marked **Included by default**. If it is missing, select
+only Customer data, provide the reason requested by Shopify (process paid
+Preview order notifications and match them to a consented checkout), and
+choose **Request access**. Shopify documents immediate access for custom apps
+with that option. For a public distribution, follow its protected data review
+process. Shopify documents an exception for apps used only for development
+that allows testing after saving the access request. Do not request Level 2
+fields or add order-write scopes for this test. If Shopify asks to update or
+reauthorize the app installation, do that only in the Preview test shop.
+
+After checking the grant, run the read-only utility again with a fresh token.
+Only consider a new, explicitly approved registration attempt if Shopify
+still reports zero matching and zero other subscriptions. If Level 1 already
+shows **Included by default**, use the sanitized result to distinguish
+destination validation, permissions, throttling, or an ambiguous response.
+The prior generic failure does not establish which reason Shopify returned.
+
+- [Shopify protected customer data and request steps](https://shopify.dev/docs/apps/launch/protected-customer-data)
+- [Shopify 2026-10 webhook mutation](https://shopify.dev/docs/api/admin-graphql/2026-10/mutations/webhookSubscriptionCreate)
+- [Shopify 2026-10 UserError schema](https://shopify.dev/docs/api/admin-graphql/2026-10/objects/UserError)
