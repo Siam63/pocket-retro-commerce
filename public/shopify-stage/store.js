@@ -1,7 +1,8 @@
+import { trackMeta } from "../meta-tracking.js";
 import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
 import { accessories, editions, imageURL, money } from '../catalogue.js?v=two-editions-1';
 import { consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=two-editions-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=dual-frost-bestseller-2';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=meta-tracking-1';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=two-editions-1';
 import { installPages } from './pages.js?v=two-editions-1';
 
@@ -292,6 +293,7 @@ async function requestCart(body) {
       signal: AbortSignal.timeout(30000),
     });
     const data = await response.json();
+    const previous = cart;
     if (Object.hasOwn(data, 'cart')) {
       cart = data.cart;
       cartEnabled = data.cartEnabled;
@@ -302,6 +304,28 @@ async function requestCart(body) {
       throw Error(data.error || 'Unable to update your cart.');
     }
     needsRefresh = false;
+    if (body && cart && (data.checkoutUrl || ["add","remove","update"].includes(body.action))) {
+      const quantity = (lines, id) => lines.filter(line=>line.variantId===id).reduce((sum,line)=>sum+line.quantity,0);
+      const before = previous?.lines || [];
+      const after = cart.lines;
+      const changed = data.checkoutUrl ? after.map(line=>({id:line.variantId,quantity:line.quantity}))
+        : [...new Set([...before,...after].map(line=>line.variantId))].flatMap(id=>{
+          const delta=quantity(after,id)-quantity(before,id);
+          return delta ? [{id,quantity:Math.abs(delta),delta}] : [];
+        });
+      for (const [name, lines] of data.checkoutUrl ? [["InitiateCheckout",changed]] :
+        [["AddToCart",changed.filter(line=>line.delta>0)],["RemoveFromCart",changed.filter(line=>line.delta<0)]]) {
+        if (!lines.length) continue;
+        const contents=lines.map(({id,quantity})=>({id,quantity}));
+        const value = data.checkoutUrl ? cart.total :
+          lines.reduce((sum,line)=>{
+            const source=(line.delta>0 ? after : before).find(item=>item.variantId===line.id);
+            return sum+(source?.total == null ? NaN : source.total/source.quantity*line.quantity);
+          },0);
+        trackMeta(name,{contents,content_ids:contents.map(line=>line.id),content_type:"product",
+          ...(value!=null && Number.isFinite(value) ? {value:Math.round(value)/100,currency:cart.currency} : {})});
+      }
+    }
     if (data.checkoutUrl) location.assign(data.checkoutUrl);
     cartError = data.notice || '';
   };

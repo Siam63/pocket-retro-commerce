@@ -1,3 +1,4 @@
+import { checkoutAttribution } from "../_meta.js";
 import { checkedURL } from "./cart.js";
 import { cadCents, shopifyConfig, storefront } from "../_shopify.js";
 import { editions } from "../../public/catalogue.js";
@@ -112,8 +113,9 @@ export async function privateCheckout(request, env, { now = Math.floor(Date.now(
       WHERE invitation_hash=? AND session_hash=? AND expires_at>? AND handed_off=0 RETURNING session_hash`)
       .bind(access.hash, session, now).first();
     if (!claim) return denied();
+    const attribution = await checkoutAttribution(request,env);
     const { cartCreate } = await query(access.config, request, createCart, {
-      input: { buyerIdentity: { countryCode: "CA" }, lines: [{ merchandiseId: variantId, quantity: 1 }] },
+      input: { ...(attribution ? {attributes:[attribution]} : {}), buyerIdentity: { countryCode: "CA" }, lines: [{ merchandiseId: variantId, quantity: 1 }] },
     });
     if (!usableCart(cartCreate)) return reply({ error: "Shopify could not prepare the approved cart. Contact Pocket Retro." }, 409);
     return reply({ checkoutUrl: checkedURL(cartCreate.cart.checkoutUrl, access.config, env) });

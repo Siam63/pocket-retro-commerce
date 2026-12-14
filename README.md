@@ -93,3 +93,9 @@ The prior production Pages rollback reference is deployment `a0d51db7-95b4-4977-
 ### Temporary catalogue-only production release
 
 Until supplier inventory, checkout and fulfillment are verified, the default legacy shell is catalogue-only. The public legacy catalogue reports zero orderable stock without changing stored stock counts. Middleware rejects new legacy checkout reservations and PayPal order creation in either storefront mode; existing payment capture, admin and contact handlers remain available for reconciliation. The legacy checkout form is hidden and the storefront displays restock/contact messaging. The separate Shopify flags stay off until acceptance. Enable the Shopify storefront and purchasing only after the approved cutover checklist; do not restore legacy purchase routes as part of that cutover. No inventory or historical payment records are modified by this release.
+
+## Meta advertising measurement
+
+See [Meta tracking setup](META-TRACKING.md) for consent, Cloudflare D1 migrations,
+shop-paid webhook verification, test mode and operations. Measurement stays
+disabled until configured and explicitly enabled.

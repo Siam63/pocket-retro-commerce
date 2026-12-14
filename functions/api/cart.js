@@ -1,3 +1,5 @@
+import { checkoutAttribution, metaAttribute, metaRequestConfig } from "../_meta.js";
+import { capiPreviewOrigin, capiPreviewShop } from "../_meta-shopify-preview.js";
 import { shopifyStorefrontEnabled } from "../_commerce-mode.js";
 import { fail, json } from "../_lib.js";
 import { colours, editions, consoleImage, imageURL } from "../../public/catalogue.js";
@@ -10,6 +12,7 @@ const initialCountry = request => request.cf?.country === "US" ? "US" : "CA";
 const fields = `
   fragment PocketRetroCartFields on Cart {
     id
+    attributes { key value }
     totalQuantity
     buyerIdentity { countryCode }
     discountCodes { code applicable }
@@ -86,11 +89,13 @@ function snapshot(cart) {
     codes: cart.discountCodes,
     subtotal: cadCents(cart.cost.subtotalAmount),
     total: cadCents(cart.cost.totalAmount),
+    currency: cart.cost.totalAmount.currencyCode,
     lines: cart.lines.nodes.map(line => {
       const variant = line.merchandise;
       const retired = /^(?:R36S )?Lite Edition(?:\s|$)/i.test(variant.product.title);
       return {
         id: line.id,
+        variantId: variant.id,
         quantity: line.quantity,
         available: !retired && variant.availableForSale === true,
         ...(retired ? { retired: true } : {}),
@@ -133,9 +138,17 @@ export function checkedURL(url, config, env) {
   throw new CommerceError("Checkout is currently unavailable. Contact Pocket Retro for help.", 503);
 }
 
+function capiPreviewCart(env, request) {
+  if (new URL(request.url).origin !== capiPreviewOrigin) return env;
+  if (env.SHOPIFY_STORE_DOMAIN?.trim().toLowerCase() !== capiPreviewShop)
+    throw new CommerceError("Preview cart requires the isolated Shopify test store.", 503);
+  return { ...env, SHOPIFY_CHECKOUT_HOST: capiPreviewShop };
+}
+
 export async function onRequestGet({ request, env }) {
   if (!shopifyStorefrontEnabled(env)) return fail("Shopify cart is unavailable.", 404);
   try {
+    env = capiPreviewCart(env, request);
     const config = shopifyConfig(env);
     const id = cartId(request);
     if (!config?.cartEnabled || !id) return reply(config, null);
@@ -153,6 +166,7 @@ export async function onRequestPost({ request, env }) {
         !/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || ""))
       return fail("Invalid cart request.", 403);
 
+    env = capiPreviewCart(env, request);
     const config = shopifyConfig(env);
     if (!config?.cartEnabled) return fail("The shopping cart is currently unavailable.", 503);
 
@@ -180,7 +194,20 @@ export async function onRequestPost({ request, env }) {
     if (action === "checkout") {
       if (!current.lines.length || current.lines.some(line => !line.available || line.total == null) || current.total == null)
         return reply(config, cart, { error: "Review unavailable items before continuing to checkout.", status: 409 });
-      return reply(config, cart, { checkoutUrl: checkedURL(cart.checkoutUrl, config, env) });
+      const checkoutUrl = checkedURL(cart.checkoutUrl, config, env);
+      if (metaRequestConfig(env,request)) {
+        try {
+          const attribute = await checkoutAttribution(request,env);
+          const existing = cart.attributes || [];
+          if (attribute || existing.some(item => item.key === metaAttribute)) {
+            const result = await storefront(config, request, `mutation PocketRetroAttribution($id: ID!, $attributes: [AttributeInput!]!) {
+              cartAttributesUpdate(cartId: $id, attributes: $attributes) { userErrors { code } }
+            }`, {id:cart.id,attributes:[...existing.filter(item=>item.key!==metaAttribute), ...(attribute ? [attribute] : [])]});
+            if (result.cartAttributesUpdate?.userErrors?.length) console.warn("meta tracking: Shopify attribution was not attached");
+          }
+        } catch { console.warn("meta tracking: checkout attribution unavailable"); }
+      }
+      return reply(config, cart, { checkoutUrl });
     }
 
     let operation;

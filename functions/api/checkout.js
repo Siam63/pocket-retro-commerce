@@ -1,3 +1,4 @@
+import { linkLegacyOrder } from "../_meta.js";
 import { json, fail, now, cleanExpired, shipping } from "../_lib.js";
 import { isStorePaused } from "../_store2026.js";
 import { ensureHoliday2026 } from "../_holiday2026.js";
@@ -127,6 +128,7 @@ export async function onRequestPost({ request, env }) {
     const results = await env.DB.batch(stmts);
     if (results[0].meta.changes !== 1)
       return fail("Some items just sold out. Refresh and retry.", 409);
+    await linkLegacyOrder(request,env,id).catch(()=>console.warn("meta tracking: legacy attribution unavailable"));
     return json({
       id,
       total_cents: subtotal + ship,

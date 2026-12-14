@@ -368,3 +368,26 @@ test("a retired Lite line cannot be increased or checked out", async t => {
   assert.equal((await postCart({request:browserRequest("checkout"),env:active})).status,409);
   assert.equal(fetch.mock.callCount(),2);
 });
+
+test("the CAPI Preview cart refuses a non-test store before contacting Shopify", async t => {
+  const url = "https://feature-meta-pixel-capi.pocket-retro-commerce.pages.dev/api/cart";
+  const env = {
+    SHOPIFY_STOREFRONT_ENABLED: "true",
+    SHOPIFY_STORE_DOMAIN: "production-example.myshopify.com",
+  };
+  const fetch = t.mock.method(globalThis, "fetch", () => {
+    throw new Error("Unexpected Shopify request");
+  });
+  const get = await getCart({ request: new Request(url), env });
+  const post = await postCart({
+    request: new Request(url, {
+      method: "POST",
+      headers: { origin: new URL(url).origin, "content-type": "application/json" },
+      body: "{}",
+    }),
+    env,
+  });
+  assert.equal(get.status, 503);
+  assert.equal(post.status, 503);
+  assert.equal(fetch.mock.callCount(), 0);
+});

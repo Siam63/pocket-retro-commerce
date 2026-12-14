@@ -80,9 +80,12 @@
       search.type='search';
       search.placeholder='Product name or colour';
       search.value=st.search;
+      let searchTimer;
       search.addEventListener('input',()=>{
         st.search=search.value;
         applyFilters();
+        clearTimeout(searchTimer);
+        if (st.search.trim()) searchTimer=setTimeout(()=>window.dispatchEvent(new Event("pr:meta-search")),700);
       });
       label.append(search);
       const status=make('p','pr-search-status');
