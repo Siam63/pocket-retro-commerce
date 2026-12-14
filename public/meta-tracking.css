@@ -1,0 +1,16 @@
+.pr-meta-banner, .pr-meta-dialog {
+  box-sizing: border-box;
+  background: #101f35;
+  color: #eef7ff;
+  border: 1px solid #76b8ee;
+  border-radius: 12px;
+  padding: 1rem;
+  max-width: min(34rem, calc(100vw - 2rem));
+}
+.pr-meta-banner { position: fixed; inset: auto 1rem 1rem auto; z-index: 90; box-shadow: 0 12px 30px #0009; }
+.pr-meta-dialog::backdrop { background: #000a; }
+.pr-meta-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+.pr-meta-actions button { background: #1d3e64; color: #fff; border: 1px solid #76b8ee; border-radius: 8px; padding: .55rem .75rem; cursor: pointer; }
+.pr-meta-actions button:focus-visible { outline: 2px solid #b9e7ff; outline-offset: 3px; }
+.pr-meta-banner p { margin: 0; }
+.pr-meta-banner [data-status]:empty, .pr-meta-dialog [data-status]:empty { display: none; }

@@ -146,6 +146,11 @@ function renderSelection() {
     edition: current, colour, image: product?.image, sizes: '(max-width: 760px) 85vw, 43vw',
     empty: $('#pr-ed-photo-empty'),
   });
+  const image = $('#pr-ed-image');
+  image.dataset.metaProduct = product?.id || current + ':' + colour;
+  image.dataset.metaPrice = product?.price_cents ?? edition.price;
+  image.dataset.metaName = edition.name + ' · ' + label;
+  window.dispatchEvent(new Event('pr:meta-product'));
   const stock = $('#pr-ed-stock');
   stock.dataset.available = String(Boolean(product?.available));
   stock.textContent = product ? (product.available ? 'Available' : 'Sold out')

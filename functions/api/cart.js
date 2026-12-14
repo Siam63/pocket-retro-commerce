@@ -1,3 +1,4 @@
+import { checkoutAttribution, metaAttribute, metaConfig } from "../_meta.js";
 import { shopifyStorefrontEnabled } from "../_commerce-mode.js";
 import { fail, json } from "../_lib.js";
 import { colours, editions, consoleImage, imageURL } from "../../public/catalogue.js";
@@ -10,6 +11,7 @@ const initialCountry = request => request.cf?.country === "US" ? "US" : "CA";
 const fields = `
   fragment PocketRetroCartFields on Cart {
     id
+    attributes { key value }
     totalQuantity
     buyerIdentity { countryCode }
     discountCodes { code applicable }
@@ -86,11 +88,13 @@ function snapshot(cart) {
     codes: cart.discountCodes,
     subtotal: cadCents(cart.cost.subtotalAmount),
     total: cadCents(cart.cost.totalAmount),
+    currency: cart.cost.totalAmount.currencyCode,
     lines: cart.lines.nodes.map(line => {
       const variant = line.merchandise;
       const retired = /^(?:R36S )?Lite Edition(?:\s|$)/i.test(variant.product.title);
       return {
         id: line.id,
+        variantId: variant.id,
         quantity: line.quantity,
         available: !retired && variant.availableForSale === true,
         ...(retired ? { retired: true } : {}),
@@ -180,7 +184,20 @@ export async function onRequestPost({ request, env }) {
     if (action === "checkout") {
       if (!current.lines.length || current.lines.some(line => !line.available || line.total == null) || current.total == null)
         return reply(config, cart, { error: "Review unavailable items before continuing to checkout.", status: 409 });
-      return reply(config, cart, { checkoutUrl: checkedURL(cart.checkoutUrl, config, env) });
+      const checkoutUrl = checkedURL(cart.checkoutUrl, config, env);
+      if (metaConfig(env)) {
+        try {
+          const attribute = await checkoutAttribution(request,env);
+          const existing = cart.attributes || [];
+          if (attribute || existing.some(item => item.key === metaAttribute)) {
+            const result = await storefront(config, request, `mutation PocketRetroAttribution($id: ID!, $attributes: [AttributeInput!]!) {
+              cartAttributesUpdate(cartId: $id, attributes: $attributes) { userErrors { code } }
+            }`, {id:cart.id,attributes:[...existing.filter(item=>item.key!==metaAttribute), ...(attribute ? [attribute] : [])]});
+            if (result.cartAttributesUpdate?.userErrors?.length) console.warn("meta tracking: Shopify attribution was not attached");
+          }
+        } catch { console.warn("meta tracking: checkout attribution unavailable"); }
+      }
+      return reply(config, cart, { checkoutUrl });
     }
 
     let operation;

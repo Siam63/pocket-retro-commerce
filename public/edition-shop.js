@@ -93,6 +93,11 @@ import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDis
       edition: state.edition, colour: state.colour, sizes: '(max-width: 760px) 85vw, 43vw',
       empty: $('#pr-ed-photo-empty'),
     });
+    const image = $('#pr-ed-image');
+    image.dataset.metaProduct = state.edition + ':' + state.colour;
+    image.dataset.metaPrice = edition.price;
+    image.dataset.metaName = edition.name + ' · ' + label;
+    window.dispatchEvent(new Event('pr:meta-product'));
     $('#pr-ed-dual-feature').hidden=!dual;
     $('#pr-ed-stock').textContent='Checking availability…';
     $('#pr-ed-stock').dataset.available='false';

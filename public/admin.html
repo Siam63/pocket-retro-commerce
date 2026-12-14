@@ -64,6 +64,18 @@
             <p data-action-status role="status" aria-live="polite"></p>
         </div>
     </section>
+    <section id="pr-meta-admin" class="restock-admin">
+        <h2>Advertising Measurement</h2>
+        <p>First-party activity from visitors who consented. Attribution uses stored campaign labels and referrals, independently of Meta Ads Manager reporting.</p>
+        <label>Period <select data-period><option value="daily">Daily</option><option value="weekly" selected>Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label>
+        <p data-meta-status role="status"></p>
+        <dl data-meta-metrics class="restock-admin-metrics"></dl>
+        <details><summary>Referrals and campaigns</summary><ul data-meta-traffic></ul></details>
+        <details><summary>Meta delivery and test events</summary><ul data-meta-delivery></ul></details>
+        <p>Ad spend, CPA and ROAS are unavailable here. Use Meta Ads Manager for those metrics.</p>
+        <button type="button" data-meta-retry>Process eligible retries</button>
+    </section>
+    <script type="module" src="/admin-meta.js"></script>
     <footer>Changes are saved directly to the live inventory.</footer>
 </main>
 </body>

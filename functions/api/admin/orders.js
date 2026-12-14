@@ -1,3 +1,4 @@
+import { trackLegacyPayment } from "../../_meta.js";
 import { json, fail, requireAdmin, now, cleanExpired } from "../../_lib.js";
 import { ensureStore2026 } from "../../_store2026.js";
 export async function onRequestGet({ request, env }) {
@@ -15,7 +16,7 @@ export async function onRequestGet({ request, env }) {
     return fail("Unauthorized", 401);
   }
 }
-export async function onRequestPatch({ request, env }) {
+export async function onRequestPatch({ request, env, waitUntil }) {
   try {
     await requireAdmin(request, env);
     await ensureStore2026(env.DB);
@@ -70,6 +71,7 @@ export async function onRequestPatch({ request, env }) {
       )
         .bind(status, tracking, status, now(), id)
         .run();
+    if (status === "paid") trackLegacyPayment(env,id,waitUntil);
     return json({ ok: true });
   } catch {
     return fail("Unauthorized or invalid update", 401);

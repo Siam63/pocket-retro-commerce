@@ -1,0 +1,213 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {DatabaseSync} from "node:sqlite";
+import {test} from "node:test";
+import {changeConsent,checkoutAttribution,deliverMeta,metaConfig,sha256} from "../functions/_meta.js";
+import {onRequestGet as status,onRequestPost as track} from "../functions/api/meta/track.js";
+import {onRequestPost as paid,verifyShopify} from "../functions/api/meta/shopify-paid.js";
+
+const origin="https://fixture.example";
+const token="not-a-real-token";
+function fixture(t) {
+  const sqlite=new DatabaseSync(":memory:");
+  t.after(()=>sqlite.close());
+  sqlite.exec(readFileSync(new URL("../migrations/0004_meta_tracking.sql",import.meta.url),"utf8"));
+  const DB={
+    prepare(sql) {
+      const statement=sqlite.prepare(sql);
+      const bind=(...args)=>({
+        first:async()=>statement.get(...args),
+        run:async()=>statement.run(...args),
+        all:async()=>({results:statement.all(...args)}),
+      });
+      return {...bind(),bind};
+    },
+    async batch(statements) {
+      sqlite.exec("BEGIN");
+      try { const result=await Promise.all(statements.map(item=>item.run()));sqlite.exec("COMMIT");return result; }
+      catch (error) {sqlite.exec("ROLLBACK");throw error;}
+    },
+  };
+  const env={DB,META_TRACKING_ENABLED:"true",META_PIXEL_ID:"123456789012345",META_GRAPH_API_VERSION:"v25.0",
+    META_CAPI_ACCESS_TOKEN:token,META_TEST_EVENT_CODE:"TEST_FIXTURE",META_SHOPIFY_WEBHOOK_SECRET:"fixture-webhook-key",
+    SHOPIFY_STORE_DOMAIN:"fixture.myshopify.com"};
+  return {env,sqlite};
+}
+function request(body,cookie="",path="/api/meta/track") {
+  return new Request(origin+path,{method:"POST",headers:{origin,cookie,"content-type":"application/json","user-agent":"Browser Fixture"},
+    body:JSON.stringify(body)});
+}
+
+test("disabled by default, reject and withdraw, sanitize attribution, never disclose the CAPI token",async t=>{
+  const {env,sqlite}=fixture(t);
+  for(const absent of ["META_TRACKING_ENABLED","META_CAPI_ACCESS_TOKEN","META_GRAPH_API_VERSION","META_PIXEL_ID","DB"]){
+    assert.equal(metaConfig({...env,[absent]:undefined}),null);
+    assert.deepEqual(await status({env:{...env,[absent]:undefined}}).json(),{enabled:false});
+  }
+  const accepted=await changeConsent(request({}),env,{accept:true,attribution:{utm_campaign:"fall_26",utm_term:"name@example.test",fbclid:"AA_BB",referral:"facebook"}});
+  const body=await accepted.text();
+  assert.doesNotMatch(body,new RegExp(token));
+  assert.match(accepted.headers.get("set-cookie"),/Secure; HttpOnly; SameSite=Lax/);
+  const cookie=accepted.headers.get("set-cookie").split(";")[0];
+  const existing=JSON.parse(sqlite.prepare("SELECT attribution FROM meta_sessions").get().attribution);
+  assert.equal(existing.utm_campaign,"fall_26");
+  assert.equal(existing.utm_term,undefined);
+  assert.match(existing.fbc,/^fb\.1\.\d+\.AA_BB$/);
+  assert(await checkoutAttribution(request({},cookie),env));
+  const rejected=await track({request:request({action:"consent",accept:false},cookie),env});
+  assert.equal(rejected.status,200);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM meta_sessions").get().n,0);
+  assert.equal(await checkoutAttribution(request({},cookie),env),null);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM meta_checkouts").get().n,0);
+  assert.equal((await track({request:request({name:"Purchase",path:"/",id:crypto.randomUUID()},cookie),env})).status,400);
+});
+
+test("browser event IDs match CAPI and sensitive URLs and arbitrary Purchase events are rejected",async t=>{
+  const {env,sqlite}=fixture(t);
+  const response=await changeConsent(request({}),env,{accept:true});
+  const cookie=response.headers.get("set-cookie").split(";")[0];
+  const captured=[];
+  t.mock.method(globalThis,"fetch",async (url,options)=>{
+    assert.equal(url,"https://graph.facebook.com/v25.0/123456789012345/events");
+    assert.equal(options.headers.authorization,"Bearer "+token);
+    captured.push(JSON.parse(options.body));
+    return Response.json({events_received:1});
+  });
+  const tasks=[];
+  for(const name of ["PageView","ViewContent","AddToCart","RemoveFromCart","InitiateCheckout","Search"]){
+    const id=crypto.randomUUID();
+    const input={name,id,path:"/consoles",data:{value:55,currency:"CAD",contents:[{id:"standard:black",quantity:1}],search_string:"private@example.test"}};
+    const result=await track({request:request(input,cookie),env,waitUntil:task=>tasks.push(task)});
+    assert.equal(result.status,202);
+    await Promise.all(tasks.splice(0));
+    assert.equal(captured.at(-1).data[0].event_id,id);
+    assert.equal(captured.at(-1).data[0].event_name,name);
+    assert.equal(captured.at(-1).test_event_code,"TEST_FIXTURE");
+    assert.doesNotMatch(JSON.stringify(captured.at(-1)),/private@example/);
+  }
+  const unsafe={name:"PageView",id:crypto.randomUUID(),path:"/consoles?email=private"};
+  assert.equal((await track({request:request(unsafe,cookie),env})).status,400);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM meta_events WHERE state='delivered'").get().n,6);
+});
+
+async function signature(body,secret) {
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  return Buffer.from(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(body))).toString("base64");
+}
+
+test("Shopify validates raw signatures and reports a consented paid order once with real value",async t=>{
+  const {env,sqlite}=fixture(t);
+  const response=await changeConsent(request({}),env,{accept:true});
+  const cookie=response.headers.get("set-cookie").split(";")[0];
+  const link=await checkoutAttribution(request({},cookie),env);
+  const order={admin_graphql_api_id:"gid://shopify/Order/99",financial_status:"paid",updated_at:new Date().toISOString(),
+    email:" BUYER@EXAMPLE.TEST ",test:true,note_attributes:[{name:link.key,value:link.value}],
+    current_total_price_set:{presentment_money:{amount:"73.31",currency_code:"CAD"}},
+    line_items:[{variant_id:123,quantity:1}]};
+  const raw=JSON.stringify(order);
+  assert.equal(await verifyShopify(new TextEncoder().encode(raw),await signature(raw+" ",env.META_SHOPIFY_WEBHOOK_SECRET),env.META_SHOPIFY_WEBHOOK_SECRET),false);
+  const send=async (body,secret=env.META_SHOPIFY_WEBHOOK_SECRET)=>{
+    const payload=JSON.stringify(body);
+    return paid({request:new Request(origin+"/api/meta/shopify-paid",{method:"POST",body:payload,headers:{
+      "x-shopify-shop-domain":env.SHOPIFY_STORE_DOMAIN,"x-shopify-topic":"orders/paid",
+      "x-shopify-hmac-sha256":await signature(payload,secret),
+    }}),env,waitUntil:task=>tasks.push(task)});
+  };
+  const tasks=[],captured=[];
+  t.mock.method(globalThis,"fetch",async (_url,options)=>{captured.push(JSON.parse(options.body));return Response.json({events_received:1});});
+  assert.equal((await send(order,"invalid")).status,401);
+  assert.equal((await send({...order,financial_status:"pending"})).status,200);
+  assert.equal((await send({...order,note_attributes:[]})).status,200);
+  assert.equal(tasks.length,0);
+  assert.deepEqual((await Promise.all([send(order),send(order)])).map(value=>value.status),[200,200]);
+  await Promise.all(tasks);
+  assert.equal(captured.length,1);
+  const event=captured[0].data[0];
+  assert.equal(event.event_id,await sha256("shopify:fixture.myshopify.com:gid://shopify/Order/99"));
+  assert.deepEqual(event.user_data.em,[await sha256("buyer@example.test")]);
+  assert.equal(event.custom_data.value,73.31);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM meta_events").get().n,1);
+});
+
+test("rate limits, bounded retries and withdrawal prevent queued data from being sent",async t=>{
+  const {env,sqlite}=fixture(t);
+  const response=await changeConsent(request({}),env,{accept:true});
+  const cookie=response.headers.get("set-cookie").split(";")[0];
+  const id=crypto.randomUUID();
+  const tasks=[];
+  let calls=0;
+  t.mock.method(globalThis,"fetch",async()=>{calls++;return new Response(null,{status:429});});
+  await track({request:request({name:"PageView",id,path:"/"},cookie),env,waitUntil:task=>tasks.push(task)});
+  await Promise.all(tasks);
+  assert.equal(calls,1);
+  await deliverMeta(env,id);
+  assert.equal(calls,1);
+  for(let i=0;i<3;i++){
+    sqlite.exec("UPDATE meta_events SET next_attempt=0");
+    await deliverMeta(env,id);
+  }
+  assert.equal(calls,4);
+  assert.equal(sqlite.prepare("SELECT state FROM meta_events").get().state,"failed");
+  sqlite.exec("UPDATE meta_rate SET count=120");
+  assert.equal((await track({request:request({name:"PageView",id,path:"/"},cookie),env})).status,429);
+  await changeConsent(request({},cookie),env,{accept:false});
+  assert.equal(sqlite.prepare("SELECT payload FROM meta_events").get().payload,null);
+});
+
+test("consented Shopify checkout preserves unrelated cart attributes and writes only an opaque reference",async t=>{
+  const {env}=fixture(t);
+  Object.assign(env,{SHOPIFY_STOREFRONT_ENABLED:"true",SHOPIFY_STOREFRONT_PRIVATE_TOKEN:"fixture",
+    SHOPIFY_CART_ENABLED:"true",SHOPIFY_PURCHASING_ENABLED:"true"});
+  const consent=await changeConsent(request({}),env,{accept:true,attribution:{utm_campaign:"winter"}});
+  const trackingCookie=consent.headers.get("set-cookie").split(";")[0];
+  const cartId="gid://shopify/Cart/example";
+  const checkoutUrl="https://fixture.myshopify.com/checkouts/example";
+  const amount={amount:"55.00",currencyCode:"CAD"};
+  let attributes;
+  t.mock.method(globalThis,"fetch",async(_url,options)=>{
+    const {query,variables}=JSON.parse(options.body);
+    if(query.includes("cartAttributesUpdate")){
+      attributes=variables.attributes;
+      return Response.json({data:{cartAttributesUpdate:{userErrors:[]}}});
+    }
+    return Response.json({data:{cart:{id:cartId,checkoutUrl,attributes:[{key:"gift",value:"yes"}],totalQuantity:1,
+      cost:{subtotalAmount:amount,totalAmount:amount},discountCodes:[],lines:{pageInfo:{hasNextPage:false},nodes:[{
+        id:"fixture-line",quantity:1,cost:{totalAmount:amount},merchandise:{id:"gid://shopify/ProductVariant/123",
+          title:"Vanta Black",availableForSale:true,product:{title:"R36S Standard Edition"}},
+      }]}}}});
+  });
+  const {onRequestPost}=await import("../functions/api/cart.js");
+  const response=await onRequestPost({request:request({action:"checkout"},
+    "pr_shopify_cart="+encodeURIComponent(cartId)+"; "+trackingCookie,"/api/cart"),env});
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).checkoutUrl,checkoutUrl);
+  assert.deepEqual(attributes[0],{key:"gift",value:"yes"});
+  assert.match(attributes[1].value,/^[0-9a-f-]{36}$/);
+  assert.equal(attributes[1].key,"pocket_retro_attribution");
+  assert.ok(!trackingCookie.includes(attributes[1].value));
+  assert.doesNotMatch(JSON.stringify(attributes),/winter|fixture/);
+});
+
+test("legacy payment reporting requires a linked consented order in paid state",async t=>{
+  const {env,sqlite}=fixture(t);
+  sqlite.exec("CREATE TABLE orders (id TEXT, paid_at INTEGER, total_cents INTEGER, email TEXT, status TEXT); CREATE TABLE order_items (order_id TEXT, product_id TEXT, qty INTEGER);");
+  const response=await changeConsent(request({}),env,{accept:true});
+  const cookie=response.headers.get("set-cookie").split(";")[0];
+  const {linkLegacyOrder,trackLegacyPayment}=await import("../functions/_meta.js");
+  await linkLegacyOrder(request({},cookie),env,"PR-TEST");
+  sqlite.prepare("INSERT INTO orders VALUES (?,?,?,?,?)").run("PR-TEST",Math.floor(Date.now()/1000),7200,"test@example.test","pending");
+  sqlite.exec("INSERT INTO order_items VALUES ('PR-TEST','purple',1)");
+  const tasks=[],events=[];
+  t.mock.method(globalThis,"fetch",async(_url,options)=>{events.push(JSON.parse(options.body).data[0]);return Response.json({events_received:1});});
+  const background=task=>tasks.push(task);
+  trackLegacyPayment(env,"PR-TEST",background);
+  await Promise.all(tasks.splice(0));
+  assert.equal(events.length,0);
+  sqlite.exec("UPDATE orders SET status='paid'");
+  trackLegacyPayment(env,"PR-TEST",background);
+  trackLegacyPayment(env,"PR-TEST",background);
+  await Promise.all(tasks.splice(0));
+  assert.equal(events.length,1,JSON.stringify({links:sqlite.prepare("SELECT * FROM meta_legacy_orders").all(),orders:sqlite.prepare("SELECT id,paid_at,status FROM orders").all(),events:sqlite.prepare("SELECT name,state FROM meta_events").all()}));
+  assert.equal(events[0].event_id,await sha256("legacy:PR-TEST"));
+  assert.equal(events[0].custom_data.value,72);
+});

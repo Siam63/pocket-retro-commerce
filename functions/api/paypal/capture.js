@@ -1,5 +1,6 @@
+import { trackLegacyPayment } from "../../_meta.js";
 import { json, fail, paypalRequest, now } from "../../_lib.js";
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   try {
     const { id } = await request.json();
     const o = await env.DB.prepare(
@@ -12,8 +13,10 @@ export async function onRequestPost({ request, env }) {
       o.status === "paid" ||
       o.status === "shipped" ||
       o.status === "completed"
-    )
+    ) {
+      trackLegacyPayment(env,id,waitUntil);
       return json({ status: o.status });
+    }
     if (o.status !== "pending" || o.expires_at <= now())
       return fail("Order expired; contact support if payment was made", 409);
     let data;
@@ -48,6 +51,7 @@ export async function onRequestPost({ request, env }) {
     )
       .bind(now(), capture.id, id)
       .run();
+    trackLegacyPayment(env,id,waitUntil);
     return json({ status: "paid" });
   } catch (e) {
     return fail("Unable to verify payment. Contact support if charged.", 502);
