@@ -409,3 +409,59 @@ database before deploying the updated branch.
   and redeploy. Preserve the queue for investigation.
 
 [Meta Test Events and advertising measurement](https://developers.facebook.com/documentation/ads-commerce/conversions-api/using-the-api#testEvents)
+
+### Production deployment and rollback
+
+1. Obtain separate release and activation approvals. Record the known-good
+   Cloudflare Pages deployment ID and capture a production D1 recovery
+   bookmark under the normal change process. Verify the production binding
+   before applying any outstanding migrations
+   `0004_meta_tracking.sql`, `0005_meta_delivery_diagnostics.sql` and
+   `0006_meta_dataset_isolation.sql` in order.
+2. Configure production Pages with `META_TRACKING_ENABLED=false`,
+   `META_PIXEL_ID=29998880216394782`, and `META_GRAPH_API_VERSION=v25.0`.
+   Omit `META_TEST_EVENT_CODE` and `META_PREVIEW_PIXEL_ID`. Store the
+   production dataset token in encrypted `META_CAPI_ACCESS_TOKEN` and the
+   production Shopify webhook signing secret in encrypted
+   `META_SHOPIFY_WEBHOOK_SECRET`. Keep the existing Shopify commerce
+   bindings and verify their store identity without printing credentials.
+3. Audit the production Shopify shop for overlapping Meta senders and paid
+   webhooks. With approval, use the production app's `read_orders` scope
+   and Level 1 protected customer data access to configure one JSON
+   `ORDERS_PAID` subscription to
+   `https://shoppocketretro.com/api/meta/shopify-paid`. The Preview
+   registration script is pinned to the test store. Verify the production
+   destination is reachable by Shopify while admin protections stay in place.
+4. With tracking disabled, verify the checkout, inventory, and admin smoke
+   checks. Review the documented Preview replay evidence and agree whether
+   live redelivery evidence is required before activation. Keep the
+   outstanding Events Manager PageView label under review. Verify the
+   received event name and source on the dedicated dataset without adding
+   a second PageView sender or renaming the event.
+5. After activation approval, deploy the enabled configuration and monitor
+   consent, webhook status, delivery, and duplicate counts. For rollback,
+   set `META_TRACKING_ENABLED=false` and redeploy. If the application release
+   regresses, restore the recorded known-good Pages deployment and verify
+   tracking is off, checkout works, and admin routes remain protected.
+   Preserve D1 records and forward-compatible schema. If the disabled
+   webhook rejects deliveries, monitor Shopify retries and coordinate any
+   approved subscription pause with the release owner.
+
+
+### PR #28 Preview acceptance evidence
+
+- Shopify Dev Dashboard confirmed the original `orders/paid` delivery from
+  the Preview store returned HTTP 200 on attempt one in 379 ms. It used
+  API 2026-10 and reported `X-Shopify-Test: true`.
+- Preview D1 had exactly one attributed Purchase for 6699 cents CAD.
+  Meta accepted it on attempt one with HTTP 200 on dataset
+  `4154066924895203`.
+- Live Shopify redelivery is unverified. The original delivery details
+  exposed no resend or retry control. The automated signed replay test
+  sends the same order twice, expects two HTTP 200 responses, and asserts
+  one persisted event and one outbound Meta request.
+- Meta accepted the server event under the exact name `PageView`. The
+  Preview browser Pixel is disabled in Test Events mode. Compare the event
+  detail's name and source with the specific screen that shows the custom
+  label. Distinguish the received event from any separately configured custom
+  conversion. No mapping change is justified by the current evidence.
