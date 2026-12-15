@@ -40,6 +40,7 @@ body:has(#pr-compare-page:not(:empty)) > :is(.pr-restock-banner, #pr-holiday-ban
 .pr-compare-cta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; }
 .pr-compare-cta .primary { padding: 8px 14px; font-size: .9rem; }
 
+.pr-availability-scroll:has(> .pr-model-specs) { padding-top: 13px; }
 .pr-models .pr-model-specs { min-width: 0; }
 .pr-model-specs th { overflow-wrap: break-word; }
 .pr-model-specs tbody th:first-child,
@@ -49,11 +50,18 @@ body:has(#pr-compare-page:not(:empty)) > :is(.pr-restock-banner, #pr-holiday-ban
   background: #17304a;
   border-inline-color: #74b9ec;
 }
-.pr-model-specs thead [data-edition-column="dual"] { border-top: 1px solid #74b9ec; }
+.pr-model-specs thead [data-edition-column="dual"] {
+  position: relative;
+  border-top: 1px solid #74b9ec;
+  padding-block: 12px;
+  vertical-align: middle;
+}
 .pr-model-specs tbody tr:last-child [data-edition-column="dual"] { border-bottom-color: #74b9ec; }
 .pr-model-bestseller {
-  display: table;
-  margin: 0 auto 5px;
+  position: absolute;
+  top: 0;
+  right: 12px;
+  transform: translateY(-50%);
   padding: 3px 7px;
   border-radius: 999px;
   background: linear-gradient(120deg, #d8f4ff, #8dc9ff);
