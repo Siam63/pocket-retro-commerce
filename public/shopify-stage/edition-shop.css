@@ -78,3 +78,11 @@
 .pr-ed-inquiry-form[hidden]{display:none!important}
 
 .pr-gallery-stage[data-kind="console"] .pr-gallery-photo{filter:none}
+
+/* Give purchase actions a dedicated, balanced row beneath the price. */
+.pr-edition-shop .pr-ed-buy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.pr-edition-shop .pr-ed-buy #pr-ed-price{grid-column:1/-1;margin-bottom:4px}
+.pr-edition-shop .pr-ed-buy button.primary{width:100%;min-width:0;min-height:58px;padding:16px 12px;margin:0;box-sizing:border-box;font-size:16px;font-weight:800;line-height:1.25;text-align:center}
+.pr-edition-shop .pr-ed-buy #pr-ed-add:only-of-type,.pr-edition-shop .pr-ed-buy:has(#pr-ed-now[hidden]) #pr-ed-add{grid-column:1/-1}
+.pr-edition-shop .pr-ed-buy button.primary:focus-visible{outline:2px solid #b5dcff;outline-offset:3px}
+@media(max-width:460px){.pr-edition-shop .pr-ed-buy{grid-template-columns:1fr}.pr-edition-shop .pr-ed-buy button.primary{min-height:56px}}
