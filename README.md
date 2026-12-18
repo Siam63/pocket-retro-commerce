@@ -18,7 +18,7 @@ Set the following independently for Cloudflare Pages Preview and Production. Use
 | `SHOPIFY_STORE_DOMAIN` | Production store is `3hny9f-0h.myshopify.com`. Use the corresponding test store for checkout acceptance. |
 | `SHOPIFY_STOREFRONT_PRIVATE_TOKEN` | **Pages runtime secret.** Keep the value out of Git, front-end bundles, analytics and logs. |
 | `SHOPIFY_PRODUCT_IDS` | JSON object mapping console edition keys to existing Shopify product GIDs and accessory keys to individual Shopify variant GIDs. See below. |
-| `SHOPIFY_CHECKOUT_HOST` | Optional exact hostname from Shopify's returned checkout URL if it differs from the store domain. Set the Shopify-hosted checkout hostname, without a scheme or path. |
+| `SHOPIFY_CHECKOUT_HOST` | Optional exact hostname for local and integration fixtures. Deployed storefronts require their own Shopify shop hostname. |
 | `SHOPIFY_CART_ENABLED` | Defaults off. Set to the exact string `true` to allow carts on the approved environment. |
 | `SHOPIFY_PURCHASING_ENABLED` | Defaults off. Both flags must be `true` for the server to return a hosted checkout URL. Keep this off on public environments until approval and acceptance testing are complete. |
 
@@ -69,6 +69,42 @@ The browser uses only variant IDs found through the Storefront product mapping. 
 Keep Shopify CAD prices at $55.00 and $65.00 through December 25, 2026. Apply the planned $60.00 and $75.00 prices in Shopify only after the holiday and separate approval. The storefront uses Shopify prices for purchasable products and Shopify calculates final totals. The legacy D1 holiday code has its own window and is not the scheduler for Shopify prices.
 
 Add to Cart opens the existing cart. Buy Now adds the selected item and any selected bundle to the current cart, then uses the same hosted checkout flow. Existing items remain in the cart. Shopify warnings interrupt the handoff so customers can review adjustments. The cart cookie and existing D1 attribution schema are reused, so this change needs no D1 migration. Enable the cart and purchasing flags for checkout acceptance only on an isolated test store with a test gateway and supplier automation disabled.
+
+## Production activation for PR #30
+
+1. Complete the protected Shopify Preview checks for Buy Now, a valid discount,
+   single-console Canadian shipping and checkout tax. Confirm that Preview
+   uses `pocket-retro-preview.myshopify.com` and its own private Storefront token
+   and product IDs. The mixed-cart test order was paid in Bogus Gateway, with
+   one Standard and one Dual RAM console, free shipping and a $119.98 CAD total.
+2. After release approval, set all three flags to the exact string `false` in
+   Cloudflare Pages **Production**. Confirm the `DB` binding points to
+   `pocket-retro-db` (`b547f84b-659d-42da-83f4-00de907f33ec`). Verify the production
+   Headless private token belongs to `3hny9f-0h.myshopify.com`, and that the
+   Production product mappings use the two production product IDs above.
+   Keep any accessory mappings limited to approved variants. Merge and deploy.
+3. Set `SHOPIFY_STOREFRONT_ENABLED=true`, leaving
+   `SHOPIFY_CART_ENABLED=false` and `SHOPIFY_PURCHASING_ENABLED=false`.
+   Deploy the configuration and verify the homepage and `/consoles` show
+   the Shopify-backed catalogue at the normal storefront URLs. Confirm 15
+   console variants, no Lite offer, holiday prices, and working admin and
+   product navigation.
+4. Set `SHOPIFY_CART_ENABLED=true` and deploy again while purchasing remains
+   disabled. Verify cart mutations and cart persistence from the main
+   navigation. Confirm Shopify's shipping rules, discount eligibility,
+   tax registration and expected destination tax, and the payment capture
+   setting in production Admin before requesting checkout activation.
+5. With separate checkout approval, set `SHOPIFY_PURCHASING_ENABLED=true`
+   and deploy. Verify the returned HTTPS checkout URL belongs to
+   `3hny9f-0h.myshopify.com` and review the cart totals before payment.
+   If the Shopify shop returns another hostname, review the host and
+   allowlist change before enabling checkout.
+
+A rollback can set the three flags to `false` and redeploy the known-good
+storefront. Previously issued Shopify checkout URLs can outlive a Pages
+configuration rollback. If ordering must stop there too, use the approved
+Shopify sales controls. Shopify keeps production and Preview carts and prices
+separate. No D1 migration or new binding is required by PR #30.
 
 ## Acceptance and cutover
 

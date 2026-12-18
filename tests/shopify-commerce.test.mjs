@@ -412,3 +412,47 @@ test("cart review Preview refuses a production Shopify target on either deployme
   }
   assert.equal(fetch.mock.callCount(), 0);
 });
+
+test("production storefront rejects test credentials and cross-store console IDs", async t => {
+  const fetch = t.mock.method(globalThis, "fetch", () => assert.fail("Shopify must not be contacted"));
+  const request = new Request("https://shoppocketretro.com/api/products");
+  const wrongShop = await getProducts({ request, env: {...env, SHOPIFY_STORE_DOMAIN:"pocket-retro-preview.myshopify.com"} });
+  assert.equal((await wrongShop.json()).status, "unconfigured");
+  const wrongMapping = await getProducts({request, env:{
+    ...env, SHOPIFY_STORE_DOMAIN:"3hny9f-0h.myshopify.com",
+    SHOPIFY_PRODUCT_IDS:JSON.stringify({standard:productId(15609985859804),dual:productId(15609985794268)}),
+  }});
+  assert.equal(wrongMapping.status, 503);
+  assert.equal(fetch.mock.callCount(),0);
+});
+
+test("production checkout rechecks the live catalogue and rejects another store's URL", async t => {
+  const production = "https://shoppocketretro.com";
+  const store = "3hny9f-0h.myshopify.com";
+  const standard = productId(16001732542709);
+  const dual = productId(16001732673781);
+  const active = {...env,SHOPIFY_STORE_DOMAIN:store, SHOPIFY_PURCHASING_ENABLED:"true",
+    SHOPIFY_CHECKOUT_HOST:"pocket-retro-preview.myshopify.com",
+    SHOPIFY_PRODUCT_IDS:JSON.stringify({standard,dual})};
+  let cart = cartFixture({url:"https://pocket-retro-preview.myshopify.com/checkouts/test"});
+  let variant = item;
+  const fetch = t.mock.method(globalThis,"fetch", async (url,options) => {
+    assert.equal(new URL(url).hostname,store);
+    const {query} = JSON.parse(options.body);
+    return Response.json({data:query.includes("PocketRetroCatalogue") ?
+      {nodes:[{id:standard,variants:{nodes:[variant]}}]} : {cart}});
+  });
+  const send = () => postCart({request:new Request(production+"/api/cart",{
+    method:"POST",headers:{origin:production,"content-type":"application/json",cookie},
+    body:JSON.stringify({action:"checkout"}),
+  }),env:active});
+  assert.equal((await send()).status,503);
+  cart = cartFixture({url:"https://"+store+"/checkouts/test"});
+  variant = {...item,availableForSale:false};
+  assert.equal((await send()).status,409);
+  variant = item;
+  const response = await send();
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).checkoutUrl,cart.checkoutUrl);
+  assert.equal(fetch.mock.callCount(),6);
+});

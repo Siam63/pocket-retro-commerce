@@ -1,5 +1,4 @@
 import { checkoutAttribution, metaAttribute, metaRequestConfig } from "../_meta.js";
-import { capiPreviewOrigin, capiPreviewShop, isCheckoutReviewPreview } from "../_meta-shopify-preview.js";
 import { shopifyStorefrontEnabled } from "../_commerce-mode.js";
 import { fail, json } from "../_lib.js";
 import { colours, editions, consoleImage, imageURL } from "../../public/catalogue.js";
@@ -132,27 +131,21 @@ function failure(error) {
 export function checkedURL(url, config, env) {
   try {
     const target = new URL(url);
-    const allowed = [config.domain, env.SHOPIFY_CHECKOUT_HOST?.trim().toLowerCase()];
+    const allowed = [config.domain];
+    if (!config.deployment) allowed.push(env.SHOPIFY_CHECKOUT_HOST?.trim().toLowerCase());
     if (target.protocol === "https:" && allowed.includes(target.host) && !target.username && !target.password)
       return target.href;
   } catch {}
   throw new CommerceError("Checkout is currently unavailable. Contact Pocket Retro for help.", 503);
 }
 
-function isolatedPreviewCart(env, request) {
-  if (new URL(request.url).origin !== capiPreviewOrigin && !isCheckoutReviewPreview(request, env)) return env;
-  if (env.SHOPIFY_STORE_DOMAIN?.trim().toLowerCase() !== capiPreviewShop)
-    throw new CommerceError("Preview cart requires the isolated Shopify test store.", 503);
-  return { ...env, SHOPIFY_CHECKOUT_HOST: capiPreviewShop };
-}
-
 export async function onRequestGet({ request, env }) {
   if (!shopifyStorefrontEnabled(env)) return fail("Shopify cart is unavailable.", 404);
   try {
-    env = isolatedPreviewCart(env, request);
-    const config = shopifyConfig(env);
+    const config = shopifyConfig(env, request);
+    if (!config) return fail("The shopping cart is currently unavailable.", 503);
     const id = cartId(request);
-    if (!config?.cartEnabled || !id) return reply(config, null);
+    if (!config.cartEnabled || !id) return reply(config, null);
     const { cart } = await storefront(config, request, cartQuery, { id });
     return reply(config, cart, { setCookie: !cart });
   } catch (error) {
@@ -167,8 +160,7 @@ export async function onRequestPost({ request, env }) {
         !/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || ""))
       return fail("Invalid cart request.", 403);
 
-    env = isolatedPreviewCart(env, request);
-    const config = shopifyConfig(env);
+    const config = shopifyConfig(env, request);
     if (!config?.cartEnabled) return fail("The shopping cart is currently unavailable.", 503);
 
     const body = await request.json().catch(() => null);
@@ -195,6 +187,12 @@ export async function onRequestPost({ request, env }) {
     if (action === "checkout") {
       if (!current.lines.length || current.lines.some(line => !line.available || line.total == null) || current.total == null)
         return reply(config, cart, { error: "Review unavailable items before continuing to checkout.", status: 409 });
+      if (config.deployment) {
+        const available = new Set((await catalogue(config, env, request))
+          .filter(product => product.available).map(product => product.id));
+        if (current.lines.some(line => !available.has(line.variantId)))
+          return reply(config, cart, { error: "Review unavailable items before continuing to checkout.", status: 409 });
+      }
       const checkoutUrl = checkedURL(cart.checkoutUrl, config, env);
       if (metaRequestConfig(env,request)) {
         try {

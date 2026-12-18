@@ -12,7 +12,7 @@ export function isCheckoutReviewPreview(request, env) {
 }
 
 export async function inspectCapiPreviewShop(request,env) {
-  const config=shopifyConfig(env);
+  const config=shopifyConfig(env,request);
   const summary={
     storeMatches:env.SHOPIFY_STORE_DOMAIN?.trim().toLowerCase()===capiPreviewShop,
     privateTokenConfigured:Boolean(env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN?.trim()),
