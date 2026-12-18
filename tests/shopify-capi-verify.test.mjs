@@ -65,21 +65,22 @@ test("protected storefront preflight refuses mismatched store domains before fet
 });
 
 test("protected storefront preflight verifies authentication and reports only mapped visible counts",async t=>{
-  const productId="gid://shopify/Product/123";
+  const productId="gid://shopify/Product/15609985859804";
+  const dualId="gid://shopify/Product/15609985794268";
   const empty=()=>({status:"draft",id:productId,variants:{nodes:[]}});
   const fetch=t.mock.method(globalThis,"fetch",async(url,options)=>{
     assert.equal(new URL(url).hostname,shop);
     assert.equal(options.headers["Shopify-Storefront-Private-Token"],token);
     const body=JSON.parse(options.body);
     if(body.query.includes("PocketRetroShop")) return Response.json({data:{shop:{name:"Preview"}}});
-    assert.deepEqual(body.variables.ids,[productId]);
+    assert.deepEqual(body.variables.ids,[productId,dualId]);
     return Response.json({data:{nodes:[empty()]}});
   });
   const result=await inspectCapiPreviewShop(new Request(target),{SHOPIFY_STORE_DOMAIN:shop,
-    SHOPIFY_STOREFRONT_PRIVATE_TOKEN:token,SHOPIFY_PRODUCT_IDS:JSON.stringify({standard:productId})});
+    SHOPIFY_STOREFRONT_PRIVATE_TOKEN:token,SHOPIFY_PRODUCT_IDS:JSON.stringify({standard:productId,dual:dualId})});
   assert.equal(fetch.mock.callCount(),2);
   assert.equal(result.status,"no_published_mapped_products");
-  assert.deepEqual(result.mappings,[{key:"standard",visible:0}]);
+  assert.deepEqual(result.mappings,[{key:"standard",visible:0},{key:"dual",visible:0}]);
   assert.doesNotMatch(JSON.stringify(result),/temporary-fixture|gid:/);
 });
 

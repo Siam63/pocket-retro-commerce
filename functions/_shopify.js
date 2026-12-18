@@ -22,13 +22,35 @@ export function logShopify(operation, category, details = {}) {
   }));
 }
 
-export function shopifyConfig(env) {
+const productionShop = {
+  domain: "3hny9f-0h.myshopify.com",
+  products: { standard: "gid://shopify/Product/16001732542709", dual: "gid://shopify/Product/16001732673781" },
+};
+const previewShop = {
+  domain: "pocket-retro-preview.myshopify.com",
+  products: { standard: "gid://shopify/Product/15609985859804", dual: "gid://shopify/Product/15609985794268" },
+};
+
+function deployedShop(request, env) {
+  if (!request) return null;
+  const { hostname } = new URL(request.url);
+  if (["shoppocketretro.com", "www.shoppocketretro.com", "pocket-retro-commerce.pages.dev"].includes(hostname))
+    return productionShop;
+  if (!hostname.endsWith(".pocket-retro-commerce.pages.dev")) return null;
+  // Pages supplies branch metadata for immutable deployment URLs.
+  return env.CF_PAGES_BRANCH === "main" ? productionShop : previewShop;
+}
+
+export function shopifyConfig(env, request) {
   const domain = typeof env.SHOPIFY_STORE_DOMAIN === "string" ? env.SHOPIFY_STORE_DOMAIN.trim().toLowerCase() : "";
   const token = typeof env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN === "string" ? env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN.trim() : "";
+  const deployment = deployedShop(request, env);
+  if (deployment && domain !== deployment.domain) return null;
   if (!/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(domain) || !token) return null;
   return {
     domain,
     token,
+    deployment,
     cartEnabled: env.SHOPIFY_CART_ENABLED === "true",
     purchasingEnabled: env.SHOPIFY_PURCHASING_ENABLED === "true",
   };
@@ -145,6 +167,8 @@ export async function catalogue(config, env, request) {
   let mappings;
   try {
     mappings = parseProductMappings(env.SHOPIFY_PRODUCT_IDS);
+    if (config.deployment && Object.entries(config.deployment.products).some(([edition, id]) => mappings[edition] !== id))
+      throw Error("Console mapping does not match the deployed store");
   } catch {
     logShopify("catalogue", "configuration", { setting: "SHOPIFY_PRODUCT_IDS" });
     throw new CommerceError("Shopify catalogue configuration is unavailable.", 503, "configuration");

@@ -3,8 +3,16 @@ import {catalogue,parseProductMappings,shopifyConfig,shopQuery,storefront} from 
 export const capiPreviewOrigin = "https://feature-meta-pixel-capi.pocket-retro-commerce.pages.dev";
 export const capiPreviewShop = "pocket-retro-preview.myshopify.com";
 
+// The fixed alias and Pages branch identity cover both review deployment URLs.
+export function isCheckoutReviewPreview(request, env) {
+  const url = new URL(request.url);
+  return url.hostname === "codex-shopify-cart-readine.pocket-retro-commerce.pages.dev" ||
+    (env.CF_PAGES_BRANCH === "codex/shopify-cart-readiness" &&
+      url.hostname.endsWith(".pocket-retro-commerce.pages.dev"));
+}
+
 export async function inspectCapiPreviewShop(request,env) {
-  const config=shopifyConfig(env);
+  const config=shopifyConfig(env,request);
   const summary={
     storeMatches:env.SHOPIFY_STORE_DOMAIN?.trim().toLowerCase()===capiPreviewShop,
     privateTokenConfigured:Boolean(env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN?.trim()),

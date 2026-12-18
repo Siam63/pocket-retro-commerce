@@ -8,6 +8,7 @@ let current = 'dual';
 let colour = editions[current].colours[0];
 let catalogue = { products: [], status: 'loading', cartEnabled: false };
 let addToCart;
+let submitting = false;
 
 export function installEditionShop(add) {
   addToCart = add;
@@ -44,7 +45,8 @@ export function installEditionShop(add) {
         <label class="pr-ed-bundle" hidden><input id="pr-ed-bundle" type="checkbox">
           <span><b>Add carrying case + 2 screen protectors</b><small id="pr-ed-bundle-price"></small></span>
         </label>
-        <div class="pr-ed-buy"><strong id="pr-ed-price">—</strong><button class="primary" id="pr-ed-add" type="button" disabled>Add to cart</button></div>
+        <div class="pr-ed-buy"><strong id="pr-ed-price">—</strong><button class="primary" id="pr-ed-add" type="button" disabled>Add to Cart</button>
+        <button class="primary" id="pr-ed-now" type="button" hidden disabled>Buy Now</button></div>
         ${restockNotify}<p id="pr-ed-message" role="status"></p>
       </div>
     </div>
@@ -62,15 +64,23 @@ export function installEditionShop(add) {
   section.querySelectorAll('[data-edition]').forEach(button => {
     button.addEventListener('click', () => selectEdition(button.dataset.edition));
   });
-  $('#pr-ed-add').addEventListener('click', async () => {
-    const product = selected();
-    if (!product || $('#pr-ed-add').disabled) return;
-    $('#pr-ed-add').disabled = true;
-    const bundle = $('#pr-ed-bundle').checked ? availableBundle() : undefined;
-    const result = await addToCart(product, bundle);
-    renderSelection();
-    if (result && selected()?.id === product.id) $('#pr-ed-message').textContent = result;
-  });
+  for (const [id, buyNow] of [['#pr-ed-add', false], ['#pr-ed-now', true]]) {
+    $(id).addEventListener('click', async () => {
+      const product = selected();
+      if (!product || submitting || $(id).disabled) return;
+      submitting = true;
+      $('#pr-ed-add').disabled = $('#pr-ed-now').disabled = true;
+      const bundle = $('#pr-ed-bundle').checked ? availableBundle() : undefined;
+      try {
+        const result = await addToCart(product, bundle, buyNow);
+        renderSelection();
+        if (result && selected()?.id === product.id) $('#pr-ed-message').textContent = result;
+      } finally {
+        submitting = false;
+        updatePurchaseButtons(selected());
+      }
+    });
+  }
   window.addEventListener('pr:select-colour', event => {
     const value = event.detail?.colour;
     if (!Object.hasOwn(colours, value)) return;
@@ -162,11 +172,18 @@ function renderSelection() {
   if (!bundle) option.checked = false;
   $('#pr-ed-bundle-price').textContent = bundle ? money(bundle.price_cents) : '';
   $('#pr-ed-price').textContent = money(product?.price_cents ?? edition.price);
-  $('#pr-ed-add').hidden = !catalogue.cartEnabled;
-  $('#pr-ed-add').disabled = !(product?.available && catalogue.cartEnabled);
+  updatePurchaseButtons(product);
   $('#pr-ed-message').textContent = catalogue.cartEnabled
     ? 'Shipping, discounts and final totals are confirmed at checkout.'
     : 'Purchasing is paused while we prepare Shopify checkout.';
+}
+
+function updatePurchaseButtons(product) {
+  const enabled = product?.available && catalogue.cartEnabled && !submitting;
+  $('#pr-ed-add').hidden = !catalogue.cartEnabled;
+  $('#pr-ed-add').disabled = !enabled;
+  $('#pr-ed-now').hidden = !(catalogue.cartEnabled && catalogue.purchasingEnabled);
+  $('#pr-ed-now').disabled = !(enabled && catalogue.purchasingEnabled);
 }
 
 export function renderEditionShop(data) {

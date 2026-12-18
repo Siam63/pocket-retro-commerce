@@ -355,8 +355,14 @@ test("an unsupported console already in a cart cannot have its quantity increase
   const mocked = t.mock.method(globalThis, "fetch", async () => Response.json({data:{cart:cartFixture({variant:orange})}}));
   const response = await postCart({request:browserRequest("update",{lineId,quantity:2,expectedQuantity:1}),env});
   assert.equal(response.status,409);
-  assert.match((await response.json()).error,/does not support/);
-  assert.equal(mocked.mock.callCount(),1);
+  const result = await response.json();
+  assert.match(result.error,/does not support/);
+  assert.equal(result.cart.lines[0].available,false);
+  const checkout = await postCart({request:browserRequest("checkout"),
+    env:{...env,SHOPIFY_PURCHASING_ENABLED:"true"}});
+  assert.equal(checkout.status,409);
+  assert.equal((await checkout.json()).checkoutUrl,undefined);
+  assert.equal(mocked.mock.callCount(),2);
 });
 
 
@@ -390,4 +396,63 @@ test("the CAPI Preview cart refuses a non-test store before contacting Shopify",
   assert.equal(get.status, 503);
   assert.equal(post.status, 503);
   assert.equal(fetch.mock.callCount(), 0);
+});
+
+test("cart review Preview refuses a production Shopify target on either deployment URL", async t => {
+  const fetch = t.mock.method(globalThis, "fetch", () => assert.fail("Shopify must not be contacted"));
+  const urls = [
+    ["https://codex-shopify-cart-readine.pocket-retro-commerce.pages.dev/api/cart", {}],
+    ["https://fixture.pocket-retro-commerce.pages.dev/api/cart", { CF_PAGES_BRANCH: "codex/shopify-cart-readiness" }],
+  ];
+  for (const [url, deployment] of urls) {
+    const response = await getCart({ request: new Request(url), env: {
+      ...env, ...deployment, SHOPIFY_STORE_DOMAIN: "3hny9f-0h.myshopify.com",
+    } });
+    assert.equal(response.status, 503);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test("production storefront rejects test credentials and cross-store console IDs", async t => {
+  const fetch = t.mock.method(globalThis, "fetch", () => assert.fail("Shopify must not be contacted"));
+  const request = new Request("https://shoppocketretro.com/api/products");
+  const wrongShop = await getProducts({ request, env: {...env, SHOPIFY_STORE_DOMAIN:"pocket-retro-preview.myshopify.com"} });
+  assert.equal((await wrongShop.json()).status, "unconfigured");
+  const wrongMapping = await getProducts({request, env:{
+    ...env, SHOPIFY_STORE_DOMAIN:"3hny9f-0h.myshopify.com",
+    SHOPIFY_PRODUCT_IDS:JSON.stringify({standard:productId(15609985859804),dual:productId(15609985794268)}),
+  }});
+  assert.equal(wrongMapping.status, 503);
+  assert.equal(fetch.mock.callCount(),0);
+});
+
+test("production checkout rechecks the live catalogue and rejects another store's URL", async t => {
+  const production = "https://shoppocketretro.com";
+  const store = "3hny9f-0h.myshopify.com";
+  const standard = productId(16001732542709);
+  const dual = productId(16001732673781);
+  const active = {...env,SHOPIFY_STORE_DOMAIN:store, SHOPIFY_PURCHASING_ENABLED:"true",
+    SHOPIFY_CHECKOUT_HOST:"pocket-retro-preview.myshopify.com",
+    SHOPIFY_PRODUCT_IDS:JSON.stringify({standard,dual})};
+  let cart = cartFixture({url:"https://pocket-retro-preview.myshopify.com/checkouts/test"});
+  let variant = item;
+  const fetch = t.mock.method(globalThis,"fetch", async (url,options) => {
+    assert.equal(new URL(url).hostname,store);
+    const {query} = JSON.parse(options.body);
+    return Response.json({data:query.includes("PocketRetroCatalogue") ?
+      {nodes:[{id:standard,variants:{nodes:[variant]}}]} : {cart}});
+  });
+  const send = () => postCart({request:new Request(production+"/api/cart",{
+    method:"POST",headers:{origin:production,"content-type":"application/json",cookie},
+    body:JSON.stringify({action:"checkout"}),
+  }),env:active});
+  assert.equal((await send()).status,503);
+  cart = cartFixture({url:"https://"+store+"/checkouts/test"});
+  variant = {...item,availableForSale:false};
+  assert.equal((await send()).status,409);
+  variant = item;
+  const response = await send();
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).checkoutUrl,cart.checkoutUrl);
+  assert.equal(fetch.mock.callCount(),6);
 });

@@ -2,7 +2,7 @@ import { json } from "./_lib.js";
 import { catalogue, logShopify, probeShop, shopifyConfig } from "./_shopify.js";
 
 export async function onRequestGet({ env, request, waitUntil }) {
-  const config = shopifyConfig(env);
+  const config = shopifyConfig(env, request);
   if (!config) {
     logShopify("catalogue", "configuration", { setting: "store_domain_or_private_token" });
     return json({ products: [], status: "unconfigured", cartEnabled: false });
