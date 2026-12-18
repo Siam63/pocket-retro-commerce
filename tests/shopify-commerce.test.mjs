@@ -355,8 +355,14 @@ test("an unsupported console already in a cart cannot have its quantity increase
   const mocked = t.mock.method(globalThis, "fetch", async () => Response.json({data:{cart:cartFixture({variant:orange})}}));
   const response = await postCart({request:browserRequest("update",{lineId,quantity:2,expectedQuantity:1}),env});
   assert.equal(response.status,409);
-  assert.match((await response.json()).error,/does not support/);
-  assert.equal(mocked.mock.callCount(),1);
+  const result = await response.json();
+  assert.match(result.error,/does not support/);
+  assert.equal(result.cart.lines[0].available,false);
+  const checkout = await postCart({request:browserRequest("checkout"),
+    env:{...env,SHOPIFY_PURCHASING_ENABLED:"true"}});
+  assert.equal(checkout.status,409);
+  assert.equal((await checkout.json()).checkoutUrl,undefined);
+  assert.equal(mocked.mock.callCount(),2);
 });
 
 

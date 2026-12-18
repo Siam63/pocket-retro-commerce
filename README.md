@@ -14,6 +14,7 @@ Set the following independently for Cloudflare Pages Preview and Production. Use
 
 | Setting | Value |
 | --- | --- |
+| `SHOPIFY_STOREFRONT_ENABLED` | Defaults off. Routes public shopping pages to the Shopify storefront when set to the exact string `true`. |
 | `SHOPIFY_STORE_DOMAIN` | Production store is `3hny9f-0h.myshopify.com`. Use the corresponding test store for checkout acceptance. |
 | `SHOPIFY_STOREFRONT_PRIVATE_TOKEN` | **Pages runtime secret.** Keep the value out of Git, front-end bundles, analytics and logs. |
 | `SHOPIFY_PRODUCT_IDS` | JSON object mapping console edition keys to existing Shopify product GIDs and accessory keys to individual Shopify variant GIDs. See below. |
@@ -42,6 +43,32 @@ Use the existing Standard and Dual RAM products. The legacy `lite` mapping is ig
 Map existing accessory listings or approved equivalents using the keys `silicone-case`, `screen-protectors-2`, `sd-card-reader`, `tempered-glass-2pack`, `hard-shell-case-only`, `sd-tf-card-holder` and `bundle`. Unmapped or unpublished accessories remain browsable with purchasing disabled. The console selector can add the mapped case and protector set in the same Shopify cart mutation. Configure any bundle savings or product promotions in Shopify before advertising them.
 
 Products must be active and published to the storefront's Shopify sales channel before they can be purchased. Production publication, inventory changes and deployment require explicit approval.
+
+## Console cart review
+
+The browser uses only variant IDs found through the Storefront product mapping. The following Admin snapshot is for verification. Preview stores have different IDs. Active in Shopify Admin does not establish publication to the Headless channel or checkout availability.
+
+| Edition | Colour | Production Shopify variant | Admin price |
+| --- | --- | --- | --- |
+| Standard | Frost White | `gid://shopify/ProductVariant/68687043985653` | $55.00 CAD |
+| Standard | Amethyst Purple | `gid://shopify/ProductVariant/68687044018421` | $55.00 CAD |
+| Standard | Vanta Black | `gid://shopify/ProductVariant/68687044051189` | $55.00 CAD |
+| Dual RAM | Sapphire Blue | `gid://shopify/ProductVariant/68687044247797` | $65.00 CAD |
+| Dual RAM | Emerald Green | `gid://shopify/ProductVariant/68687044280565` | $65.00 CAD |
+| Dual RAM | Frost White | `gid://shopify/ProductVariant/68687044313333` | $65.00 CAD |
+| Dual RAM | Amethyst Purple | `gid://shopify/ProductVariant/68687044346101` | $65.00 CAD |
+| Dual RAM | Vanta Black | `gid://shopify/ProductVariant/68687044378869` | $65.00 CAD |
+| Dual RAM | Volcanic Red | `gid://shopify/ProductVariant/68687044411637` | $65.00 CAD |
+| Dual RAM | Lake Blue | `gid://shopify/ProductVariant/68687044444405` | $65.00 CAD |
+| Dual RAM | Sunburst Yellow | `gid://shopify/ProductVariant/68701327458549` | $65.00 CAD |
+| Dual RAM | Rose Pink | `gid://shopify/ProductVariant/68701327491317` | $65.00 CAD |
+| Dual RAM | Solar Orange | `gid://shopify/ProductVariant/68701327524085` | $65.00 CAD |
+| Dual RAM | Pure White | `gid://shopify/ProductVariant/68701327556853` | $65.00 CAD |
+| Dual RAM | Transparent Red | `gid://shopify/ProductVariant/68701327589621` | $65.00 CAD |
+
+Keep Shopify CAD prices at $55.00 and $65.00 through December 25, 2026. Apply the planned $60.00 and $75.00 prices in Shopify only after the holiday and separate approval. The storefront uses Shopify prices for purchasable products and Shopify calculates final totals. The legacy D1 holiday code has its own window and is not the scheduler for Shopify prices.
+
+Add to Cart opens the existing cart. Buy Now adds the selected item and any selected bundle to the current cart, then uses the same hosted checkout flow. Existing items remain in the cart. Shopify warnings interrupt the handoff so customers can review adjustments. The cart cookie and existing D1 attribution schema are reused, so this change needs no D1 migration. Enable the cart and purchasing flags for checkout acceptance only on an isolated test store with a test gateway and supplier automation disabled.
 
 ## Acceptance and cutover
 

@@ -2,7 +2,7 @@ import { trackMeta } from "../meta-tracking.js";
 import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
 import { accessories, editions, imageURL, money } from '../catalogue.js?v=two-editions-1';
 import { consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=two-editions-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=meta-tracking-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=cart-buy-now-1';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=two-editions-1';
 import { installPages } from './pages.js?v=two-editions-1';
 
@@ -31,6 +31,16 @@ function button(text, action) {
   node.type = 'button';
   node.addEventListener('click', action);
   return node;
+}
+
+function productActions(product) {
+  const add = button('Add to Cart', () => addToCart(product));
+  add.className = 'primary';
+  add.disabled = !(product?.available && catalogue.cartEnabled);
+  if (!catalogue.purchasingEnabled || add.disabled) return [add];
+  const buy = button('Buy Now', () => addToCart(product, undefined, true));
+  buy.className = 'primary';
+  return [add, buy];
 }
 
 function installFilters() {
@@ -69,11 +79,7 @@ function renderProducts() {
         product?.available ? 'Available' : product ? 'Sold out' :
           catalogue.status === 'loading' ? 'Checking availability…' : 'Currently unavailable');
       card.append(price, stock);
-      if (product?.available && catalogue.cartEnabled) {
-        const add = button('Add to cart', () => addToCart(product));
-        add.className = 'primary';
-        card.append(add);
-      }
+      if (product?.available && catalogue.cartEnabled) card.append(...productActions(product));
       return card;
     }));
     return;
@@ -88,10 +94,8 @@ function renderProducts() {
     const price = element('div', 'price', money(product?.price_cents));
     const stock = element('span', product?.available ? 'stock' : 'stock sold',
       product?.available ? 'Available' : product ? 'Sold out' : 'Currently unavailable');
-    const add = button('Add to cart', () => addToCart(product));
-    add.className = 'primary';
-    add.disabled = !(product?.available && catalogue.cartEnabled);
-    card.append(image, element('h3', '', title), element('p', '', description), price, stock, add);
+    card.append(image, element('h3', '', title), element('p', '', description), price, stock,
+      ...productActions(product));
     grid.append(card);
   }
 }
@@ -280,13 +284,14 @@ function renderCart() {
   }
 }
 
-async function requestCart(body) {
+async function requestCart(body, buyNow = false) {
   if (busy) return 'Please wait for the current cart update.';
   if (body && needsRefresh) return 'Refresh your cart before trying again.';
   busy = true;
   cartError = '';
   renderCart();
-  const perform = async () => {
+  let redirecting = false;
+  const perform = async body => {
     const response = await fetch('/api/cart', {
       ...(body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}),
       cache: 'no-store',
@@ -326,12 +331,25 @@ async function requestCart(body) {
           ...(value!=null && Number.isFinite(value) ? {value:Math.round(value)/100,currency:cart.currency} : {})});
       }
     }
-    if (data.checkoutUrl) location.assign(data.checkoutUrl);
+    if (data.checkoutUrl) {
+      location.assign(data.checkoutUrl);
+      redirecting = true;
+    }
     cartError = data.notice || '';
+    return data;
   };
   try {
-    if (navigator.locks) await navigator.locks.request('pocket-retro-shopify-cart', perform);
-    else await perform();
+    const run = async () => {
+      const result = await perform(body);
+      if (!buyNow) return;
+      if (result.notice || !purchasingEnabled) {
+        cartError ||= pauseMessage;
+        return;
+      }
+      await perform({ action: 'checkout' });
+    };
+    if (navigator.locks) await navigator.locks.request('pocket-retro-shopify-cart', run);
+    else await run();
   } catch (error) {
     const connectionError = ['TypeError', 'TimeoutError', 'SyntaxError'].includes(error.name);
     if (connectionError) needsRefresh = true;
@@ -339,7 +357,7 @@ async function requestCart(body) {
       ? 'Unable to reach Shopify. Reopen your cart to refresh it before retrying.'
       : error.message;
   } finally {
-    busy = false;
+    busy = redirecting;
     renderCart();
   }
   return cartError;
@@ -349,11 +367,11 @@ function refreshCart() {
   return requestCart();
 }
 
-async function addToCart(product, bundle) {
-  if (!product?.available || !catalogue.cartEnabled) return 'This selection is currently unavailable.';
+async function addToCart(product, bundle, buyNow = false) {
+  if (!product?.available || !catalogue.cartEnabled || (buyNow && !catalogue.purchasingEnabled)) return 'This selection is currently unavailable.';
   // Open the cart before updating so warnings or connection failures are visible.
   if (!drawer.open) drawer.showModal();
-  return requestCart({ action: 'add', variantId: product.id, bundleId: bundle?.id });
+  return requestCart({ action: 'add', variantId: product.id, bundleId: bundle?.id }, buyNow);
 }
 
 function init() {
@@ -374,6 +392,11 @@ function init() {
   refreshCatalogue();
   refreshCart();
   window.addEventListener('focus', refreshCart);
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    busy = false;
+    refreshCart();
+  });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshCatalogue(); });
   window.setInterval(() => { if (!document.hidden) refreshCatalogue(); }, 90000);
 }
