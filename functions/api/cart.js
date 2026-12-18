@@ -1,5 +1,5 @@
 import { checkoutAttribution, metaAttribute, metaRequestConfig } from "../_meta.js";
-import { capiPreviewOrigin, capiPreviewShop } from "../_meta-shopify-preview.js";
+import { capiPreviewOrigin, capiPreviewShop, isCheckoutReviewPreview } from "../_meta-shopify-preview.js";
 import { shopifyStorefrontEnabled } from "../_commerce-mode.js";
 import { fail, json } from "../_lib.js";
 import { colours, editions, consoleImage, imageURL } from "../../public/catalogue.js";
@@ -139,8 +139,8 @@ export function checkedURL(url, config, env) {
   throw new CommerceError("Checkout is currently unavailable. Contact Pocket Retro for help.", 503);
 }
 
-function capiPreviewCart(env, request) {
-  if (new URL(request.url).origin !== capiPreviewOrigin) return env;
+function isolatedPreviewCart(env, request) {
+  if (new URL(request.url).origin !== capiPreviewOrigin && !isCheckoutReviewPreview(request, env)) return env;
   if (env.SHOPIFY_STORE_DOMAIN?.trim().toLowerCase() !== capiPreviewShop)
     throw new CommerceError("Preview cart requires the isolated Shopify test store.", 503);
   return { ...env, SHOPIFY_CHECKOUT_HOST: capiPreviewShop };
@@ -149,7 +149,7 @@ function capiPreviewCart(env, request) {
 export async function onRequestGet({ request, env }) {
   if (!shopifyStorefrontEnabled(env)) return fail("Shopify cart is unavailable.", 404);
   try {
-    env = capiPreviewCart(env, request);
+    env = isolatedPreviewCart(env, request);
     const config = shopifyConfig(env);
     const id = cartId(request);
     if (!config?.cartEnabled || !id) return reply(config, null);
@@ -167,7 +167,7 @@ export async function onRequestPost({ request, env }) {
         !/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || ""))
       return fail("Invalid cart request.", 403);
 
-    env = capiPreviewCart(env, request);
+    env = isolatedPreviewCart(env, request);
     const config = shopifyConfig(env);
     if (!config?.cartEnabled) return fail("The shopping cart is currently unavailable.", 503);
 

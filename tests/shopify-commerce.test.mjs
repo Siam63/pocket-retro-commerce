@@ -397,3 +397,18 @@ test("the CAPI Preview cart refuses a non-test store before contacting Shopify",
   assert.equal(post.status, 503);
   assert.equal(fetch.mock.callCount(), 0);
 });
+
+test("cart review Preview refuses a production Shopify target on either deployment URL", async t => {
+  const fetch = t.mock.method(globalThis, "fetch", () => assert.fail("Shopify must not be contacted"));
+  const urls = [
+    ["https://codex-shopify-cart-readine.pocket-retro-commerce.pages.dev/api/cart", {}],
+    ["https://fixture.pocket-retro-commerce.pages.dev/api/cart", { CF_PAGES_BRANCH: "codex/shopify-cart-readiness" }],
+  ];
+  for (const [url, deployment] of urls) {
+    const response = await getCart({ request: new Request(url), env: {
+      ...env, ...deployment, SHOPIFY_STORE_DOMAIN: "3hny9f-0h.myshopify.com",
+    } });
+    assert.equal(response.status, 503);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+});
