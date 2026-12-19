@@ -2,7 +2,7 @@ import { storefrontMetadata } from "./_storefront-seo.js";
 import { shopifyStorefrontEnabled } from "./_commerce-mode.js";
 
 const storefrontPages = new Set([
-  "/", "/index.html", "/consoles", "/accessories", "/gallery", "/checkout",
+  "/", "/index.html", "/consoles", "/accessories", "/gaming-bundles", "/gallery", "/checkout",
   "/compare-editions", "/reviews", "/faq", "/shipping-returns", "/contact", "/about"
 ]);
 

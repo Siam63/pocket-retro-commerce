@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { renderAccessoryCollection, renderGamingBundles } from '../public/bundle-collection.js';
+
+test('Operation 27 displays every planned price and disables purchases', () => {
+  const bundles = renderGamingBundles();
+  const accessories = renderAccessoryCollection();
+  for (const price of ['89.99', '99.99', '104.99'])
+    assert.ok(bundles.includes('$' + price + ' CAD'));
+  for (const price of ['10.00', '7.99'])
+    assert.equal(accessories.split('$' + price + ' CAD').length - 1, 2);
+  assert.match(bundles, /Best Value/);
+  assert.match(bundles, /Eligible for free Canadian standard shipping/);
+  assert.equal((bundles.match(/type="button" disabled>Coming Soon/g) || []).length, 3);
+  assert.equal((accessories.match(/type="button" disabled>Coming Soon/g) || []).length, 4);
+  assert.equal((accessories.match(/Photo coming soon/g) || []).length, 2);
+  assert.doesNotMatch(bundles + accessories, /<a |data-add|gid:\/\/|<form|\/checkout/);
+});
+
+test('both storefront shells expose the same Operation 27 sections', () => {
+  for (const path of ['public/index.html', 'public/shopify-stage/index.html']) {
+    const html = readFileSync(path, 'utf8');
+    assert.match(html, /href="\/gaming-bundles">Gaming Bundles/);
+    assert.match(html, /id="products"[\s\S]*?<\/section>\s*<section id="pr-bundle-collection"/);
+    assert.match(html, /id="pr-accessory-collection"/);
+  }
+});

@@ -1,8 +1,9 @@
+import { isComingSoonAccessory } from "../../public/bundle-collection.js";
 import { checkoutAttribution, metaAttribute, metaRequestConfig } from "../_meta.js";
 import { shopifyStorefrontEnabled } from "../_commerce-mode.js";
 import { fail, json } from "../_lib.js";
 import { colours, editions, consoleImage, imageURL } from "../../public/catalogue.js";
-import { cadCents, catalogue, CommerceError, shopifyConfig, storefront, variantIdPattern } from "../_shopify.js";
+import { cadCents, catalogue, CommerceError, parseProductMappings, shopifyConfig, storefront, variantIdPattern } from "../_shopify.js";
 
 const cookieName = "pr_shopify_cart";
 const limit = 50;
@@ -78,7 +79,7 @@ function cartLinePhoto(variant) {
   return { edition, colour, image: consoleImage(edition, colour, variant.image) };
 }
 
-function snapshot(cart) {
+function snapshot(cart, config) {
   if (!cart) return null;
   if (cart.lines.pageInfo.hasNextPage)
     throw new CommerceError("This cart exceeds the storefront line limit. Contact Pocket Retro for help.", 409);
@@ -97,7 +98,7 @@ function snapshot(cart) {
         id: line.id,
         variantId: variant.id,
         quantity: line.quantity,
-        available: !retired && (!photo.edition || Boolean(photo.colour)) && variant.availableForSale === true,
+        available: !config.heldVariants.has(variant.id) && !retired && (!photo.edition || Boolean(photo.colour)) && variant.availableForSale === true,
         ...(retired ? { retired: true } : {}),
         name: [variant.product.title, variant.title === "Default Title" ? "" : variant.title].filter(Boolean).join(" · "),
         ...photo,
@@ -109,7 +110,7 @@ function snapshot(cart) {
 
 function reply(config, cart, { checkoutUrl, notice, error, status = 200, setCookie = false } = {}) {
   const response = json({
-    cart: snapshot(cart),
+    cart: snapshot(cart, config),
     cartEnabled: Boolean(config?.cartEnabled),
     purchasingEnabled: Boolean(config?.cartEnabled && config.purchasingEnabled),
     checkoutUrl,
@@ -121,6 +122,19 @@ function reply(config, cart, { checkoutUrl, notice, error, status = 200, setCook
     response.headers.append("set-cookie", `${cookieName}=${cart ? encodeURIComponent(cart.id) : ""}; Path=/api/cart; Max-Age=${age}; Secure; HttpOnly; SameSite=Lax`);
   }
   return response;
+}
+
+function cartConfig(env, request) {
+  const config = shopifyConfig(env, request);
+  if (!config) return null;
+  try {
+    const mappings = parseProductMappings(env.SHOPIFY_PRODUCT_IDS);
+    const heldVariants = new Set(Object.entries(mappings)
+      .filter(([key]) => isComingSoonAccessory(key)).map(([, id]) => id));
+    return { ...config, heldVariants };
+  } catch {
+    throw new CommerceError("Shopify catalogue configuration is unavailable.", 503);
+  }
 }
 
 function failure(error) {
@@ -142,7 +156,7 @@ export function checkedURL(url, config, env) {
 export async function onRequestGet({ request, env }) {
   if (!shopifyStorefrontEnabled(env)) return fail("Shopify cart is unavailable.", 404);
   try {
-    const config = shopifyConfig(env, request);
+    const config = cartConfig(env, request);
     if (!config) return fail("The shopping cart is currently unavailable.", 503);
     const id = cartId(request);
     if (!config.cartEnabled || !id) return reply(config, null);
@@ -160,7 +174,7 @@ export async function onRequestPost({ request, env }) {
         !/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || ""))
       return fail("Invalid cart request.", 403);
 
-    const config = shopifyConfig(env, request);
+    const config = cartConfig(env, request);
     if (!config?.cartEnabled) return fail("The shopping cart is currently unavailable.", 503);
 
     const body = await request.json().catch(() => null);
@@ -183,7 +197,7 @@ export async function onRequestPost({ request, env }) {
       status: 409,
       setCookie: Boolean(id),
     });
-    const current = snapshot(cart);
+    const current = snapshot(cart, config);
     if (action === "checkout") {
       if (!current.lines.length || current.lines.some(line => !line.available || line.total == null) || current.total == null)
         return reply(config, cart, { error: "Review unavailable items before continuing to checkout.", status: 409 });

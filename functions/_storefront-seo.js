@@ -3,6 +3,7 @@ const pages = {
   "/": ["Pocket Retro | R36S Consoles and Accessories", "Explore the Pocket Retro R36S lineup, accessories and restock information."],
   "/consoles": ["R36S Standard and Dual RAM | Pocket Retro", "Compare both R36S editions, browse colours and ask about restock availability."],
   "/compare-editions": ["Compare Editions | Pocket Retro", "Compare Standard and Dual RAM console specifications and all 12 colours."],
+  "/gaming-bundles": ["Gaming Bundles | Pocket Retro", "Preview Protection, Ultimate and Enthusiast R36S Dual RAM bundles coming to Pocket Retro."],
   "/accessories": ["R36S Accessories | Pocket Retro", "Browse carrying cases, screen protectors and other Pocket Retro R36S accessories."],
   "/gallery": ["R36S Photo Gallery | Pocket Retro", "Browse R36S console colour references and lifestyle photography."],
   "/reviews": ["Customer Reviews | Pocket Retro", "Read Pocket Retro customer reviews and browse their photos."],

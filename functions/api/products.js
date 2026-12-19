@@ -1,3 +1,4 @@
+import { isComingSoonAccessory } from "../../public/bundle-collection.js";
 import { isRetiredLiteProduct, legacyConsoleVariant, supportsConsoleColour } from "../../public/catalogue.js";
 import { json, cleanExpired } from "../_lib.js";
 import { ensureHoliday2026, holidayMeta, holidayIsActive } from "../_holiday2026.js";
@@ -31,7 +32,7 @@ export async function onRequestGet(context) {
     "SELECT id,name,description,price_cents,stock,image,no_box,(SELECT list_cents FROM pr_manual_prices WHERE id=products.id) AS list_cents,(SELECT sale_cents FROM pr_manual_prices WHERE id=products.id) AS sale_cents FROM products WHERE active=1 ORDER BY sort_order",
   ).all();
   return json({ products: p.results.filter(row => {
-    if (isRetiredLiteProduct(row.id)) return false;
+    if (isRetiredLiteProduct(row.id) || isComingSoonAccessory(row.id)) return false;
     const variant = legacyConsoleVariant(row.id);
     return !variant || supportsConsoleColour(variant.edition, variant.colour);
   }).map(row=>({...row,...holidayMeta(row)})), holiday_sale_active: holidayIsActive() });

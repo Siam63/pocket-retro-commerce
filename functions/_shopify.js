@@ -1,3 +1,4 @@
+import { isComingSoonAccessory } from "../public/bundle-collection.js";
 import { accessories, colours, editions, imageURL, consoleImage } from "../public/catalogue.js";
 
 export const variantIdPattern = /^gid:\/\/shopify\/ProductVariant\/\d+$/;
@@ -199,6 +200,7 @@ export async function catalogue(config, env, request) {
         });
       }
     } else {
+      if (isComingSoonAccessory(key)) continue;
       const [name, description, image] = accessories[key];
       const price = cadCents(node.price);
       if (price == null) continue;
