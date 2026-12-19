@@ -85,9 +85,20 @@ export function renderAccessoryCollection() {
     </div>`;
 }
 
+export function scrollToGamingBundles() {
+  if (location.hash === '#pr-bundle-collection') {
+    requestAnimationFrame(() => {
+      const section = document.getElementById('pr-bundle-collection');
+      if (!section) return;
+      const headerHeight = document.querySelector('body > header')?.getBoundingClientRect().height ?? 0;
+      const pageOffset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      section.style.setProperty('--pr-bundle-scroll-offset', Math.max(0, headerHeight + 12 - pageOffset) + 'px');
+      section.scrollIntoView({ behavior: 'instant' });
+    });
+  }
+}
+
 if (typeof document !== 'undefined') {
-  const bundles = document.getElementById('pr-bundle-collection');
   const accessories = document.getElementById('pr-accessory-collection');
-  if (bundles) bundles.innerHTML = renderGamingBundles();
   if (accessories) accessories.innerHTML = renderAccessoryCollection();
 }

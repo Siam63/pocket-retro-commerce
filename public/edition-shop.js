@@ -1,3 +1,4 @@
+import { renderGamingBundles, scrollToGamingBundles } from './bundle-collection.js?v=bundle-placement-1';
 import { renderEditionRating } from './edition-rating.js?v=edition-details-1';
 import { restockNotify, updateRestockNotify } from './restock-notify.js?v=2';
 import { showProductPhoto } from './product-photo.js?v=two-editions-1';
@@ -48,6 +49,7 @@ import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDis
         <p id="pr-ed-message" role="status">Online ordering is temporarily paused.</p></div>
       </div>
       <p class="pr-ed-disclaimer pr-ed-exterior-reference">${exteriorReferenceDisclaimer}</p>
+      <section id="pr-bundle-collection" aria-labelledby="pr-bundle-collection-title">${renderGamingBundles()}</section>
       <div class="pr-ed-feature pr-dual-explainer" id="pr-ed-dual-feature" hidden>
         <div class="pr-dual-explainer__head"><span>UNDER THE SHELL</span><h3>What does Dual RAM mean?</h3><p>This edition uses two RAM chips on its circuit board. Here is the board layout shown in your hardware reference.</p></div>
         <div class="pr-dual-explainer__grid">
@@ -57,6 +59,7 @@ import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDis
         <p class="pr-dual-explainer__note">Dual RAM describes the two RAM chips fitted to the motherboard, not two removable memory-card slots. Confirm the exact supplied hardware on arrival.</p>
       </div>`;
     $('#shop .sectionhead').before(section);
+    scrollToGamingBundles();
     section.querySelectorAll('[data-edition]').forEach(button => {
       button.addEventListener('click', () => choose(button.dataset.edition,state.colour));
     });
