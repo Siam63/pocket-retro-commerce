@@ -162,3 +162,19 @@ Until supplier inventory, checkout and fulfillment are verified, the default leg
 See [Meta tracking setup](META-TRACKING.md) for consent, Cloudflare D1 migrations,
 shop-paid webhook verification, test mode and operations. Measurement stays
 disabled until configured and explicitly enabled.
+
+## Bundle collection preview
+
+[The bundle catalogue](public/bundle-collection.js) defines provisional prices,
+availability, component quantities, shipping copy, and separate colour slots
+for Player Two. The component keys are planning SKU references. Before launch,
+resolve accessory SKUs and each console slot to a published Shopify variant,
+then validate inventory and shipping for both local fulfillment and
+supplier-direct orders. The Essential link uses the existing Dual RAM
+selector. Its holiday line is display-only and leaves Shopify and legacy
+pricing rules alone.
+
+The current email form subscribes shoppers to restock notices for specific
+console variants. Bundle-specific Notify Me requires its own interest
+subscription type, consent and opt-out handling, and launch dispatch so a
+console restock cannot notify a bundle subscriber.
