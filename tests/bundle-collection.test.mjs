@@ -22,7 +22,7 @@ test('both storefronts link to the single bundle section above the Dual RAM info
   for (const directory of ['public', 'public/shopify-stage']) {
     const html = readFileSync(directory + '/index.html', 'utf8');
     const editionShop = readFileSync(directory + '/edition-shop.js', 'utf8');
-    assert.match(html, /href="\/gaming-bundles\?edition=dual#pr-bundle-collection">Gaming Bundles/);
+    assert.match(html, /href="\/gaming-bundles\?edition=dual#pr-bundle-collection">Bundles/);
     assert.doesNotMatch(html, /id="pr-bundle-collection"/);
     assert.match(editionShop, /id="pr-bundle-collection"[^>]*>[^<]*<\/section>\s*<div[^>]+id="pr-ed-dual-feature"/);
     assert.match(html, /id="pr-accessory-collection"/);

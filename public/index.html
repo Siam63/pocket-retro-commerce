@@ -23,7 +23,7 @@
     <link href="/style.css" rel="stylesheet">
         <script defer src="/store.js"></script>
   <link rel="stylesheet" href="/experience.css?v=3">
-  <script src="/experience.js?v=1" defer></script>
+  <script src="/experience.js?v=responsive-nav-1" defer></script>
 
   <link rel="stylesheet" href="/showcase-gallery.css?v=2">
   <link rel="stylesheet" href="/bundle-offer.css?v=4">
@@ -44,8 +44,7 @@
   <script type="module" src="/holiday-shop.js?v=operation-27"></script>
   <link rel="stylesheet" href="/faq.css?v=2">
   <script defer src="/faq.js?v=two-editions-1"></script>
-  <script type="module" src="/pages.js?v=bundle-placement-1"></script>
-  <script src="/nav-cleanup.js?v=1" defer></script>
+  <script type="module" src="/pages.js?v=responsive-nav-1"></script>
   <link rel="stylesheet" href="/storefront-polish.css?v=2">
   <script defer src="/storefront-polish.js?v=meta-tracking-1"></script>
   <style>#products [data-add],#pr-ed-add,#pr-config-add,#pr-bundle-add,#pr-cart-open,#pr-cart-layer,#checkout > div:not(.pr-restock-inquiry),#checkout #orderForm,#pr-ed-bundle,#pr-ed-bundle + span,.pr-ed-bundle,header nav a[href="/checkout"],header nav a[href="#checkout"]{display:none!important}.pr-restock-inquiry{padding:1.25rem;margin:1rem auto;max-width:1120px;text-align:center;border:1px solid #557ba6;border-radius:14px;background:linear-gradient(120deg,#142c49,#10233a)}.pr-restock-inquiry a{display:inline-block;margin:.5rem}.pr-restock-inquiry p{margin:.5rem auto;text-align:center}.pr-restock-banner{display:grid;justify-items:center;gap:.8rem;margin-inline:auto}.pr-restock-banner p{margin:0;width:100%;max-width:none;text-wrap:balance}.pr-restock-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.65rem 1rem}.pr-restock-actions a{margin:0;min-height:44px;display:inline-flex;justify-content:center;align-items:center}@media(max-width:460px){.pr-restock-actions{flex-direction:column}.pr-restock-banner{padding:1rem .75rem}}</style>
@@ -58,9 +57,10 @@
   <script type="module" src="/stock-live.js?v=two-editions-1"></script>
   <link rel="stylesheet" href="/meta-tracking.css">
   <script type="module" src="/meta-tracking.js"></script>
+  <link rel="stylesheet" href="/storefront-navigation.css?v=1">
 </head>
 <body>
-<header>
+<header class="pr-site-header">
     <a class="brand brand-logo" href="/" aria-label="Pocket Retro Home">
         <img
                 src="/images/pocket-retro-logo.png"
@@ -70,10 +70,10 @@
         />
     </a>
 
-    <nav>
+    <nav id="pr-main-nav" aria-label="Main navigation">
         <a href="#shop">Consoles</a>
-        <a href="/gaming-bundles?edition=dual#pr-bundle-collection">Gaming Bundles</a>
-        <a href="/compare-editions">Compare Editions</a>
+        <a href="/gaming-bundles?edition=dual#pr-bundle-collection">Bundles</a>
+        <a href="/compare-editions">Compare</a>
         <a href="#checkout">Checkout</a>
         <a href="#reviews">Reviews</a>
         <a href="/admin.html">Admin</a>

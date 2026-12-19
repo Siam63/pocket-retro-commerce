@@ -4,7 +4,7 @@ import { editions, imageURL, money } from '../catalogue.js?v=two-editions-1';
 import { consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=two-editions-1';
 import { installEditionShop, renderEditionShop } from './edition-shop.js?v=bundle-placement-1';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=two-editions-1';
-import { installPages } from './pages.js?v=bundle-placement-1';
+import { installPages } from './pages.js?v=responsive-nav-1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 function element(tag, className, text) {
