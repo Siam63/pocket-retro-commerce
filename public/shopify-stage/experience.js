@@ -9,23 +9,6 @@
     if (text !== undefined) el.textContent = text;
     return el;
   };
-  function installMenu() {
-    const header = $('body > header') || $('header');
-    const nav = $('nav', header || document);
-    if (!header || !nav || $('.pr-menu-toggle', header)) return;
-    nav.id ||= 'pr-main-nav';
-    const button=make('button','pr-menu-toggle');button.type='button';button.setAttribute('aria-label','Open navigation menu');
-    button.setAttribute('aria-controls',nav.id);button.setAttribute('aria-expanded','false');
-    button.innerHTML='<span></span><span></span><span></span>';
-    header.insertBefore(button,nav);
-    const close=()=>{nav.classList.remove('pr-nav-open');button.setAttribute('aria-expanded','false');button.setAttribute('aria-label','Open navigation menu');document.body.classList.remove('pr-menu-open')};
-    button.addEventListener('click',()=>{const open=!nav.classList.contains('pr-nav-open');nav.classList.toggle('pr-nav-open',open);button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');document.body.classList.toggle('pr-menu-open',open)});
-    nav.addEventListener('click',e=>{if(e.target.closest('a'))close()});
-    window.addEventListener('pr:route',close);
-    document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-    document.addEventListener('click',e=>{if(!header.contains(e.target))close()});
-    window.matchMedia('(min-width: 761px)').addEventListener('change',event=>{if(event.matches)close()});
-  }
   function installHero(){
     const hero=$('main .hero');if(!hero || $('.pr-hero-copy',hero))return;
     const copy=make('div','pr-hero-copy');
@@ -61,7 +44,7 @@
   }
   function init(){
     ROOT.classList.add('pr-experience-ready');
-    installMenu();installHero();installHighlights();
+    installHero();installHighlights();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();

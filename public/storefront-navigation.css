@@ -1,0 +1,65 @@
+body > header.pr-site-header {
+  min-height: 82px;
+  padding: 7px clamp(14px, 3vw, 42px) !important;
+  gap: clamp(7px, 1.35vw, 20px);
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+}
+.pr-site-header > .brand { flex: 0 0 auto; }
+.pr-site-header .header-logo { width: auto; height: 66px; max-width: 130px; max-height: 100%; }
+.pr-site-header #pr-main-nav {
+  position: static;
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: clamp(2px, .6vw, 12px);
+  padding: 0 !important;
+}
+.pr-site-header #pr-main-nav a,
+.pr-site-header #pr-main-nav .pr-nav-more-toggle {
+  display: block;
+  padding: 9px clamp(6px, .7vw, 12px);
+  color: #d9e9fc;
+  font-size: clamp(.86rem, 1.1vw, .96rem);
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: nowrap;
+  scale: none;
+}
+.pr-nav-more { position: relative; flex: 0 0 auto; }
+.pr-site-header .pr-nav-more-toggle { border: 0; border-radius: 10px; background: transparent; cursor: pointer; }
+.pr-site-header .pr-nav-more-toggle:hover,
+.pr-site-header .pr-nav-more-toggle[aria-expanded="true"],
+.pr-site-header .pr-nav-more:has([aria-current="page"]) .pr-nav-more-toggle { color: #8dcaff; }
+.pr-nav-more-links {
+  position: absolute; z-index: 1; top: 100%; right: 0;
+  min-width: max-content; padding: 6px;
+  border: 1px solid #42628a; border-radius: 12px;
+  background: #101e33; box-shadow: 0 10px 28px #0005;
+}
+.pr-site-header #pr-main-nav .pr-nav-more-links a[href="/admin.html"] { display: block; }
+.pr-site-header > .pr-cart-open {
+  position: relative; inset: auto; transform: none; flex: 0 0 auto; margin: 0 6px 0 0;
+}
+.pr-site-header > .pr-menu-toggle { display: none; }
+
+@media (max-width: 900px) {
+  body > header.pr-site-header { min-height: 74px; }
+  .pr-site-header .header-logo { height: 58px; }
+  .pr-site-header > .brand { margin-right: auto; }
+  .pr-site-header > .pr-cart-open { order: 1; }
+  .pr-site-header > .pr-menu-toggle { display: flex; order: 2; }
+  .pr-site-header #pr-main-nav {
+    position: absolute; top: 100%; left: 0; right: 0;
+    display: none; flex-direction: column; align-items: stretch;
+    max-height: calc(100dvh - 80px); overflow-y: auto;
+    padding: 8px clamp(12px, 4vw, 24px) !important;
+    background: #101e33; border-bottom: 1px solid #42628a;
+  }
+  .pr-site-header #pr-main-nav.pr-nav-open { display: flex; }
+  .pr-site-header #pr-main-nav a,
+  .pr-site-header #pr-main-nav .pr-nav-more-toggle { min-height: 44px; padding: 11px 12px; font-size: .96rem; }
+  .pr-nav-more-links { position: static; border: 0; box-shadow: none; padding: 0 0 0 14px; }
+}
