@@ -1,6 +1,6 @@
 import { createContactPage } from "../contact-form.js?v=two-editions-1";
 
-const routes={ '/consoles':['shop','pr-edition-shop'], '/accessories':['shop'], '/gallery':['pr-gallery'], '/checkout':['checkout'], '/reviews':['reviews'], '/faq':['faq-page'], '/shipping-returns':['shipping'], '/contact':['contact-page'], '/about':['about-page'], '/compare-editions':['pr-compare-page']};
+const routes={ '/consoles':['shop','pr-edition-shop','pr-bundle-collection'], '/accessories':['shop'], '/gallery':['pr-gallery'], '/checkout':['checkout'], '/reviews':['reviews'], '/faq':['faq-page'], '/shipping-returns':['shipping'], '/contact':['contact-page'], '/about':['about-page'], '/compare-editions':['pr-compare-page']};
 const labels=['Consoles','Accessories','Gallery','Checkout','Reviews','FAQ','Shipping & Returns','Contact Us','About Us','Compare Editions'];
 const anchors={'#shop':'/consoles','#colours':'/consoles','#pr-edition-shop':'/consoles','#pr-gallery':'/gallery','#pr-bundle-offer':'/consoles','#checkout':'/checkout','#reviews':'/reviews','#shipping':'/shipping-returns','#referrals':'/shipping-returns'};
 export function installPages(){
