@@ -1,3 +1,4 @@
+import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=bundle-placement-1';
 import { renderEditionRating } from '../edition-rating.js?v=edition-details-1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
 import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
@@ -51,6 +52,7 @@ export function installEditionShop(add) {
       </div>
     </div>
       <p class="pr-ed-disclaimer pr-ed-exterior-reference">${exteriorReferenceDisclaimer}</p>
+      <section id="pr-bundle-collection" aria-labelledby="pr-bundle-collection-title">${renderGamingBundles()}</section>
       <div class="pr-ed-feature pr-dual-explainer" id="pr-ed-dual-feature" hidden>
         <div class="pr-dual-explainer__head"><span>UNDER THE SHELL</span><h3>What does Dual RAM mean?</h3><p>Dual RAM refers to two RAM chips on the circuit board. The example below shows where the chips sit on an R36S board.</p></div>
         <div class="pr-dual-explainer__grid">
@@ -61,6 +63,7 @@ export function installEditionShop(add) {
       </div>
     <p class="pr-ed-disclaimer">Storage capacity and any included game licences are pending verification.</p>`;
   $('#shop .sectionhead').before(section);
+  scrollToGamingBundles();
   section.querySelectorAll('[data-edition]').forEach(button => {
     button.addEventListener('click', () => selectEdition(button.dataset.edition));
   });

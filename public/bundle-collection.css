@@ -1,3 +1,8 @@
+html[data-pr-bundle-route] #shop > :not(#pr-edition-shop) { display: none; }
+#pr-bundle-collection {
+  margin-block: clamp(24px, 4vw, 44px);
+  scroll-margin-top: var(--pr-bundle-scroll-offset, 12px);
+}
 .pr-collection-heading { margin: 0 0 20px; }
 .pr-collection-heading > span { color: #a2dbff; font-size: .78rem; font-weight: 800; letter-spacing: .07em; }
 .pr-collection-heading h2 { margin: 4px 0 8px; font-size: clamp(1.6rem, 4vw, 2.4rem); }
