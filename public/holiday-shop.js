@@ -1,4 +1,4 @@
-import { editions, isRetiredLiteProduct, legacyConsoleVariant, supportsConsoleColour } from './catalogue.js?v=two-editions-1';
+import { editions, legacyConsoleVariant, supportsConsoleColour } from './catalogue.js?v=two-editions-1';
 import { consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.js?v=two-editions-1';
 
 /* Keep each supported edition and colour distinct when displaying legacy products. */
@@ -6,7 +6,6 @@ import { consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.
   'use strict';
   const money = cents => '$'+(Math.round(Number(cents||0))/100).toFixed(2);
   const safe = str => String(str??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const safeImage = str => typeof str === 'string' && /^\/(?!\/)[\w./%-]+$/.test(str) && !str.includes('..') ? str : '';
   function info(p,extra=0) {
     const original=p.original_price_cents;
     const noBox=Boolean(p?.no_box===true||Number(p?.no_box)===1);
@@ -30,10 +29,6 @@ import { consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.
       ${stock ? `<button class="primary" type="button" data-add="${safe(product.id)}">Add to Cart</button>` : ''}`);
     return card;
   }
-  function accessoryCard(p){
-    const stock=Number(p.stock)||0,sold=stock<=0;
-    return `<article class="product pr-holiday-card pr-accessory-card"><img src="${safe(safeImage(p.image))}" alt="${safe(p.name)}" loading="lazy"><h3>${safe(p.name)}</h3><p>${safe(p.description)}</p><div class="price">${priceHTML(p)}</div><span class="stock ${sold?'sold':''}">${sold?'SOLD OUT':stock+' AVAILABLE'}</span><button type="button" class="primary" data-add="${safe(p.id)}" ${sold?'disabled':''}>${sold?'SOLD OUT':'Add to Cart'}</button></article>`;
-  }
   function renderGroupedShop(){
     if(typeof products==='undefined'||!Array.isArray(products)||!document.getElementById('products'))return;
     const byCombination = new Map();
@@ -46,9 +41,6 @@ import { consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.
     const grid = document.getElementById('products');
     grid.replaceChildren(...consoleCatalogueCards((key, colour) =>
       productCard(key, colour, byCombination.get(key + ':' + colour))));
-    for (const product of products) {
-      if (!isRetiredLiteProduct(product.id) && !legacyConsoleVariant(product.id)) grid.insertAdjacentHTML('beforeend', accessoryCard(product));
-    }
     grid.querySelectorAll('[data-add]').forEach(button=>button.addEventListener('click',()=>{
       const p=products.find(x=>x.id===button.dataset.add);
       if(!p||typeof cart==='undefined'||typeof renderCart!=='function')return;

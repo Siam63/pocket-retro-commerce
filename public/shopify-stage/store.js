@@ -1,10 +1,10 @@
 import { trackMeta } from "../meta-tracking.js";
 import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
-import { accessories, editions, imageURL, money } from '../catalogue.js?v=two-editions-1';
+import { editions, imageURL, money } from '../catalogue.js?v=two-editions-1';
 import { consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=two-editions-1';
 import { installEditionShop, renderEditionShop } from './edition-shop.js?v=cart-buy-now-1';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=two-editions-1';
-import { installPages } from './pages.js?v=two-editions-1';
+import { installPages } from './pages.js?v=operation-27';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 function element(tag, className, text) {
@@ -21,7 +21,6 @@ let purchasingEnabled = false;
 let busy = false;
 let cartError = '';
 let needsRefresh = false;
-let filter = location.pathname.replace(/\/$/, '') === '/accessories' ? 'accessories' : 'consoles';
 let loadingCatalogue = false;
 let drawer;
 const pauseMessage = 'Checkout is paused while we prepare fulfillment and shipping.';
@@ -43,61 +42,25 @@ function productActions(product) {
   return [add, buy];
 }
 
-function installFilters() {
-  const tabs = element('div', 'pr-shop-filters');
-  tabs.setAttribute('role', 'group');
-  tabs.setAttribute('aria-label', 'Filter products');
-  tabs.innerHTML = `<button type="button" data-filter="consoles">Consoles</button>
-    <button type="button" data-filter="accessories">Accessories</button>`;
-  $('#pr-catalogue-editions').before(tabs);
-  tabs.addEventListener('click', event => {
-    const choice = event.target.closest('[data-filter]');
-    if (!choice) return;
-    filter = choice.dataset.filter;
-    renderProducts();
-  });
-}
-
 function renderProducts() {
   const grid = $('#products');
+  $('#shop').dataset.catalogueCategory = 'consoles';
   grid.replaceChildren();
-  const isAccessories = filter === 'accessories';
-  $('#shop').dataset.catalogueCategory = filter;
-  for (const tab of document.querySelectorAll('[data-filter]')) {
-    tab.setAttribute('aria-pressed', String(tab.dataset.filter === filter));
-  }
-  if (!isAccessories) {
-    const variants = new Map(catalogue.products.filter(product => product.edition)
-      .map(product => [product.edition + ':' + product.colour, product]));
-    grid.append(...consoleCatalogueCards((key, colour) => {
-      const product = variants.get(key + ':' + colour);
-      const card = consoleCatalogueCard(key, colour);
-      const photo = imageURL(product?.image);
-      if (photo) card.querySelector('img').src = photo;
-      const price = element('div', 'price', money(product?.price_cents ?? editions[key].price));
-      const stock = element('span', product?.available ? 'stock' : 'stock sold',
-        product?.available ? 'Available' : product ? 'Sold out' :
-          catalogue.status === 'loading' ? 'Checking availability…' : 'Currently unavailable');
-      card.append(price, stock);
-      if (product?.available && catalogue.cartEnabled) card.append(...productActions(product));
-      return card;
-    }));
-    return;
-  }
-  for (const [key, [title, description, photo]] of Object.entries(accessories)) {
-    const product = catalogue.products.find(item => item.accessory === key);
-    const card = element('article', 'product pr-holiday-card pr-accessory-card');
-    const image = element('img');
-    image.src = imageURL(product?.image) || '/images/' + photo;
-    image.alt = title;
-    image.loading = 'lazy';
-    const price = element('div', 'price', money(product?.price_cents));
+  const variants = new Map(catalogue.products.filter(product => product.edition)
+    .map(product => [product.edition + ':' + product.colour, product]));
+  grid.append(...consoleCatalogueCards((key, colour) => {
+    const product = variants.get(key + ':' + colour);
+    const card = consoleCatalogueCard(key, colour);
+    const photo = imageURL(product?.image);
+    if (photo) card.querySelector('img').src = photo;
+    const price = element('div', 'price', money(product?.price_cents ?? editions[key].price));
     const stock = element('span', product?.available ? 'stock' : 'stock sold',
-      product?.available ? 'Available' : product ? 'Sold out' : 'Currently unavailable');
-    card.append(image, element('h3', '', title), element('p', '', description), price, stock,
-      ...productActions(product));
-    grid.append(card);
-  }
+      product?.available ? 'Available' : product ? 'Sold out' :
+        catalogue.status === 'loading' ? 'Checking availability…' : 'Currently unavailable');
+    card.append(price, stock);
+    if (product?.available && catalogue.cartEnabled) card.append(...productActions(product));
+    return card;
+  }));
 }
 
 async function refreshCatalogue() {
@@ -377,14 +340,9 @@ async function addToCart(product, bundle, buyNow = false) {
 function init() {
   installEditionShop(addToCart);
   installGallery();
-  installFilters();
   installDrawer();
   installPages();
   const syncRoute = () => {
-    const route = location.pathname.replace(/\/$/, '');
-    if (route === '/accessories') filter = 'accessories';
-    if (route === '/consoles') filter = 'consoles';
-    renderProducts();
     if (location.pathname === '/checkout') refreshCart();
   };
   window.addEventListener('pr:route', syncRoute);

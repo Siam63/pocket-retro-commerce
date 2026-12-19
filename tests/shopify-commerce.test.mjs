@@ -456,3 +456,25 @@ test("production checkout rechecks the live catalogue and rejects another store'
   assert.equal((await response.json()).checkoutUrl,cart.checkoutUrl);
   assert.equal(fetch.mock.callCount(),6);
 });
+
+test("Coming Soon products cannot be added, increased, or checked out by direct requests", async t => {
+  const held = fixtureVariant(101, "Default Title", "10.00");
+  const active = {...env, SHOPIFY_PURCHASING_ENABLED:"true",
+    SHOPIFY_PRODUCT_IDS:JSON.stringify({standard:productId(2),dual:productId(3),"silicone-case":held.id})};
+  const fetch = t.mock.method(globalThis,"fetch",async (_url, options) => {
+    const {query} = JSON.parse(options.body);
+    assert.doesNotMatch(query,/mutation/);
+    return Response.json({data:query.includes("PocketRetroCatalogue") ?
+      {nodes:[catalogueNodes[1],catalogueNodes[2],held]} : {cart:cartFixture({variant:held})}});
+  });
+  const add = await postCart({request:browserRequest("add",{variantId:held.id}),env:active});
+  assert.equal(add.status,409);
+  const fake = await postCart({request:browserRequest("add",{variantId:"protection"}),env:active});
+  assert.equal(fake.status,400);
+  const update = await postCart({request:browserRequest("update",{lineId,quantity:2,expectedQuantity:1}),env:active});
+  assert.equal(update.status,409);
+  const checkout = await postCart({request:browserRequest("checkout"),env:active});
+  assert.equal(checkout.status,409);
+  assert.equal((await checkout.json()).checkoutUrl,undefined);
+  assert.equal(fetch.mock.callCount(),4);
+});
