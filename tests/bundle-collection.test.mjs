@@ -14,7 +14,16 @@ test('Operation 27 displays every planned price and disables purchases', () => {
   assert.match(bundles, /Eligible for free Canadian standard shipping/);
   assert.equal((bundles.match(/type="button" disabled>Coming Soon/g) || []).length, 3);
   assert.equal((accessories.match(/type="button" disabled>Coming Soon/g) || []).length, 4);
-  assert.equal((accessories.match(/Photo coming soon/g) || []).length, 2);
+  assert.doesNotMatch(accessories, /Photo coming soon/);
+  assert.equal((accessories.match(/<img src=/g) || []).length, 4);
+  for (const filename of ['r36s-tempered-glass-3pack.webp', 'usb-2-dual-card-reader.webp']) {
+    assert.ok(accessories.includes('src="/images/' + filename + '"'));
+    const image = readFileSync('public/images/' + filename);
+    assert.equal(image.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+  }
+  assert.match(accessories, /Console sold separately/);
+  assert.match(accessories, /Memory cards sold separately/);
   assert.doesNotMatch(bundles + accessories, /<a |data-add|gid:\/\/|<form|\/checkout/);
 });
 

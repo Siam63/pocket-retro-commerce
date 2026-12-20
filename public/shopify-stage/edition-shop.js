@@ -1,4 +1,4 @@
-import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=bundle-placement-1';
+import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=accessory-photos-1';
 import { renderEditionRating } from '../edition-rating.js?v=edition-details-1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
 import { showProductPhoto } from '../product-photo.js?v=two-editions-1';

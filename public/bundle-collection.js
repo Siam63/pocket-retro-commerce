@@ -11,10 +11,12 @@ export const accessoriesComingSoon = {
   },
   'tempered-glass-3pack': {
     name: 'R36S Tempered Glass Screen Protectors (3-Pack)', priceCents: 799,
-    shortName: 'Tempered glass screen protector 3-pack',
+    image: '/images/r36s-tempered-glass-3pack.webp', shortName: 'Tempered glass screen protector 3-pack',
+    photoNote: 'Console sold separately.',
   },
   'usb-dual-card-reader': {
     name: 'USB 2.0 Dual Card Reader', priceCents: 799, shortName: 'USB 2.0 dual card reader',
+    image: '/images/usb-2-dual-card-reader.webp', photoNote: 'Memory cards sold separately.',
   },
 };
 
@@ -80,6 +82,7 @@ export function renderAccessoryCollection() {
             : '<span class="pr-collection-placeholder">Photo coming soon</span>'}</div>
           <h3>${accessory.name}</h3>
           ${price(accessory.priceCents)}
+          ${accessory.photoNote ? `<p>${accessory.photoNote}</p>` : ''}
           ${comingSoon}
         </article>`).join('')}
     </div>`;
