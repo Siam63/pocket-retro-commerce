@@ -22,7 +22,9 @@ test('Operation 27 displays every planned price and disables purchases', () => {
     assert.equal(image.toString('ascii', 0, 4), 'RIFF');
     assert.equal(image.toString('ascii', 8, 12), 'WEBP');
   }
-  assert.match(accessories, /Console sold separately/);
+  assert.match(accessories, /Fits 3\.5″ screens\. Console sold separately\./);
+  assert.match(bundles, /3\.5-inch tempered glass screen protector 3-pack/);
+  assert.doesNotMatch(bundles + accessories, /Proposed retail price/);
   assert.match(accessories, /Memory cards sold separately/);
   assert.doesNotMatch(bundles + accessories, /<a |data-add|gid:\/\/|<form|\/checkout/);
 });

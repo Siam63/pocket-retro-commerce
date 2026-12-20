@@ -11,8 +11,8 @@ export const accessoriesComingSoon = {
   },
   'tempered-glass-3pack': {
     name: 'R36S Tempered Glass Screen Protectors (3-Pack)', priceCents: 799,
-    image: '/images/r36s-tempered-glass-3pack.webp', shortName: 'Tempered glass screen protector 3-pack',
-    photoNote: 'Console sold separately.',
+    image: '/images/r36s-tempered-glass-3pack.webp', shortName: '3.5-inch tempered glass screen protector 3-pack',
+    photoNote: 'Fits 3.5″ screens. Console sold separately.',
   },
   'usb-dual-card-reader': {
     name: 'USB 2.0 Dual Card Reader', priceCents: 799, shortName: 'USB 2.0 dual card reader',
@@ -40,7 +40,7 @@ export const gamingBundles = {
 const comingSoon = '<button class="pr-collection-action pr-collection-upcoming" type="button" disabled>Coming Soon</button>';
 
 function price(cents) {
-  return `<div class="pr-collection-price"><strong>${money(cents)}</strong><small>Proposed retail price</small></div>`;
+  return `<div class="pr-collection-price"><strong>${money(cents)}</strong></div>`;
 }
 
 export function renderGamingBundles() {
