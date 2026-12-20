@@ -1,5 +1,5 @@
 import { editions, legacyConsoleVariant, supportsConsoleColour } from './catalogue.js?v=two-editions-1';
-import { consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.js?v=two-editions-1';
+import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.js?v=unified-1';
 
 /* Keep each supported edition and colour distinct when displaying legacy products. */
 (() => {
@@ -41,6 +41,7 @@ import { consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.
     const grid = document.getElementById('products');
     grid.replaceChildren(...consoleCatalogueCards((key, colour) =>
       productCard(key, colour, byCombination.get(key + ':' + colour))));
+    appendAccessoryCards(grid);
     grid.querySelectorAll('[data-add]').forEach(button=>button.addEventListener('click',()=>{
       const p=products.find(x=>x.id===button.dataset.add);
       if(!p||typeof cart==='undefined'||typeof renderCart!=='function')return;

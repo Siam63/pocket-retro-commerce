@@ -1,10 +1,10 @@
 import { trackMeta } from "../meta-tracking.js";
 import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
 import { editions, imageURL, money } from '../catalogue.js?v=two-editions-1';
-import { consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=two-editions-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=accessory-details-1';
+import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=unified-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=unified-1';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=two-editions-1';
-import { installPages } from './pages.js?v=responsive-nav-1';
+import { installPages } from './pages.js?v=unified-1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 function element(tag, className, text) {
@@ -44,7 +44,6 @@ function productActions(product) {
 
 function renderProducts() {
   const grid = $('#products');
-  $('#shop').dataset.catalogueCategory = 'consoles';
   grid.replaceChildren();
   const variants = new Map(catalogue.products.filter(product => product.edition)
     .map(product => [product.edition + ':' + product.colour, product]));
@@ -61,6 +60,7 @@ function renderProducts() {
     if (product?.available && catalogue.cartEnabled) card.append(...productActions(product));
     return card;
   }));
+  appendAccessoryCards(grid);
 }
 
 async function refreshCatalogue() {

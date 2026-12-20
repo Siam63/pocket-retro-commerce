@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { renderAccessoryCollection, renderGamingBundles } from '../public/bundle-collection.js';
+import { renderAccessoryCards, renderGamingBundles } from '../public/bundle-collection.js';
 
 test('Operation 27 displays every planned price and disables purchases', () => {
   const bundles = renderGamingBundles();
-  const accessories = renderAccessoryCollection();
+  const accessories = renderAccessoryCards();
   for (const price of ['89.99', '99.99', '104.99'])
     assert.ok(bundles.includes('$' + price + ' CAD'));
   for (const price of ['10.00', '7.99'])
@@ -22,6 +22,7 @@ test('Operation 27 displays every planned price and disables purchases', () => {
     assert.equal(image.toString('ascii', 0, 4), 'RIFF');
     assert.equal(image.toString('ascii', 8, 12), 'WEBP');
   }
+  assert.match(accessories, /R36S 3\.5″ Tempered Glass Screen Protectors \(3-Pack\)/);
   assert.match(accessories, /Fits 3\.5″ screens\. Console sold separately\./);
   assert.match(bundles, /3\.5-inch tempered glass screen protector 3-pack/);
   assert.doesNotMatch(bundles + accessories, /Proposed retail price/);
@@ -36,6 +37,7 @@ test('both storefronts link to the single bundle section above the Dual RAM info
     assert.match(html, /href="\/gaming-bundles\?edition=dual#pr-bundle-collection">Bundles/);
     assert.doesNotMatch(html, /id="pr-bundle-collection"/);
     assert.match(editionShop, /id="pr-bundle-collection"[^>]*>[^<]*<\/section>\s*<div[^>]+id="pr-ed-dual-feature"/);
-    assert.match(html, /id="pr-accessory-collection"/);
+    assert.doesNotMatch(html, /id="pr-accessory-collection"|Browse R36S accessories and check Shopify availability/);
+    assert.match(html, /id="pr-catalogue-editions"/);
   }
 });

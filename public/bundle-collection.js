@@ -10,7 +10,7 @@ export const accessoriesComingSoon = {
     image: '/images/r36s-hard-shell-case.webp', shortName: 'Hard-shell carrying case',
   },
   'tempered-glass-3pack': {
-    name: 'R36S Tempered Glass Screen Protectors (3-Pack)', priceCents: 799,
+    name: 'R36S 3.5″ Tempered Glass Screen Protectors (3-Pack)', priceCents: 799,
     image: '/images/r36s-tempered-glass-3pack.webp', shortName: '3.5-inch tempered glass screen protector 3-pack',
     photoNote: 'Fits 3.5″ screens. Console sold separately.',
   },
@@ -71,21 +71,15 @@ export function renderGamingBundles() {
     </div>`;
 }
 
-export function renderAccessoryCollection() {
-  return `
-    <div class="pr-collection-heading"><h2 id="pr-accessory-collection-title">Accessories</h2></div>
-    <div class="pr-collection-grid">
-      ${Object.values(accessoriesComingSoon).map(accessory => `
-        <article class="pr-collection-card">
-          <div class="pr-collection-photo">${accessory.image
-            ? `<img src="${accessory.image}" alt="" loading="lazy" decoding="async">`
-            : '<span class="pr-collection-placeholder">Photo coming soon</span>'}</div>
-          <h3>${accessory.name}</h3>
-          ${price(accessory.priceCents)}
-          ${accessory.photoNote ? `<p>${accessory.photoNote}</p>` : ''}
-          ${comingSoon}
-        </article>`).join('')}
-    </div>`;
+export function renderAccessoryCards() {
+  return Object.values(accessoriesComingSoon).map(accessory => `
+    <article class="product pr-holiday-card pr-catalogue-accessory" data-catalogue-accessory>
+      <img src="${accessory.image}" alt="" loading="lazy" decoding="async">
+      <h3>${accessory.name}</h3>
+      <div class="price">${money(accessory.priceCents)}</div>
+      ${accessory.photoNote ? `<p>${accessory.photoNote}</p>` : ''}
+      ${comingSoon}
+    </article>`).join('');
 }
 
 export function scrollToGamingBundles() {
@@ -99,9 +93,4 @@ export function scrollToGamingBundles() {
       section.scrollIntoView({ behavior: 'instant' });
     });
   }
-}
-
-if (typeof document !== 'undefined') {
-  const accessories = document.getElementById('pr-accessory-collection');
-  if (accessories) accessories.innerHTML = renderAccessoryCollection();
 }

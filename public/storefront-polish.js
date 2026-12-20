@@ -16,7 +16,7 @@
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const imagePath = str => typeof str === 'string' && /^\/(?!\/)[\w./%-]+$/.test(str) && !str.includes('..') ? str : '';
   const device = p => p && /\bR36S\b/i.test(p.name || '') && !/(silicone|case|screen protector|card reader)/i.test(p.name || '');
-  const st = {filter:'consoles', search:'', drawer:false, lastCart:{}, actionUntil:0, lastAction:'', estimateSeq:0, timer:0, toastTimer:0, quote:null};
+  const st = {search:'', drawer:false, lastCart:{}, actionUntil:0, lastAction:'', estimateSeq:0, timer:0, toastTimer:0, quote:null};
   const currentProducts = () => (typeof products !== 'undefined' && Array.isArray(products)) ? products : [];
   const currentCart = () => (typeof cart !== 'undefined' && cart) ? cart : {};
   const lines = () => Object.entries(currentCart()).filter(([id, qty]) => Number(qty) > 0)
@@ -70,9 +70,7 @@
     else trigger?.focus();
   }
   function installFilters() {
-    const section=$('#shop');if(!section||$('#pr-shop-filters'))return;
-    const tabs=make('div','pr-shop-filters');tabs.id='pr-shop-filters';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Filter products');
-    tabs.innerHTML='<button type="button" data-pr-filter="consoles" aria-pressed="true">Consoles</button><button type="button" data-pr-filter="accessories" aria-pressed="false">Accessories</button>';
+    if ($('#pr-search-status')) return;
     const grid=$('#products');
     if(grid) {
       const label=make('label','pr-product-search','Search the catalogue');
@@ -91,19 +89,11 @@
       const status=make('p','pr-search-status');
       status.id='pr-search-status';
       status.setAttribute('role','status');
-      const editions=$('#pr-catalogue-editions');
-      editions.before(tabs);
       grid.before(label,status);
     }
     $('#pr-catalogue-editions').addEventListener('click',applyFilters);
-    tabs.addEventListener('click',e=>{
-      const button=e.target.closest('[data-pr-filter]');if(!button)return;
-      st.filter=button.dataset.prFilter;applyFilters();
-    });
   }
   function applyFilters() {
-    $('#shop').dataset.catalogueCategory=st.filter;
-    $$('#pr-shop-filters [data-pr-filter]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.prFilter===st.filter)));
     const words=st.search.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const cards=$$('#products .product');
     let visible=0;
@@ -111,15 +101,11 @@
       const id=card.dataset.variant||$('[data-add]',card)?.dataset.add;
       const p=currentProducts().find(x=>x.id===id);
       const searchable=String(card.querySelector('h3')?.textContent||p?.name||'').toLowerCase()+' '+String(p?.description||'').toLowerCase();
-      card.hidden=Boolean((card.dataset.consoleColour ? 'consoles' : p && device(p) ? 'consoles' : 'accessories')!==st.filter) || words.some(word=>!searchable.includes(word));
+      card.hidden=words.some(word=>!searchable.includes(word));
       if(!card.hidden && getComputedStyle(card).display!=='none')visible++;
     });
     const status=$('#pr-search-status');
     if(status)status.textContent=words.length && !visible && cards.length?'No products match your search in this category.':'';
-    const desc=$('#shop .sectionhead p');
-    if(desc)desc.textContent=st.filter==='accessories'
-      ?'Explore our accessories and see live availability.'
-      :'Find your favourite console and check current availability.';
   }
   function decorateProducts() {
     installFilters();
@@ -136,8 +122,6 @@
   function syncRoute() {
     const pathname=location.pathname.replace(/\/$/,'')||'/';
     document.documentElement.dataset.prActiveRoute=pathname==='/checkout'?'checkout':pathname==='/accessories'?'accessories':'other';
-    if(pathname==='/accessories')st.filter='accessories';
-    if(pathname==='/consoles')st.filter='consoles';
     applyFilters();
   }
   function setIntent(e) {

@@ -1,9 +1,11 @@
+import { accessoriesComingSoon, renderAccessoryCards } from './bundle-collection.js?v=unified-1';
 import { colours, editions, isBestSeller, localConsoleImage, money, publicEdition } from './catalogue.js?v=two-editions-1';
 
 const options = [
   ['standard', 'Standard'],
   ['dual', 'Dual RAM'],
   ['all', 'All Consoles'],
+  ['accessories', 'Accessories'],
 ];
 const price = cents => money(cents).replace(/\.00(?= CAD$)/, '');
 
@@ -57,16 +59,20 @@ export function consoleCatalogueCard(key, colour) {
   return card;
 }
 
+export function appendAccessoryCards(grid) {
+  grid.insertAdjacentHTML('beforeend', renderAccessoryCards());
+}
+
 const mount = document.getElementById('pr-catalogue-editions');
 const grid = document.getElementById('products');
 if (mount && grid) {
   const tabs = document.createElement('div');
   tabs.className = 'pr-catalogue-edition-tabs';
   tabs.setAttribute('role', 'group');
-  tabs.setAttribute('aria-label', 'Filter consoles by edition');
+  tabs.setAttribute('aria-label', 'Filter catalogue');
   tabs.innerHTML = options.map(([key, name]) => {
     const edition = editions[key];
-    const meta = edition ? price(edition.price) + ' | ' + edition.colours.length + ' colours' : 'All editions';
+    const meta = edition ? price(edition.price) + ' | ' + edition.colours.length + ' colours' : key === 'accessories' ? 'Cases, protection &amp; essentials' : 'All editions';
     return `<button type="button" data-catalogue-edition="${key}"><strong>${name}</strong><small>${meta}</small></button>`;
   }).join('');
 
@@ -78,16 +84,38 @@ if (mount && grid) {
     grid.dataset.editionFilter = key;
     results.textContent = edition
       ? edition.name + ' · ' + edition.colours.length + ' supported colours'
+      : key === 'accessories' ? 'Accessories · ' + Object.keys(accessoriesComingSoon).length + ' products'
       : 'All Consoles · ' + Object.values(editions).reduce((total, entry) => total + entry.colours.length, 0) + ' configurations';
     for (const button of tabs.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(button.dataset.catalogueEdition === key));
     }
   }
+  const valid = key => options.some(([option]) => option === key);
+  const accessoryAnchors = ['#pr-accessory-collection', '#pr-accessory-collection-title', '#accessories'];
+  function syncFromLocation() {
+    const params = new URLSearchParams(location.search);
+    const filter = params.get('filter');
+    const route = location.pathname.replace(/\/$/, '');
+    const oldAnchor = accessoryAnchors.includes(location.hash);
+    const edition = publicEdition(params.get('edition'));
+    select(valid(filter) ? filter : route === '/accessories' || oldAnchor ? 'accessories'
+      : valid(edition) ? edition : 'dual');
+    if (oldAnchor || (route === '/accessories' && !location.hash)) {
+      requestAnimationFrame(() => mount.scrollIntoView());
+    }
+  }
   tabs.addEventListener('click', event => {
-    const button = event.target.closest('[data-catalogue-edition]');
-    if (button) select(button.dataset.catalogueEdition);
+    const key = event.target.closest('[data-catalogue-edition]')?.dataset.catalogueEdition;
+    if (!valid(key) || key === grid.dataset.editionFilter) return;
+    const url = new URL(location.href);
+    url.searchParams.set('filter', key);
+    if (accessoryAnchors.includes(url.hash)) url.hash = mount.id;
+    history.pushState(null, '', url);
+    select(key);
   });
-  const requested = publicEdition(new URLSearchParams(location.search).get('edition'));
-  select(options.some(([key]) => key === requested) ? requested : 'dual');
   mount.append(tabs, results);
+  syncFromLocation();
+  for (const event of ['pr:route', 'popstate', 'hashchange']) {
+    window.addEventListener(event, syncFromLocation);
+  }
 }
