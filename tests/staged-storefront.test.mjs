@@ -156,3 +156,13 @@ test("catalogue release blocks new legacy orders in both modes without blocking 
     }
   }
 });
+
+test("both storefronts initialize and render the catalogue through the same versioned module", () => {
+  const readPublic = path => readFileSync(new URL("../public/" + path, import.meta.url), "utf8");
+  for (const [page, entry] of [["index.html", "holiday-shop.js"], ["shopify-stage/index.html", "shopify-stage/store.js"]]) {
+    const scriptURL = readPublic(page).match(/src="\/catalogue-filter\.js(\?[^"]+)"/)?.[1];
+    const importURL = readPublic(entry).match(/catalogue-filter\.js(\?[^'"]+)/)?.[1];
+    assert.ok(scriptURL);
+    assert.equal(importURL, scriptURL);
+  }
+});

@@ -1,3 +1,4 @@
+import { renderEditionRating } from './edition-rating.js?v=ratings-217';
 import { accessoriesComingSoon, renderAccessoryCards } from './bundle-collection.js?v=original-1';
 import { colours, editions, localConsoleImage } from './catalogue.js?v=ratings-217';
 
@@ -31,15 +32,10 @@ export function consoleCatalogueCard(key, colour) {
   link.append(image, title);
 
   const rating = document.createElement('div');
-  rating.className = 'pr-catalogue-rating';
-  const { score, count, unit = 'ratings' } = edition.rating;
+  rating.className = 'pr-ed-rating pr-catalogue-rating';
   rating.setAttribute('role', 'img');
-  rating.setAttribute('aria-label', score + ' out of 5 stars based on ' + count + ' ' + unit);
-  rating.innerHTML = '<span class="pr-catalogue-rating-stars" aria-hidden="true">★★★★★</span>';
-  const reviewCount = document.createElement('span');
-  reviewCount.textContent = '(' + count + ')';
-  rating.style.setProperty('--pr-rating-fill', (Number(score) * 20) + '%');
-  rating.append(reviewCount);
+  rating.innerHTML = '<span class="pr-ed-rating-stars" aria-hidden="true">★★★★★</span><span class="pr-ed-rating-count"></span>';
+  renderEditionRating(rating, edition.rating);
   card.append(link, rating);
   return card;
 }
