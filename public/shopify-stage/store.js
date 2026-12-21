@@ -1,7 +1,7 @@
 import { trackMeta } from "../meta-tracking.js?v=original-1";
 import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
 import { editions, imageURL, money } from '../catalogue.js?v=original-1';
-import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=accessory-order-1';
+import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=single-filter-1';
 import { installEditionShop, renderEditionShop } from './edition-shop.js?v=ratings-217';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=original-1';
 import { installPages } from './pages.js?v=founder-1';

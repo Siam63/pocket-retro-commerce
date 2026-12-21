@@ -157,12 +157,13 @@ test("catalogue release blocks new legacy orders in both modes without blocking 
   }
 });
 
-test("both storefronts initialize and render the catalogue through the same versioned module", () => {
+test("each storefront initializes catalogue controls only through its renderer", () => {
   const readPublic = path => readFileSync(new URL("../public/" + path, import.meta.url), "utf8");
   for (const [page, entry] of [["index.html", "holiday-shop.js"], ["shopify-stage/index.html", "shopify-stage/store.js"]]) {
-    const scriptURL = readPublic(page).match(/src="\/catalogue-filter\.js(\?[^"]+)"/)?.[1];
-    const importURL = readPublic(entry).match(/catalogue-filter\.js(\?[^'"]+)/)?.[1];
-    assert.ok(scriptURL);
-    assert.equal(importURL, scriptURL);
+    const html = readPublic(page);
+    assert.equal((html.match(/id="pr-catalogue-editions"/g) ?? []).length, 1);
+    assert.doesNotMatch(html, /src="[^"]*catalogue-filter\.js/);
+    assert.ok(html.includes('src="/' + entry + '?'));
+    assert.match(readPublic(entry), /from ['"][^'"]*catalogue-filter\.js\?v=[^'"]+/);
   }
 });

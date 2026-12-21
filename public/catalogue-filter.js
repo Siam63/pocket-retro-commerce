@@ -46,7 +46,7 @@ export function appendAccessoryCards(grid) {
 
 const mount = document.getElementById('pr-catalogue-editions');
 const grid = document.getElementById('products');
-if (mount && grid) {
+if (mount && grid && !mount.querySelector('.pr-catalogue-edition-tabs')) {
   const tabs = document.createElement('div');
   tabs.className = 'pr-catalogue-edition-tabs';
   tabs.setAttribute('role', 'group');
@@ -61,9 +61,11 @@ if (mount && grid) {
   results.setAttribute('aria-live', 'polite');
   function select(key) {
     grid.dataset.editionFilter = key;
-    results.textContent = key === 'accessories' ? 'Accessories · ' + Object.keys(accessoriesComingSoon).length + ' products'
-      : key === 'consoles' ? 'R36S Original · ' + editions.dual.colours.length + ' supported colours'
-      : 'Consoles & accessories';
+    const accessories = Object.keys(accessoriesComingSoon).length;
+    const consoles = editions.dual.colours.length;
+    results.textContent = key === 'accessories' ? 'Accessories · ' + accessories + ' products'
+      : key === 'consoles' ? 'R36S Original · ' + consoles + ' supported colours'
+      : 'Consoles & accessories · ' + (consoles + accessories) + ' products';
     for (const button of tabs.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(button.dataset.catalogueEdition === key));
     }
@@ -90,7 +92,7 @@ if (mount && grid) {
     history.pushState(null, '', url);
     select(key);
   });
-  mount.append(tabs, results);
+  mount.replaceChildren(tabs, results);
   syncFromLocation();
   for (const event of ['pr:route', 'popstate', 'hashchange']) {
     window.addEventListener(event, syncFromLocation);
