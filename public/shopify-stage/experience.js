@@ -14,9 +14,6 @@
     const copy=make('div','pr-hero-copy');
     while(hero.firstChild)copy.append(hero.firstChild);
     hero.append(copy);
-    const trust=make('div','pr-hero-trust');
-    trust.append(make('span','','Genuine R36S hardware'), make('span','pr-hero-colour-count','12 colours to choose from'));
-    copy.append(trust);
     const primary=$('a.primary',copy);
     if(primary && primary.getAttribute('href')==='#shop'){primary.setAttribute('href','#colours');primary.textContent='Explore the colours →';}
     const visual=make('div','pr-hero-visual');visual.setAttribute('aria-label','Featured R36S handheld console');
