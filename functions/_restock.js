@@ -5,7 +5,7 @@ export const unsubscribePage = "/restock-unsubscribe.html";
 
 export function restockProduct(edition, colour) {
   if (!Object.hasOwn(editions, edition) || !editions[edition].colours.includes(colour)) return null;
-  const skuEdition = edition === "standard" ? "STD" : edition.toUpperCase();
+  const skuEdition = edition.toUpperCase();
   const skuColour = colour === "transparent-red" ? "TRANSRED" : colour.replaceAll("-", "").toUpperCase();
   return { edition, colour, sku: `PR-R36S-${skuEdition}-${skuColour}`, price: editions[edition].price,
     label: `${editions[edition].name} · ${colours[colour][0]}` };

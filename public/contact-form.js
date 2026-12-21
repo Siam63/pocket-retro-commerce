@@ -1,4 +1,4 @@
-import { colours, editions, publicEdition } from "./catalogue.js?v=two-editions-1";
+import { colours, editions, publicEdition } from "./catalogue.js?v=original-1";
 
 export const restockInquiry = `
   <form class="pr-ed-inquiry-form" id="pr-ed-inquiry-form" action="/contact" method="get">
@@ -25,7 +25,7 @@ export function createContactPage() {
       <label>Email<input name="email" autocomplete="email" type="email" maxlength="180" required></label>
       <fieldset id="restock-preferences" hidden disabled>
         <legend>Your preferences</legend>
-        <label>Edition<select name="edition" required></select></label>
+        <input type="hidden" name="edition" value="dual">
         <label>Colour<select name="colour" required></select></label>
         <label>Preferred quantity<input name="quantity" type="number" min="1" max="20" step="1" value="1" required></label>
       </fieldset>
@@ -44,7 +44,6 @@ export function createContactPage() {
   const button = form.querySelector("button");
   const option = (name,value) => new Option(name,value);
 
-  edition.replaceChildren(option("Choose an edition",""),...Object.entries(editions).map(([key,value])=>option(value.name,key)));
   function updateColours(preferred = "") {
     const supported = editions[edition.value]?.colours || [];
     colour.replaceChildren(option("Choose a colour",""),...supported.map(key=>option(colours[key][0],key)));
@@ -68,7 +67,6 @@ export function createContactPage() {
   updateColours(query.get("colour") || "");
   updateKind();
   kind.onchange = updateKind;
-  edition.onchange = () => updateColours();
   form.onsubmit = async event => {
     event.preventDefault();
     if (button.disabled) return;

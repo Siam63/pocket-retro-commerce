@@ -175,7 +175,7 @@ test("consented Shopify checkout preserves unrelated cart attributes and writes 
     return Response.json({data:{cart:{id:cartId,checkoutUrl,attributes:[{key:"gift",value:"yes"}],totalQuantity:1,
       cost:{subtotalAmount:amount,totalAmount:amount},discountCodes:[],lines:{pageInfo:{hasNextPage:false},nodes:[{
         id:"fixture-line",quantity:1,cost:{totalAmount:amount},merchandise:{id:"gid://shopify/ProductVariant/123",
-          title:"Vanta Black",availableForSale:true,product:{title:"R36S Standard Edition"}},
+          title:"Vanta Black",availableForSale:true,product:{title:"R36S Dual RAM Edition"}},
       }]}}}});
   });
   const {onRequestPost}=await import("../functions/api/cart.js");

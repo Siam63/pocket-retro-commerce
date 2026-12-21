@@ -1,5 +1,5 @@
 import { isComingSoonAccessory } from "../../public/bundle-collection.js";
-import { isRetiredLiteProduct, legacyConsoleVariant, supportsConsoleColour } from "../../public/catalogue.js";
+import { colours, editions, isRetiredLiteProduct, legacyConsoleVariant, supportsConsoleColour } from "../../public/catalogue.js";
 import { json, cleanExpired } from "../_lib.js";
 import { ensureHoliday2026, holidayMeta, holidayIsActive } from "../_holiday2026.js";
 import { shopifyStorefrontEnabled } from "../_commerce-mode.js";
@@ -35,5 +35,9 @@ export async function onRequestGet(context) {
     if (isRetiredLiteProduct(row.id) || isComingSoonAccessory(row.id)) return false;
     const variant = legacyConsoleVariant(row.id);
     return !variant || supportsConsoleColour(variant.edition, variant.colour);
-  }).map(row=>({...row,...holidayMeta(row)})), holiday_sale_active: holidayIsActive() });
+  }).map(row => {
+    const console = legacyConsoleVariant(row.id);
+    const name = console ? editions.dual.name + " · " + colours[console.colour][0] : row.name;
+    return {...row,name,...holidayMeta(row)};
+  }), holiday_sale_active: holidayIsActive() });
 }

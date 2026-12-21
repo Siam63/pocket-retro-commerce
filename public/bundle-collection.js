@@ -1,4 +1,4 @@
-import { colours, localConsoleImage, localConsoleSources, money } from './catalogue.js?v=two-editions-1';
+import { colours, localConsoleImage, localConsoleSources, money } from './catalogue.js?v=original-1';
 
 export const accessoriesComingSoon = {
   'silicone-case': {
@@ -61,7 +61,7 @@ export function renderGamingBundles() {
             alt="${colours[bundle.colour][0]} R36S console" loading="lazy" decoding="async"></div>
           <h3>${bundle.name}</h3>
           ${price(bundle.priceCents)}
-          <ul><li>Genuine R36S Dual RAM Edition</li>
+          <ul><li>Genuine R36S Original</li>
             ${bundle.components.map(key => `<li>${accessoriesComingSoon[key].shortName}</li>`).join('')}
           </ul>
           ${bundle.shipping ? `<p class="pr-collection-offer">${bundle.shipping}</p>` : ''}

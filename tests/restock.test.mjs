@@ -48,28 +48,28 @@ function post(body, path="/api/restock/subscribe") {
   return new Request(source+path,{method:"POST",headers:{Origin:source,"Content-Type":"application/json"},body:JSON.stringify(body)});
 }
 
-test("the additive migration preserves existing contacts, and all 15 SKUs can collect explicit consent", async () => {
+test("the additive migration preserves existing contacts, and all 12 SKUs can collect explicit consent", async () => {
   const env=db();
   for(const product of restockProducts) {
     const response=await subscribe(post({...fixture,edition:product.edition,colour:product.colour}),env);
     assert.equal(response.status,200,product.sku);
   }
   const catalogue=readFileSync(new URL("../MONDAY-LAUNCH-CHECKLIST.md",import.meta.url),"utf8");
-  assert.equal(restockProducts.length,15);
-  assert.equal(new Set(restockProducts.map(product=>product.sku)).size,15);
+  assert.equal(restockProducts.length,12);
+  assert.equal(new Set(restockProducts.map(product=>product.sku)).size,12);
   for(const product of restockProducts) assert(catalogue.includes(product.sku));
   assert.equal(env.sqlite.prepare("SELECT count(*) n FROM contact_messages").get().n,1);
   const totals=await restockAggregate(env.DB);
   assert.equal(totals.customers,1);
-  assert.equal(totals.subscriptions,15);
-  assert.equal(totals.units,30);
+  assert.equal(totals.subscriptions,12);
+  assert.equal(totals.units,24);
   assert.equal(totals.potentialCents,restockProducts.reduce((sum,item)=>sum+item.price*2,0));
   assert(!JSON.stringify(totals).includes(fixture.email));
 });
 
 test("syntax, consent, variant, anti-abuse, same-origin and normalized duplicate protection", async () => {
   const env=db();
-  for(const data of [{email:"..@example.test"},{consent:false},{colour:"yellow"},{quantity:"2"},{quantity:21},
+  for(const data of [{email:"..@example.test"},{consent:false},{edition:"standard"},{edition:"lite"},{quantity:"2"},{quantity:21},
     {website:"bot"},{market:"ZZ"}]) assert.equal((await subscribe(post({...fixture,...data}),env)).status,400);
   assert.equal((await subscribe(new Request(source,{method:"POST",body:"{}"}),env)).status,403);
   const [a,b]=await Promise.all([

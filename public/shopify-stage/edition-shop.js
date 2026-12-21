@@ -1,8 +1,8 @@
-import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=unified-1';
+import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=original-1';
 import { renderEditionRating } from '../edition-rating.js?v=edition-details-1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
 import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
-import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, isBestSeller, money } from '../catalogue.js?v=dual-frost-bestseller-2';
+import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, originalSubtitle, money } from '../catalogue.js?v=original-1';
 
 const $ = selector => document.querySelector(selector);
 let current = 'dual';
@@ -14,7 +14,7 @@ let submitting = false;
 export function installEditionShop(add) {
   addToCart = add;
   const params = new URLSearchParams(location.search);
-  const edition = publicEdition(params.get('edition')), requestedColour = params.get('colour');
+  const edition = publicEdition(params.get('edition')) || 'dual', requestedColour = params.get('colour');
   if (Object.hasOwn(editions, edition)) {
     current = edition;
     colour = editions[edition].colours.includes(requestedColour) ? requestedColour : editions[edition].colours[0];
@@ -23,13 +23,8 @@ export function installEditionShop(add) {
   section.id = 'pr-edition-shop';
   section.className = 'pr-edition-shop';
   section.innerHTML = `
-    <div class="pr-ed-head"><span>CHOOSE YOUR R36S</span><h2>${editionHeadline}</h2>
-    <div class="pr-compare-cta"><span>Not sure which edition is right for you?</span><a class="primary" href="/compare-editions">Compare Editions →</a></div></div>
-    <div class="pr-ed-tabs" role="group" aria-label="R36S edition">
-      ${Object.entries(editions).map(([id, edition]) => `
-        <button type="button" data-edition="${id}" aria-pressed="false"><span class="pr-ed-tab-title"><strong>${edition.name}</strong>${edition.badge ? `<span class="pr-ed-best-seller-tag">${edition.badge}</span>` : ""}</span>${edition.position ? `<small>${edition.position}</small>` : ""}<em></em></button>`).join('')}
-    </div>
-    <div class="pr-ed-layout">
+    <div class="pr-ed-head"><span>ORIGINAL DUAL RAM</span><h2>${editionHeadline}</h2><p>${originalSubtitle}</p></div>
+      <div class="pr-ed-layout">
       <div class="pr-ed-photo"><span id="pr-ed-tag"></span><img id="pr-ed-image" decoding="async" loading="lazy" hidden>
       <div class="pr-ed-photo-empty" id="pr-ed-photo-empty" hidden>
           <span class="pr-ed-photo-swatch" aria-hidden="true"></span>
@@ -57,16 +52,14 @@ export function installEditionShop(add) {
         <div class="pr-dual-explainer__head"><span>UNDER THE SHELL</span><h3>What does Dual RAM mean?</h3><p>Dual RAM refers to two RAM chips on the circuit board. The example below shows where the chips sit on an R36S board.</p></div>
         <div class="pr-dual-explainer__grid">
           <figure><img src="/images/dual-ram-board-reference.webp" alt="R36S circuit board with two RAM chips stacked on the left side of the processor" loading="lazy"><figcaption><strong>Two RAM chips</strong><span>Visible together next to the processor on this example board.</span></figcaption></figure>
-          <figure><img src="/images/dual-ram-chip-promo.webp" alt="Dual RAM Edition R36S promotional illustration showing its dual-chip board design" loading="lazy"><figcaption><strong>ArkOS 2.0 · Dual RAM Edition</strong><span>Illustrative promotional image; internal components are shown for explanation.</span></figcaption></figure>
+          <figure><img src="/images/dual-ram-chip-promo.webp" alt="R36S Original promotional illustration showing its dual-chip board design" loading="lazy"><figcaption><strong>ArkOS 2.0 · R36S Original</strong><span>Illustrative promotional image; internal components are shown for explanation.</span></figcaption></figure>
         </div>
         <p class="pr-dual-explainer__note">The supplier advertises a V30 motherboard for this edition. The board shown above illustrates chip placement.</p>
       </div>
     <p class="pr-ed-disclaimer">Storage capacity and any included game licences are pending verification.</p>`;
   $('#shop .sectionhead').before(section);
   scrollToGamingBundles();
-  section.querySelectorAll('[data-edition]').forEach(button => {
-    button.addEventListener('click', () => selectEdition(button.dataset.edition));
-  });
+
   for (const [id, buyNow] of [['#pr-ed-add', false], ['#pr-ed-now', true]]) {
     $(id).addEventListener('click', async () => {
       const product = selected();
@@ -142,12 +135,7 @@ function renderSelection() {
   $('#pr-ed-kicker').textContent = current === 'dual' ? edition.name : edition.position;
   $('#pr-ed-tag').textContent = edition.name;
   $('#pr-ed-title').textContent = edition.name + ' · ' + label;
-  if (isBestSeller(current, colour)) {
-    const badge = document.createElement('span');
-    badge.className = 'pr-best-seller';
-    badge.textContent = 'Best Seller';
-    $('#pr-ed-title').append(badge);
-  }
+
   updateRestockNotify($('[data-restock-signup]'), { edition: current, colour,
     label: edition.name + ' · ' + label, source: 'shopify',
     hidden: Boolean(product?.available && catalogue.cartEnabled && catalogue.purchasingEnabled) });
@@ -191,13 +179,7 @@ function updatePurchaseButtons(product) {
 
 export function renderEditionShop(data) {
   catalogue = data;
-  for (const button of document.querySelectorAll('#pr-edition-shop [data-edition]')) {
-    const id = button.dataset.edition;
-    const prices = data.products.filter(product => product.edition === id).map(product => product.price_cents);
-    const price = prices.length ? Math.min(...prices) : editions[id].price;
-    const prefix = !prices.length ? 'Planned price ' : prices.some(value => value !== price) ? 'From ' : '';
-    button.querySelector('em').textContent = prefix + money(price);
-  }
+
   if (!$('#pr-ed-swatches').children.length) selectEdition(current);
   else renderSelection();
 }

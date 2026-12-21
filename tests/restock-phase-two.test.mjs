@@ -78,7 +78,7 @@ test("Shopify retries an authentication failure once and rejects wrong shop, dev
 
 test("dispatch rechecks exact variant, SKU, Shopify location, stock and market against an approved release", async () => {
   const now = 1_750_000_000;
-  const item = restockProduct("standard","purple"), id="gid://shopify/ProductVariant/12", location="gid://shopify/Location/30";
+  const item = restockProduct("dual","purple"), id="gid://shopify/ProductVariant/12", location="gid://shopify/Location/30";
   const photo = "/images/r36s-transparent-purple.png";
   const env = {...clientConfig("inventory"), CF_PAGES_BRANCH:"main", RESTOCK_DISPATCH_ENABLED:"true",
     SHOPIFY_STOREFRONT_ENABLED:"true", SHOPIFY_CART_ENABLED:"true", SHOPIFY_PURCHASING_ENABLED:"true",
@@ -119,7 +119,7 @@ test("dispatch rechecks exact variant, SKU, Shopify location, stock and market a
 
 test("admin test sends only to the configured inbox, requires Access and is idempotency-keyed and capped", async () => {
   const from = "https://fixture.example";
-  const sku = "PR-R36S-STD-PURPLE", requestId=crypto.randomUUID();
+  const sku = "PR-R36S-DUAL-PURPLE", requestId=crypto.randomUUID();
   const post = (data, origin=from) => new Request(from+"/api/admin/restock/test-email",{method:"POST",
     headers:{Origin:origin,"Content-Type":"application/json"},body:JSON.stringify(data)});
   let attempts=0;
@@ -186,7 +186,7 @@ test("scheduled reconciliation is inert by default and only calls the fixed auth
     assert.equal(options.headers.Authorization,"Bearer "+secret);
     assert.equal(options.redirect,"manual");
     calls.push([options.method,url]);
-    return options.method==="GET"?Response.json({skus:["PR-R36S-STD-PURPLE","PR-R36S-STD-PURPLE","PR-R36S-DUAL-BLUE"]}):Response.json({});
+    return options.method==="GET"?Response.json({skus:["PR-R36S-DUAL-PURPLE","PR-R36S-DUAL-PURPLE","PR-R36S-DUAL-BLUE"]}):Response.json({});
   };
   assert.deepEqual(await runReconciliation(enabled,fetcher),{state:"completed",reconciled:2});
   assert.equal(calls.length,3);

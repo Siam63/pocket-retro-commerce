@@ -24,11 +24,9 @@
     {name:"Sharukh Hossain",country:'',quote:"devices look exactly as pictured, fit in my backpack and I take it literally everywhere lol",photo:null},
     {name:"RK",country:'',quote:"Fantastic little device. Fits in my coat pocket and I can play it on my way to school.",photo:null},
     {name:"Abdul",country:'',quote:"Really love it, my kids have been playing non-stop. Thanks Siam.",photo:null},
-    {name:"Vik Raman",country:'',quote:"They explained the difference between standard edition and the dual ram. Went for the dual ram as it is an original. Highly recommend it. No issues playing games.",photo:null},
     {name:"Hassan",country:'',quote:"very easy to add and delete games. Confirm it works on Mac 👍👍",photo:null},
     {name:"Rin A.",country:'',quote:"All I can say is wow… wish I had one of these growing up.",photo:null},
     {name:"Stephen Olier",country:'',quote:"Grew up playing N64 and gameboy colour and these had a great selection for each. Been playing God of War as well and the dual RAM version hasn’t struggled one bit.",photo:null},
-    {name:"Hassan",country:'',quote:"I highly recommend anyone looking to buy one to get the dual RAM. Had difficulty playing some 3d games on the standard edition.",photo:null},
     {name:"Aneesa",country:'',quote:"5 out of 5 service. Siam handled all my questions and I was able to ask questions over the phone. My daughter is enjoying very much, thank you 😊",photo:null}
   ];
   const PHOTOS=Object.freeze({

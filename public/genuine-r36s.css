@@ -1,0 +1,16 @@
+#why-genuine { scroll-margin-top: 12px; }
+.pr-genuine-specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+}
+.pr-genuine-specs li {
+  border: 1px solid #41618a;
+  border-radius: 12px;
+  background: #13233a;
+  padding: 14px;
+  color: #cce8ff;
+  font-weight: 650;
+}

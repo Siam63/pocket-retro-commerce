@@ -5,16 +5,16 @@
   'use strict';
   const groups = [
     {
-      id: 'consoles', title: 'Consoles & Gaming', note: 'Picking the right edition and getting started',
+      id: 'consoles', title: 'Consoles & Gaming', note: 'Hardware, colours and getting started',
       entries: [
-        ['What is the difference between Standard and Dual RAM?', 'Standard uses the RK3326 chipset and a single RAM chip. Dual RAM is our premium edition with two RAM chips and ArkOS 2.0. In our own testing, some games felt smoother on Dual RAM. Results vary by title and settings.', '/compare-editions', 'Compare editions'],
+        ['What hardware comes with the R36S Original?', 'The R36S Original uses the original Dual RAM configuration, an RK3326 chipset, ArkOS 2.0 and a 3.5-inch display.', '/consoles#why-genuine', 'Why genuine matters'],
         ['Does Dual RAM mean the console has two SD card slots?', 'No. Dual RAM refers to two RAM chips on the device motherboard. It does not mean two removable SD card slots.'],
         ['What storage and games are included?', 'Physical storage capacity and any included game licences are pending verification.'],
-        ['How do I get started with an R36S?', 'Charge the device as directed and follow the setup instructions for your edition. Contact us if you need help getting started.'],
-        ['Which retro gaming systems can the R36S play?', 'Standard supports PSP emulation, with performance varying by title. Contact us if you have a specific game or system in mind.', '/contact', 'Ask about compatibility'],
+        ['How do I get started with an R36S?', 'Charge the device as directed and follow the included setup instructions. Contact us if you need help getting started.'],
+        ['Which retro gaming systems can the R36S play?', 'It supports compatible PlayStation, PSP and Nintendo 64 titles alongside classic systems. Performance varies by game and settings.', '/contact', 'Ask about compatibility'],
         ['Can I add or remove games?', 'Yes. You can manage compatible game files using the console microSD card and a computer with a suitable reader. Back up your card first and only add games you are entitled to use.'],
         ['Can I save my game progress?', 'Many included emulators support in-game saves or save states, depending on the game and platform. Save features vary between systems.'],
-        ['Which colours come with each edition?', 'Standard comes in Vanta Black, Frost White and Amethyst Purple. Dual RAM offers those three plus nine additional colours. The selector shows the choices for each edition.', '/consoles', 'View colours'],
+        ['What colours are available?', 'The R36S Original comes in 12 colours. Check the colour selector for live availability.', '/consoles', 'Choose a colour'],
         ['Do I need Wi-Fi to play?', 'Offline play depends on the game and emulator. Network features depend on the device configuration and accessories.'],
         ['Can I use my own microSD card?', 'You can use compatible cards, but setting up the operating system and game files requires care. Make a backup before changing cards, as incompatible or incorrectly prepared cards can prevent the console from booting.']
       ]

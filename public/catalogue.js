@@ -13,34 +13,26 @@ export const colours = {
   'transparent-red': ['Transparent Red', '#d94957'],
 };
 
-const core = ['black', 'white', 'purple'];
 export const editions = {
-  standard: {
-    modelBadge: 'ENHANCED', subtitle: 'Retro gaming essentials.',
-    description: 'Powered by the RK3326 chipset and configured with ArkOS, the Standard Edition delivers a versatile retro gaming experience with expanded customization and support for compatible PSP titles.',
-    specs: { ram: 'Single RAM (one chip)', chipset: 'RK3326', firmware: 'ArkOS (version varies by configuration)', retro: 'Classic retro gaming', psp: 'Compatible titles', customization: 'Expanded customization', audience: 'Gaming enthusiasts' },
-    name: 'Standard Edition', position: 'Best Value', price: 5500, colours: core,
-    rating: { score: '4.8', count: 47 }, bestSeller: 'purple',
-    features: ['RK3326 chipset', 'ArkOS firmware', 'PSP emulation support'],
-  },
   dual: {
     modelBadge: 'FLAGSHIP', subtitle: 'The premium Pocket Retro experience.',
     description: 'Our highest-tier R36S configuration pairs two RAM chips with ArkOS 2.0 and the widest selection of colours. In our own testing, gameplay felt smoother in some titles.',
-    specs: { ram: 'Dual RAM (two chips)', chipset: 'Not specified', firmware: 'ArkOS 2.0', retro: 'Classic retro gaming', psp: 'Compatibility varies by title', customization: 'Advanced customization', audience: 'Dedicated retro gaming enthusiasts' },
-    name: 'Dual RAM Edition', position: 'Baller Edition', badge: 'Best Seller!', price: 6500, colours: Object.keys(colours),
-    rating: { score: '5.0', count: 104 }, bestSeller: 'blue',
+    specs: { ram: 'Dual RAM (two chips)', chipset: 'RK3326', firmware: 'ArkOS 2.0', retro: 'Classic retro gaming', psp: 'Compatibility varies by title', customization: 'Advanced customization', audience: 'Dedicated retro gaming enthusiasts' },
+    name: 'R36S Original', price: 6500, colours: Object.keys(colours),
+    rating: { score: '5.0', count: 104 },
     features: ['V30 motherboard', 'Two RAM chips', 'ArkOS 2.0'],
   },
 };
 
-export const editionHeadline = 'Two editions. Your favourite colour.';
+export const editionHeadline = 'R36S Original';
+export const originalSubtitle = 'Genuine Dual RAM Retro Gaming Handheld';
 
 export function supportsConsoleColour(edition, colour) {
   return Object.hasOwn(editions, edition) && editions[edition].colours.includes(colour);
 }
 
 export function publicEdition(value) {
-  return value === 'lite' ? 'standard' : value;
+  return ['standard', 'lite', 'dual'].includes(value) ? 'dual' : value;
 }
 
 export function isRetiredLiteProduct(id) {
@@ -55,13 +47,9 @@ export function legacyConsoleVariant(id) {
   return Object.hasOwn(colours, colour) ? { edition: match[2] || 'standard', colour } : null;
 }
 
-export const exteriorReferenceDisclaimer = 'Images show exterior colour references. Internal RAM-chip configuration depends on the edition you select. Game libraries can vary by supplied card.';
+export const exteriorReferenceDisclaimer = 'Images show exterior colour references. Game libraries can vary by supplied card.';
 
-export function isBestSeller(edition, colour) {
-  return Boolean(colour && editions[edition]?.bestSeller === colour);
-}
-
-const standardImages = {
+const sharedConsoleImages = {
   black: 'r36s-transparent-black.png',
   white: 'r36s-solid-white.png',
   purple: 'r36s-transparent-purple.png',
@@ -77,9 +65,8 @@ const dualExteriorReferences = {
 };
 
 const editionImages = {
-  standard: standardImages,
   dual: {
-    ...standardImages,
+    ...sharedConsoleImages,
     blue: 'r36s-transparent-blue.png',
     green: 'r36s-transparent-green.png',
     ...dualExteriorReferences,
@@ -120,14 +107,9 @@ export function imageURL(value) {
 
 // Shopify can return the product's first image for a variant with no assigned photo.
 // Require an exact colour label in the image metadata before displaying it.
-export function usesSharedConsoleImages(edition) {
-  return edition === 'standard';
-}
-
 export function prefersLocalConsoleImage(edition, colour) {
   // Pin supplied exterior references until Shopify variant photos are verified.
-  return usesSharedConsoleImages(edition) ||
-    (edition === 'dual' && Object.hasOwn(dualExteriorReferences, colour));
+  return edition === 'dual' && Object.hasOwn(dualExteriorReferences, colour);
 }
 
 export function consoleImage(edition, colour, image) {
@@ -135,8 +117,8 @@ export function consoleImage(edition, colour, image) {
   if (!entry || !Object.hasOwn(editions, edition) || !editions[edition].colours.includes(colour) || isConsolePhotoPending(edition, colour)) return '';
   if (prefersLocalConsoleImage(edition, colour)) return localConsoleImage(edition, colour);
   const normalize = value => String(value || '').trim().toLowerCase();
-  const expected = normalize('R36S ' + editions[edition].name + ' - ' + entry[0]);
-  const url = normalize(image?.altText) === expected ? imageURL(image?.url) : '';
+  const labels = ['R36S Dual RAM Edition', editions.dual.name].map(name => normalize(name + ' - ' + entry[0]));
+  const url = labels.includes(normalize(image?.altText)) ? imageURL(image?.url) : '';
   return url || localConsoleImage(edition, colour);
 }
 

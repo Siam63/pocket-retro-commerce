@@ -26,7 +26,7 @@ const fields = `
         merchandise {
           ... on ProductVariant {
             id title availableForSale image { url altText }
-            product { title }
+            product { id title }
           }
         }
       }
@@ -73,7 +73,7 @@ function cartId(request) {
 }
 
 function cartLinePhoto(variant) {
-  const edition = Object.keys(editions).find(key => variant.product.title === 'R36S ' + editions[key].name);
+  const edition = ['R36S Dual RAM Edition', 'R36S Original'].includes(variant.product.title) ? 'dual' : null;
   if (!edition) return { image: imageURL(variant.image?.url) };
   const colour = editions[edition].colours.find(key => colours[key][0] === variant.title);
   return { edition, colour, image: consoleImage(edition, colour, variant.image) };
@@ -92,7 +92,8 @@ function snapshot(cart, config) {
     currency: cart.cost.totalAmount.currencyCode,
     lines: cart.lines.nodes.map(line => {
       const variant = line.merchandise;
-      const retired = /^(?:R36S )?Lite Edition(?:\s|$)/i.test(variant.product.title);
+      const retired = /^(?:R36S )?(?:Standard|Lite) Edition(?:\s|$)/i.test(variant.product.title) ||
+        ["gid://shopify/Product/16001732542709", "gid://shopify/Product/16008281358581", "gid://shopify/Product/15609985859804"].includes(variant.product.id);
       const photo = cartLinePhoto(variant);
       return {
         id: line.id,
@@ -100,7 +101,7 @@ function snapshot(cart, config) {
         quantity: line.quantity,
         available: !config.heldVariants.has(variant.id) && !retired && (!photo.edition || Boolean(photo.colour)) && variant.availableForSale === true,
         ...(retired ? { retired: true } : {}),
-        name: [variant.product.title, variant.title === "Default Title" ? "" : variant.title].filter(Boolean).join(" · "),
+        name: [retired ? 'Discontinued console' : photo.edition ? editions.dual.name : variant.product.title, variant.title === "Default Title" ? "" : variant.title].filter(Boolean).join(" · "),
         ...photo,
         total: cadCents(line.cost.totalAmount),
       };

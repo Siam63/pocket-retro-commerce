@@ -3,13 +3,22 @@ import { shopifyStorefrontEnabled } from "./_commerce-mode.js";
 
 const storefrontPages = new Set([
   "/", "/index.html", "/consoles", "/accessories", "/gaming-bundles", "/gallery", "/checkout",
-  "/compare-editions", "/reviews", "/faq", "/shipping-returns", "/contact", "/about"
+  "/reviews", "/faq", "/shipping-returns", "/contact", "/about"
 ]);
 
 export async function onRequest(context) {
   const { env, request } = context;
   const url = new URL(request.url);
   const pathname = url.pathname.replace(/\/$/, "") || "/";
+  if (["GET", "HEAD"].includes(request.method) &&
+      ["/", "/index.html", "/consoles"].includes(pathname) &&
+      /^(standard|lite)$/i.test(url.searchParams.get("edition") || "")) {
+    url.pathname = "/consoles";
+    url.searchParams.delete("edition");
+    url.searchParams.delete("filter");
+    url.hash = "#pr-edition-shop";
+    return Response.redirect(url, 301);
+  }
   const enabled = shopifyStorefrontEnabled(env);
   // Catalogue-only transition: no new legacy reservations or PayPal orders.
   // Leave capture available for already-created orders and preserve admin/history.

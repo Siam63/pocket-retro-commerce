@@ -1,10 +1,10 @@
-import { trackMeta } from "../meta-tracking.js";
+import { trackMeta } from "../meta-tracking.js?v=original-1";
 import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
-import { editions, imageURL, money } from '../catalogue.js?v=two-editions-1';
-import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=unified-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=unified-1';
-import { installGallery, renderGallery } from './showcase-gallery.js?v=two-editions-1';
-import { installPages } from './pages.js?v=unified-1';
+import { editions, imageURL, money } from '../catalogue.js?v=original-1';
+import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=original-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=original-1';
+import { installGallery, renderGallery } from './showcase-gallery.js?v=original-1';
+import { installPages } from './pages.js?v=original-1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 function element(tag, className, text) {
@@ -63,6 +63,33 @@ function renderProducts() {
   appendAccessoryCards(grid);
 }
 
+function renderProductMetadata() {
+  $('#pr-original-schema')?.remove();
+  if (!['/', '/consoles'].includes(location.pathname.replace(/\/$/, '') || '/')) return;
+  const variants = catalogue.products.filter(product => product.edition === 'dual');
+  if (!variants.length) return;
+  const schema = Object.assign(document.createElement('script'), {
+    id: 'pr-original-schema',
+    type: 'application/ld+json',
+    textContent: JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: editions.dual.name,
+      description: "Genuine Dual RAM Retro Gaming Handheld with a 3.5-inch display.",
+      url: location.origin + "/consoles",
+      image: [...new Set(variants.map(item => item.image && new URL(item.image, location.origin).href).filter(Boolean))],
+      offers: variants.map(item => ({
+        "@type": "Offer",
+        url: location.origin + "/consoles?colour=" + item.colour + "#pr-edition-shop",
+        price: (item.price_cents / 100).toFixed(2),
+        priceCurrency: "CAD",
+        availability: "https://schema.org/" + (item.available ? "InStock" : "OutOfStock"),
+      })),
+    }),
+  });
+  document.head.append(schema);
+}
+
 async function refreshCatalogue() {
   if (loadingCatalogue) return;
   loadingCatalogue = true;
@@ -79,6 +106,7 @@ async function refreshCatalogue() {
     renderEditionShop(catalogue);
     renderProducts();
     renderGallery(catalogue.products);
+    renderProductMetadata();
   }
 }
 
@@ -343,6 +371,7 @@ function init() {
   installDrawer();
   installPages();
   const syncRoute = () => {
+    renderProductMetadata();
     if (location.pathname === '/checkout') refreshCart();
   };
   window.addEventListener('pr:route', syncRoute);

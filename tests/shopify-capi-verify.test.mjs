@@ -73,14 +73,14 @@ test("protected storefront preflight verifies authentication and reports only ma
     assert.equal(options.headers["Shopify-Storefront-Private-Token"],token);
     const body=JSON.parse(options.body);
     if(body.query.includes("PocketRetroShop")) return Response.json({data:{shop:{name:"Preview"}}});
-    assert.deepEqual(body.variables.ids,[productId,dualId]);
+    assert.deepEqual(body.variables.ids,[dualId]);
     return Response.json({data:{nodes:[empty()]}});
   });
   const result=await inspectCapiPreviewShop(new Request(target),{SHOPIFY_STORE_DOMAIN:shop,
     SHOPIFY_STOREFRONT_PRIVATE_TOKEN:token,SHOPIFY_PRODUCT_IDS:JSON.stringify({standard:productId,dual:dualId})});
   assert.equal(fetch.mock.callCount(),2);
   assert.equal(result.status,"no_published_mapped_products");
-  assert.deepEqual(result.mappings,[{key:"standard",visible:0},{key:"dual",visible:0}]);
+  assert.deepEqual(result.mappings,[{key:"dual",visible:0}]);
   assert.doesNotMatch(JSON.stringify(result),/temporary-fixture|gid:/);
 });
 

@@ -25,11 +25,11 @@ export function logShopify(operation, category, details = {}) {
 
 const productionShop = {
   domain: "3hny9f-0h.myshopify.com",
-  products: { standard: "gid://shopify/Product/16001732542709", dual: "gid://shopify/Product/16001732673781" },
+  products: { dual: "gid://shopify/Product/16001732673781" },
 };
 const previewShop = {
   domain: "pocket-retro-preview.myshopify.com",
-  products: { standard: "gid://shopify/Product/15609985859804", dual: "gid://shopify/Product/15609985794268" },
+  products: { dual: "gid://shopify/Product/15609985794268" },
 };
 
 function deployedShop(request, env) {
@@ -154,7 +154,7 @@ export function cadCents(price) {
 export function parseProductMappings(value) {
   const mappings = typeof value === "string" ? JSON.parse(value || "{}") : value ?? {};
   if (!mappings || typeof mappings !== "object" || Array.isArray(mappings)) throw Error("Expected a mapping object");
-  const current = Object.fromEntries(Object.entries(mappings).filter(([key]) => key !== "lite"));
+  const current = Object.fromEntries(Object.entries(mappings).filter(([key]) => !["lite", "standard"].includes(key)));
   for (const [key, id] of Object.entries(current)) {
     const valid = typeof id === "string" && (Object.hasOwn(editions, key) ? productIdPattern.test(id)
       : Object.hasOwn(accessories, key) && variantIdPattern.test(id));
@@ -193,7 +193,7 @@ export async function catalogue(config, env, request) {
         const price = cadCents(variant.price);
         if (price == null || !variantIdPattern.test(variant.id)) continue;
         products.push({
-          id: variant.id, edition: key, colour, name: `R36S ${edition.name} · ${label}`,
+          id: variant.id, edition: key, colour, name: `${edition.name} · ${label}`,
           description: edition.features.join(" · "), price_cents: price,
           available: variant.availableForSale === true,
           image: consoleImage(key, colour, variant.image),

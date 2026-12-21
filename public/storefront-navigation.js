@@ -1,8 +1,8 @@
 const primaryLinks = [
   ['/consoles', 'Consoles'],
-  ['/gaming-bundles?edition=dual#pr-bundle-collection', 'Bundles'],
+  ['/gaming-bundles#pr-bundle-collection', 'Bundles'],
   ['/accessories#pr-catalogue-editions', 'Accessories'],
-  ['/compare-editions', 'Compare'],
+  ['/consoles#why-genuine', 'Why Genuine Matters'],
   ['/reviews', 'Reviews'],
 ];
 const moreLinks = [

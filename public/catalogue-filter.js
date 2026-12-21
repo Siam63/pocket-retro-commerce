@@ -1,21 +1,14 @@
-import { accessoriesComingSoon, renderAccessoryCards } from './bundle-collection.js?v=unified-1';
-import { colours, editions, isBestSeller, localConsoleImage, money, publicEdition } from './catalogue.js?v=two-editions-1';
+import { accessoriesComingSoon, renderAccessoryCards } from './bundle-collection.js?v=original-1';
+import { colours, editions, localConsoleImage } from './catalogue.js?v=original-1';
 
 const options = [
-  ['standard', 'Standard'],
-  ['dual', 'Dual RAM'],
-  ['all', 'All Consoles'],
+  ['all', 'All'],
+  ['consoles', 'Consoles'],
   ['accessories', 'Accessories'],
 ];
-const price = cents => money(cents).replace(/\.00(?= CAD$)/, '');
 
 export function consoleCatalogueCards(renderCard) {
-  return Object.entries(editions).flatMap(([key, edition]) => {
-    const heading = document.createElement('h4');
-    heading.className = 'pr-catalogue-group';
-    heading.textContent = edition.name;
-    return [heading, ...edition.colours.map(colour => renderCard(key, colour))];
-  });
+  return editions.dual.colours.map(colour => renderCard('dual', colour));
 }
 
 export function consoleCatalogueCard(key, colour) {
@@ -26,16 +19,9 @@ export function consoleCatalogueCard(key, colour) {
   card.dataset.consoleColour = colour;
   card.dataset.consoleEdition = key;
 
-  if (isBestSeller(key, colour)) {
-    const badge = document.createElement('span');
-    badge.className = 'pr-best-seller';
-    badge.textContent = 'Best Seller';
-    card.append(badge);
-  }
-
   const link = document.createElement('a');
   link.className = 'pr-console-card-link';
-  link.href = '/consoles?edition=' + key + '&colour=' + colour + '#pr-edition-shop';
+  link.href = '/consoles?colour=' + colour + '#pr-edition-shop';
   const image = document.createElement('img');
   image.src = localConsoleImage(key, colour);
   image.alt = '';
@@ -71,8 +57,7 @@ if (mount && grid) {
   tabs.setAttribute('role', 'group');
   tabs.setAttribute('aria-label', 'Filter catalogue');
   tabs.innerHTML = options.map(([key, name]) => {
-    const edition = editions[key];
-    const meta = edition ? price(edition.price) + ' | ' + edition.colours.length + ' colours' : key === 'accessories' ? 'Cases, protection &amp; essentials' : 'All editions';
+    const meta = key === 'accessories' ? 'Cases, protection &amp; essentials' : key === 'consoles' ? 'R36S Original' : 'Consoles &amp; accessories';
     return `<button type="button" data-catalogue-edition="${key}"><strong>${name}</strong><small>${meta}</small></button>`;
   }).join('');
 
@@ -80,12 +65,10 @@ if (mount && grid) {
   results.className = 'pr-catalogue-results';
   results.setAttribute('aria-live', 'polite');
   function select(key) {
-    const edition = editions[key];
     grid.dataset.editionFilter = key;
-    results.textContent = edition
-      ? edition.name + ' · ' + edition.colours.length + ' supported colours'
-      : key === 'accessories' ? 'Accessories · ' + Object.keys(accessoriesComingSoon).length + ' products'
-      : 'All Consoles · ' + Object.values(editions).reduce((total, entry) => total + entry.colours.length, 0) + ' configurations';
+    results.textContent = key === 'accessories' ? 'Accessories · ' + Object.keys(accessoriesComingSoon).length + ' products'
+      : key === 'consoles' ? 'R36S Original · ' + editions.dual.colours.length + ' supported colours'
+      : 'Consoles & accessories';
     for (const button of tabs.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(button.dataset.catalogueEdition === key));
     }
@@ -97,9 +80,8 @@ if (mount && grid) {
     const filter = params.get('filter');
     const route = location.pathname.replace(/\/$/, '');
     const oldAnchor = accessoryAnchors.includes(location.hash);
-    const edition = publicEdition(params.get('edition'));
     select(valid(filter) ? filter : route === '/accessories' || oldAnchor ? 'accessories'
-      : valid(edition) ? edition : 'dual');
+      : route === '/consoles' ? 'consoles' : 'all');
     if (oldAnchor || (route === '/accessories' && !location.hash)) {
       requestAnimationFrame(() => mount.scrollIntoView());
     }

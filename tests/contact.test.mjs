@@ -26,7 +26,7 @@ function fixture(t) {
       }
     }
   };
-  const sample = { kind:"restock",first_name:"Fixture",last_name:"User",email:"test@example.test",edition:"standard",colour:"black",quantity:"2" };
+  const sample = { kind:"restock",first_name:"Fixture",last_name:"User",email:"test@example.test",edition:"dual",colour:"black",quantity:"2" };
   function send(overrides={},origin="https://fixture.example",body) {
     return onRequestPost({env:{DB:db},request:new Request("https://fixture.example/api/contact",{
       method:"POST",headers:{Origin:origin,"Content-Type":"application/json"},
@@ -42,14 +42,14 @@ test("restock inquiries retain approved preferences in the existing contact inbo
   assert.deepEqual(results.map(result=>result.status).sort(),[200,429]);
   const rows=sqlite.prepare("SELECT subject,description FROM contact_messages").all();
   assert.equal(rows.length,1);
-  assert.equal(rows[0].subject,"Restock inquiry · Standard Edition");
+  assert.equal(rows[0].subject,"Restock inquiry · R36S Original");
   assert.equal(rows[0].description,"Colour: Vanta Black\nQuantity: 2");
 });
 
 test("contact rejects spoofed origins, unsupported colours, oversized requests and honeypots",async t=>{
   const {send}=fixture(t);
   assert.equal((await send({},"https://outside.example")).status,403);
-  assert.equal((await send({ colour:"yellow" })).status,400);
+  assert.equal((await send({ colour:"invalid-colour" })).status,400);
   assert.equal((await send({ quantity:"21" })).status,400);
   assert.equal((await send({ website:"spam" })).status,400);
   assert.equal((await send({},"https://fixture.example"," ".repeat(17000))).status,400);

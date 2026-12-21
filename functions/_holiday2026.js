@@ -61,7 +61,7 @@ export async function ensureHoliday2026(db) {
   await ensureWholeDollarAccessoryPrices(db);
   const applied = await db.prepare('SELECT version FROM pr_store_migrations WHERE version=?').bind(retailVersion).first();
   if (applied) return;
-  const statements = Object.entries(legacyConsoleEdition).map(([id, edition]) =>
+  const statements = Object.entries(legacyConsoleEdition).filter(([, edition]) => edition === "dual").map(([id, edition]) =>
     db.prepare('UPDATE products SET price_cents=? WHERE id=?').bind(editions[edition].price, id)
   );
   statements.push(db.prepare('INSERT OR IGNORE INTO pr_store_migrations(version,applied_at) VALUES(?,?)')

@@ -15,7 +15,7 @@
     while(hero.firstChild)copy.append(hero.firstChild);
     hero.append(copy);
     const trust=make('div','pr-hero-trust');
-    for(const t of ['Three R36S editions','Choose your colour']) trust.append(make('span','',t));
+    for(const t of ['Genuine R36S hardware','Choose your colour']) trust.append(make('span','',t));
     copy.append(trust);
     const primary=$('a.primary',copy);
     if(primary && primary.getAttribute('href')==='#shop'){primary.setAttribute('href','#colours');primary.textContent='Explore the colours →';}
@@ -32,7 +32,7 @@
     const section=make('section','pr-highlights');section.id='pr-highlights';
     const items=[
       ['◈','Ready for nostalgia','Classic handheld gaming in a portable format.'],
-      ['▣','Two editions','Compare Standard and Dual RAM.'],
+      ['▣','R36S Original','Genuine Dual RAM hardware.'],
       ['✦','Tracked shipping','Shipping options are confirmed at checkout.'],
       ['⌖','Local pickup','Pickup is available in Ajax, Ontario.']
     ];

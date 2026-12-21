@@ -1,11 +1,11 @@
 import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
-import { colours, consoleImage, imageURL, isBestSeller, isConsolePhotoPending, money } from "../catalogue.js?v=two-editions-1";
+import { colours, consoleImage, imageURL, isConsolePhotoPending, money } from "../catalogue.js?v=original-1";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const LIVE_IMAGES = [
   {colour:'black',src:'/images/gallery/black-in-hand-v2.webp',label:'Black in Hand',detail:'See the Vanta Black console in hand.',alt:'Vanta Black R36S handheld in an adult’s hands'},
   {colour:'red',src:'/images/gallery/red-in-hand-v2.webp',label:'Red in Hand',detail:'See the Volcanic Red console in hand.',alt:'Volcanic Red R36S handheld in an adult’s hands'},
-  {colour:'lake-blue',src:'/images/gallery/lake-blue-in-hand.webp',label:'Lake Blue in Hand',detail:'Lake Blue is offered only for the Dual RAM Edition.',alt:'Lake Blue R36S handheld in an adult’s hand'},
+  {colour:'lake-blue',src:'/images/gallery/lake-blue-in-hand.webp',label:'Lake Blue in Hand',detail:'See the R36S Original in Lake Blue.',alt:'Lake Blue R36S handheld in an adult’s hand'},
   {colour:'white',src:'/images/gallery/white-in-hand.webp',label:'White in Hand',detail:'See the Frost White handheld up close.',alt:'Frost White R36S handheld in an adult’s hand'},
   {colour:'purple',src:'/images/gallery/purple-in-hand-v2.webp',label:'Purple in Hand',detail:'See the Amethyst Purple console in hand.',alt:'Amethyst Purple R36S handheld in an adult’s hand'},
 
@@ -38,9 +38,7 @@ function setSlide(i, user=false) {
   $('.pr-gallery-count',gallery).textContent=`${current+1} / ${slides.length}`;
   const badge=$('.pr-gallery-badge',gallery);
   badge.hidden=item.kind==='lifestyle';
-  const bestseller=item.kind==='console'&&isBestSeller(item.edition,item.colour);
-  badge.classList.toggle('pr-bestseller',bestseller);
-  badge.textContent=bestseller?'Best Seller':item.kind==='console'?'COLOUR PREVIEW':item.kind==='accessory'?'THE EXTRAS':'';
+  badge.textContent=item.kind==='console'?'COLOUR PREVIEW':item.kind==='accessory'?'THE EXTRAS':'';
   const price=$('.pr-gallery-price',gallery);
   const stock=$('.pr-gallery-stock',gallery);
   if(item.product){
@@ -54,7 +52,7 @@ function setSlide(i, user=false) {
     link.href='#pr-edition-shop';
     link.dataset.colour=item.colour;
     link.dataset.edition=item.edition;
-  } else {link.textContent='Browse editions'; link.href='#pr-edition-shop';link.dataset.colour=item.colour||'';link.dataset.edition='';}
+  } else {link.textContent='Browse the R36S Original'; link.href='#pr-edition-shop';link.dataset.colour=item.colour||'';link.dataset.edition='';}
   gallery.querySelectorAll('.pr-gallery-thumb').forEach((button,index)=>{
     const selected=index===current;
     button.setAttribute('aria-current',String(selected));
@@ -87,13 +85,13 @@ export function renderGallery(products) {
   slides = [];
   for (const colour of ordered) {
     const matches = products.filter(product => product.colour === colour && !isConsolePhotoPending(product.edition, colour) && imageURL(product.image));
-    const product = matches.find(p => p.edition === 'standard') || matches[0];
-    const edition = product?.edition || ['standard','dual'].find(key => consoleImage(key, colour));
+    const product = matches[0];
+    const edition = product?.edition || 'dual';
     if (!edition) continue;
     const src = product?.image || consoleImage(edition, colour);
     const label = colourLabel(colour);
     slides.push({kind:'console', edition, colour, product, src, shortLabel:label, label:`${label} R36S`,
-      detail:product?.name || 'Browse editions to see availability for this colour.'});
+      detail:product?.name || 'Browse the R36S Original to see availability for this colour.'});
   }
   for (const photo of LIVE_IMAGES) slides.push({ ...photo, kind:'lifestyle', shortLabel:photo.label });
   current = Math.max(0, slides.findIndex(slide => slide.kind === previous?.kind && slide.colour === previous?.colour));

@@ -5,11 +5,11 @@ import { onRequestGet as getCart, onRequestPost as postCart } from "../functions
 import { showProductPhoto } from "../public/product-photo.js";
 import { restockQuantity } from "../public/contact-form.js";
 import { readFileSync } from "node:fs";
-import { editions, consoleImage, localConsoleSources, isIllustrativeConsoleImage, isConsolePhotoPending, isBestSeller } from "../public/catalogue.js";
+import { editions, consoleImage, localConsoleSources, isIllustrativeConsoleImage, isConsolePhotoPending } from "../public/catalogue.js";
 
 test("storefront deep links preserve their URL and use the legacy page until Shopify browsing is enabled", async () => {
   const pagesRoutes = JSON.parse(readFileSync(new URL("../public/_routes.json", import.meta.url)));
-  for (const path of ["/faq", "/gallery/", "/checkout", "/consoles", "/accessories", "/gaming-bundles", "/gaming-bundles/", "/compare-editions", "/compare-editions/"]) {
+  for (const path of ["/faq", "/gallery/", "/checkout", "/consoles", "/accessories", "/gaming-bundles", "/gaming-bundles/"]) {
     assert.ok(pagesRoutes.include.includes(path), `Cloudflare Pages must route ${path} through middleware`);
     for (const enabled of [false, true]) {
       const request = new Request("https://fixture.example" + path);
@@ -43,15 +43,14 @@ test("Shopify URLs cannot activate shopping when the independent storefront swit
   }
 });
 
-test("all 15 variants map to exact-colour images and correctly labelled exterior references", () => {
-  assert.deepEqual(Object.values(editions).map(edition => [edition.price, edition.colours.length]), [[5500,3],[6500,12]]);
-  assert.deepEqual(Object.values(editions).map(edition => edition.position), ["Best Value", "Baller Edition"]);
+test("all 12 variants map to exact-colour images and correctly labelled exterior references", () => {
+  assert.deepEqual(Object.values(editions).map(edition => [edition.price, edition.colours.length]), [[6500,12]]);
 
   const shared = ["r36s-transparent-black.png", "r36s-solid-white.png", "r36s-transparent-purple.png"];
   const dual = [...shared, "r36s-transparent-blue.png", "r36s-transparent-green.png",
     "r36s-reference-solid-red.webp", "r36s-lake-blue-64gb.png", "r36s-reference-yellow.webp", "r36s-reference-pink.webp",
     "r36s-transparent-orange.webp", "r36s-reference-pure-white-v2.webp", "r36s-reference-transparent-red.webp"];
-  for (const [edition, names] of Object.entries({ standard: shared, dual })) {
+  for (const [edition, names] of Object.entries({ dual })) {
     assert.deepEqual(editions[edition].colours.map(colour => consoleImage(edition, colour)), names.map(name => name ? "/images/" + name : ""));
     for (const colour of editions[edition].colours) {
       const image = consoleImage(edition, colour);
@@ -62,14 +61,6 @@ test("all 15 variants map to exact-colour images and correctly labelled exterior
       const derivatives = localConsoleSources(image).split(", ").map(entry => entry.split(" ")[0]);
       assert.equal(derivatives.length, 2);
       for (const path of [image, ...derivatives]) assert.ok(readFileSync(new URL("../public" + path, import.meta.url)).length);
-    }
-  }
-  for (const [edition, label] of [["standard", "Standard Edition"]]) {
-    for (const [colour, name] of [["black", "Vanta Black"], ["white", "Frost White"], ["purple", "Amethyst Purple"]]) {
-      assert.equal(consoleImage(edition, colour, {
-        url: "https://cdn.shopify.com/fixture.png",
-        altText: "R36S " + label + " - " + name,
-      }), consoleImage("standard", colour));
     }
   }
   assert.equal(consoleImage("lite", "yellow"), "");
@@ -102,15 +93,21 @@ test("Pure White uses the same versioned photo family even with a supplied image
   assert.match(attrs.get("srcset"), /pure-white-v2-960/);
 });
 
-test("edition rating, favourite and best seller metadata match the approved content", () => {
-  assert.equal(editions.lite, undefined);
-  assert.deepEqual(Object.entries(editions).filter(([, edition]) => edition.badge).map(([key, edition]) => [key, edition.badge]),
-    [["dual", "Best Seller!"]]);
-  const best = Object.entries(editions).flatMap(([edition, { colours }]) =>
-    colours.filter(colour => isBestSeller(edition, colour)).map(colour => [edition, colour]));
-  assert.deepEqual(best, [["standard", "purple"], ["dual", "blue"]]);
-  for (const edition of Object.values(editions)) {
-    assert.doesNotMatch(edition.features.join(" "), /supplier-advertised/);
+test("flagship retains its verified ratings and uses one customer-facing name", () => {
+  assert.deepEqual(Object.keys(editions), ["dual"]);
+  assert.equal(editions.dual.name, "R36S Original");
+  assert.equal(editions.dual.rating.count, 104);
+  assert.equal(editions.dual.badge, undefined);
+});
+
+test("old edition links redirect permanently to the flagship and retain the colour", async () => {
+  for (const edition of ["standard", "lite"]) {
+    const response = await onRequest({
+      request: new Request("https://fixture.example/consoles?edition=" + edition + "&colour=white"),
+      env: {}, next: () => assert.fail("Expected a redirect"),
+    });
+    assert.equal(response.status, 301);
+    assert.equal(response.headers.get("Location"), "https://fixture.example/consoles?colour=white#pr-edition-shop");
   }
 });
 

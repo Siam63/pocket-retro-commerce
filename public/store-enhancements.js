@@ -11,7 +11,7 @@
    bar.setAttribute('aria-label','Pocket Retro offers and updates');
    const items=[
      ['Browse our consoles and accessories','/contact?inquiry=restock'],
-     ['Explore both editions','#pr-edition-shop'],
+     ['Explore the R36S Original','#pr-edition-shop'],
      ['Canadian free-shipping threshold: $100 CAD','#shipping']
    ];
    const track=E('div','pr-announcement-track');

@@ -1,8 +1,8 @@
-import { installNavigation } from './storefront-navigation.js?v=unified-1';
-import { createContactPage } from "./contact-form.js?v=two-editions-1";
+import { installNavigation } from './storefront-navigation.js?v=original-1';
+import { createContactPage } from "./contact-form.js?v=original-1";
 
 (()=>{
-const routes={ '/consoles':['shop','pr-edition-shop','colours'], '/accessories':['shop'], '/gaming-bundles':['shop'], '/gallery':['pr-gallery'], '/checkout':['checkout'], '/reviews':['reviews'], '/faq':['faq-page'], '/shipping-returns':['shipping'], '/contact':['contact-page'], '/about':['about-page'], '/compare-editions':['pr-compare-page']};
+const routes={ '/consoles':['shop','why-genuine','pr-edition-shop','colours'], '/accessories':['shop'], '/gaming-bundles':['shop'], '/gallery':['pr-gallery'], '/checkout':['checkout'], '/reviews':['reviews'], '/faq':['faq-page'], '/shipping-returns':['shipping'], '/contact':['contact-page'], '/about':['about-page']};
 const anchors={'#pr-accessory-collection':'/accessories','#pr-accessory-collection-title':'/accessories','#accessories':'/accessories','#shop':'/consoles','#colours':'/consoles','#pr-edition-shop':'/consoles','#pr-gallery':'/gallery','#pr-bundle-offer':'/consoles','#checkout':'/checkout','#reviews':'/reviews','#shipping':'/shipping-returns','#referrals':'/shipping-returns'};
 function init(){
  const main=document.querySelector('main'),nav=document.querySelector('header nav');
@@ -11,8 +11,8 @@ function init(){
  main.querySelector('footer').before(about,contact);
  const closeNavigation=installNavigation(nav);
  const style=document.createElement('style');style.textContent='main > [data-route-hidden]{display:none!important} #contact-form textarea{width:100%;min-height:140px}';document.head.append(style);
- function view(){const path=location.pathname.replace(/\/$/,'')||'/';const ids=routes[path];document.documentElement.toggleAttribute('data-pr-bundle-route',path==='/gaming-bundles');for(const el of main.children){if(el.tagName==='FOOTER')continue;const visible=ids?ids.includes(el.id):!['about-page','contact-page','faq-page','pr-compare-page'].includes(el.id);el.toggleAttribute('data-route-hidden',!visible);}for(const a of nav.querySelectorAll('a')){if(a.pathname===path)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}window.dispatchEvent(new Event('pr:route'));}
- document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||a.pathname==='/compare-editions'||location.pathname.replace(/\/$/,'')==='/compare-editions'||a.search||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;const href=a.getAttribute('href');const path=anchors[href]||(a.origin===location.origin&&routes[a.pathname]?a.pathname:null);if(!path)return;e.preventDefault();e.stopImmediatePropagation();closeNavigation();const hash=path==='/accessories'?'#pr-catalogue-editions':'';history.pushState(null,'',path+hash);view();if(hash)document.getElementById(hash.slice(1))?.scrollIntoView();else window.scrollTo(0,0);},true);
+ function view(){const path=location.pathname.replace(/\/$/,'')||'/';const ids=routes[path];document.documentElement.toggleAttribute('data-pr-bundle-route',path==='/gaming-bundles');for(const el of main.children){if(el.tagName==='FOOTER')continue;const visible=ids?ids.includes(el.id):!['about-page','contact-page','faq-page'].includes(el.id);el.toggleAttribute('data-route-hidden',!visible);}for(const a of nav.querySelectorAll('a')){if(a.pathname===path)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}window.dispatchEvent(new Event('pr:route'));}
+ document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||a.search||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;const href=a.getAttribute('href');const path=anchors[href]||(a.origin===location.origin&&routes[a.pathname]?a.pathname:null);if(!path)return;e.preventDefault();e.stopImmediatePropagation();closeNavigation();const hash=path==='/accessories'?'#pr-catalogue-editions':path==='/consoles'&&['#why-genuine','#pr-edition-shop'].includes(a.hash)?a.hash:'';history.pushState(null,'',path+hash);view();if(hash)document.getElementById(hash.slice(1))?.scrollIntoView();else window.scrollTo(0,0);},true);
  window.prNavigate=path=>{history.pushState(null,'',path);view();window.scrollTo(0,0);}; window.addEventListener('popstate',view);view();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
