@@ -1,5 +1,5 @@
 import { renderEditionRating } from './edition-rating.js?v=ratings-217';
-import { accessoriesComingSoon, renderAccessoryCards } from './bundle-collection.js?v=original-1';
+import { accessoriesComingSoon, renderAccessoryCards } from './bundle-collection.js?v=accessory-order-1';
 import { colours, editions, localConsoleImage } from './catalogue.js?v=ratings-217';
 
 const options = [

@@ -27,6 +27,9 @@ test('Operation 27 displays every planned price and disables purchases', () => {
   assert.match(bundles, /3\.5-inch tempered glass screen protector 3-pack/);
   assert.doesNotMatch(bundles + accessories, /Proposed retail price/);
   assert.match(accessories, /Memory cards sold separately/);
+  for (const card of accessories.matchAll(/<article[\s\S]*?<\/article>/g)) {
+    assert.match(card[0], /<h3>[^<]+<\/h3>\s*(?:<p>[^<]+<\/p>\s*)?<div class="price">[^<]+<\/div>\s*<button/);
+  }
   assert.doesNotMatch(bundles + accessories, /<a |data-add|gid:\/\/|<form|\/checkout/);
 });
 

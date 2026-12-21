@@ -76,8 +76,8 @@ export function renderAccessoryCards() {
     <article class="product pr-holiday-card pr-catalogue-accessory" data-catalogue-accessory>
       <img src="${accessory.image}" alt="" loading="lazy" decoding="async">
       <h3>${accessory.name}</h3>
-      <div class="price">${money(accessory.priceCents)}</div>
       ${accessory.photoNote ? `<p>${accessory.photoNote}</p>` : ''}
+      <div class="price">${money(accessory.priceCents)}</div>
       ${comingSoon}
     </article>`).join('');
 }
