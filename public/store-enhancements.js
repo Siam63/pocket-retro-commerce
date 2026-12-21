@@ -5,30 +5,6 @@
  const E=(tag,cls,txt)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(txt!==undefined)node.textContent=txt;return node};
  let estimateKey, estimateTimer, estimateState;
  const dollars=c=>'$'+(Math.max(0,c)/100).toFixed(2)+' CAD';
- function installBar(){
-   if($('#pr-announcements'))return;
-   const bar=E('aside','pr-announcements');bar.id='pr-announcements';
-   bar.setAttribute('aria-label','Pocket Retro offers and updates');
-   const items=[
-     ['Browse our consoles and accessories','/contact?inquiry=restock'],
-     ['Explore the R36S Original','#pr-edition-shop'],
-     ['Canadian free-shipping threshold: $100 CAD','#shipping']
-   ];
-   const track=E('div','pr-announcement-track');
-   const makeGroup=(clone)=>{
-     const group=E('div','pr-announcement-group');
-     if(clone){group.setAttribute('aria-hidden','true');group.inert=true;}
-     for(const [name,href] of items){
-       const a=E('a','pr-announcement',name);a.href=href;
-       if(clone){a.tabIndex=-1;}
-       group.append(a);
-     }
-     return group;
-   };
-   track.append(makeGroup(false),makeGroup(true));
-   bar.append(track);document.body.prepend(bar);
- }
-
  function installInfo(){
    if($('#shipping'))return;
    const reference=$('#reviews')||$('footer');if(!reference)return;
@@ -130,6 +106,6 @@
      }
    },250);
  }
- function init(){installBar();installInfo();installCheckout();}
+ function init(){installInfo();installCheckout();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

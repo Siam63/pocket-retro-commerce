@@ -1,6 +1,15 @@
 /* New Pocket Retro additions, keeping existing premium navy gradient. */
-.pr-announcements{display:flex;align-items:center;justify-content:flex-start;gap:0;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;background:linear-gradient(100deg,#061427,#122f54,#07172b);border-bottom:1px solid rgba(108,174,245,.3);min-height:45px;padding:0 12px;scrollbar-width:thin}
-.pr-announcement{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex:none;scroll-snap-align:start;color:#e3f5ff!important;font-size:12px;font-weight:750;text-decoration:none;letter-spacing:.025em;padding:12px 22px;border-right:1px solid rgba(119,186,255,.22)}
+.pr-announcements {
+  width:100%;
+  min-height:44px;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+  scrollbar-width:thin;
+  background:linear-gradient(100deg,#061427,#122f54,#07172b);
+  border-bottom:1px solid rgba(108,174,245,.3);
+}
+.pr-announcement{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex:none;color:#e3f5ff!important;font-size:12px;font-weight:750;text-decoration:none;letter-spacing:.025em;padding:12px 22px;border-right:1px solid rgba(119,186,255,.22)}
+.pr-announcement:focus-visible{outline:2px solid #9bd7ff;outline-offset:-3px}
 .pr-announcement::before{content:'✦';color:#62bcff;margin-right:10px}
 .pr-announcement:hover{color:#fff!important;background:#144775}
 .pr-policy-heading{margin-bottom:22px}.pr-policy-heading span,.pr-referrals>div>span{color:#76c8ff;font-size:11px;font-weight:850;letter-spacing:.18em}
@@ -48,29 +57,16 @@
 @media(prefers-reduced-motion:reduce){.pr-review-slide{animation:none!important}.pr-review-arrow{transition:none}}
 
 
-/* Pocket Retro visual refresh: hands-free announcement marquee. */
-.pr-announcements {
-  overflow:hidden!important;
-  overflow-x:hidden!important;
-  scroll-snap-type:none!important;
-  padding:0!important;
-  width:100%;
-  min-height:44px;
-  position:relative;
-}
-.pr-announcement-track {
-  display:flex;
-  align-items:stretch;
-  width:max-content;
-  min-width:max-content;
-  animation:pr-announcement-marquee 38s linear infinite;
+.pr-announcements[data-marquee-ready]{overflow:hidden}
+.pr-announcement-track{display:flex;width:max-content}
+.pr-announcement-group,.pr-announcement-sequence{display:flex;flex:none;align-items:center}
+.pr-announcements[data-marquee-ready] .pr-announcement-track {
+  animation:pr-announcement-marquee var(--pr-marquee-duration) linear infinite;
   will-change:transform;
 }
-.pr-announcement-group {display:flex;flex:0 0 auto;align-items:center;white-space:nowrap;gap:0}
-.pr-announcement{scroll-snap-align:none!important}
 .pr-announcements:hover .pr-announcement-track,
 .pr-announcements:focus-within .pr-announcement-track{animation-play-state:paused}
-@keyframes pr-announcement-marquee{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@keyframes pr-announcement-marquee{to{transform:translateX(-50%)}}
 
 /* Four pages of three customer reviews; no user-operated horizontal scrollbar. */
 .pr-reviews .pr-review-viewport {
@@ -128,9 +124,8 @@
   .pr-review-controls{justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){
-  .pr-announcement-track{animation:none!important;width:100%;min-width:0}
-  .pr-announcement-group{flex-wrap:wrap;justify-content:center;white-space:normal}
-  .pr-announcement-group[aria-hidden=true]{display:none!important}
-  .pr-announcement{white-space:normal;text-align:center}
+  .pr-announcements[data-marquee-ready]{overflow-x:auto}
+  .pr-announcements[data-marquee-ready] .pr-announcement-track{animation:none;will-change:auto}
+  .pr-announcement-sequence[aria-hidden="true"],.pr-announcement-group[aria-hidden="true"]{display:none}
   .pr-reviews .pr-review-track{transition:none!important}
 }

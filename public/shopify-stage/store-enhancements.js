@@ -3,30 +3,6 @@
  'use strict';
  const $=s=>document.querySelector(s);
  const E=(tag,cls,txt)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(txt!==undefined)node.textContent=txt;return node};
- function installBar(){
-   if($('#pr-announcements'))return;
-   const bar=E('aside','pr-announcements');bar.id='pr-announcements';
-   bar.setAttribute('aria-label','Pocket Retro offers and updates');
-   const items=[
-     ['Explore the R36S Original','#pr-edition-shop'],
-     ['See the R36S in our gallery','#pr-gallery'],
-     ['Shipping and returns','#shipping']
-   ];
-   const track=E('div','pr-announcement-track');
-   const makeGroup=(clone)=>{
-     const group=E('div','pr-announcement-group');
-     if(clone){group.setAttribute('aria-hidden','true');group.inert=true;}
-     for(const [name,href] of items){
-       const a=E('a','pr-announcement',name);a.href=href;
-       if(clone){a.tabIndex=-1;}
-       group.append(a);
-     }
-     return group;
-   };
-   track.append(makeGroup(false),makeGroup(true));
-   bar.append(track);document.body.prepend(bar);
- }
-
  function installInfo(){
    if($('#shipping'))return;
    const reference=$('#reviews')||$('footer');if(!reference)return;
@@ -47,7 +23,7 @@
       const link=E('a','','Shipping & Returns');link.href='#shipping';nav.append(link);
    }
  }
- function init(){installBar();installInfo();}
+ function init(){installInfo();}
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
  else init();
 })();
