@@ -1,8 +1,8 @@
 import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=original-1';
-import { renderEditionRating } from '../edition-rating.js?v=edition-details-1';
+import { renderEditionRating } from '../edition-rating.js?v=ratings-217';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
 import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
-import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, originalSubtitle, money } from '../catalogue.js?v=original-1';
+import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, originalSubtitle, money } from '../catalogue.js?v=ratings-217';
 
 const $ = selector => document.querySelector(selector);
 let current = 'dual';
@@ -33,7 +33,7 @@ export function installEditionShop(add) {
         </div></div>
       <div class="pr-ed-panel"><div id="pr-ed-kicker"></div><h3 id="pr-ed-title"></h3>
         <div id="pr-ed-rating" class="pr-ed-rating" role="img"><span class="pr-ed-rating-stars" aria-hidden="true">★★★★★</span>
-        <strong class="pr-ed-rating-score"></strong><span class="pr-ed-rating-count"></span></div>
+        <span class="pr-ed-rating-count"></span></div>
         <p id="pr-ed-specs"></p>
         <div class="pr-ed-select-label">Colour <strong id="pr-ed-colour"></strong></div>
         <div id="pr-ed-swatches" class="pr-ed-swatches" role="group" aria-label="Console colour"></div>

@@ -1,5 +1,5 @@
 import { accessoriesComingSoon, renderAccessoryCards } from './bundle-collection.js?v=original-1';
-import { colours, editions, localConsoleImage } from './catalogue.js?v=original-1';
+import { colours, editions, localConsoleImage } from './catalogue.js?v=ratings-217';
 
 const options = [
   ['all', 'All'],
@@ -36,11 +36,10 @@ export function consoleCatalogueCard(key, colour) {
   rating.setAttribute('role', 'img');
   rating.setAttribute('aria-label', score + ' out of 5 stars based on ' + count + ' ' + unit);
   rating.innerHTML = '<span class="pr-catalogue-rating-stars" aria-hidden="true">★★★★★</span>';
-  const currentScore = document.createElement('strong');
-  currentScore.textContent = score;
   const reviewCount = document.createElement('span');
   reviewCount.textContent = '(' + count + ')';
-  rating.append(currentScore, reviewCount);
+  rating.style.setProperty('--pr-rating-fill', (Number(score) * 20) + '%');
+  rating.append(reviewCount);
   card.append(link, rating);
   return card;
 }

@@ -15,7 +15,7 @@
     while(hero.firstChild)copy.append(hero.firstChild);
     hero.append(copy);
     const trust=make('div','pr-hero-trust');
-    for(const t of ['Genuine R36S hardware','Choose your colour']) trust.append(make('span','',t));
+    trust.append(make('span','','Genuine R36S hardware'), make('span','pr-hero-colour-count','12 colours to choose from'));
     copy.append(trust);
     const primary=$('a.primary',copy);
     if(primary && primary.getAttribute('href')==='#shop'){primary.setAttribute('href','#colours');primary.textContent='Explore the colours →';}

@@ -96,7 +96,7 @@ test("Pure White uses the same versioned photo family even with a supplied image
 test("flagship retains its verified ratings and uses one customer-facing name", () => {
   assert.deepEqual(Object.keys(editions), ["dual"]);
   assert.equal(editions.dual.name, "R36S Original");
-  assert.equal(editions.dual.rating.count, 104);
+  assert.deepEqual(editions.dual.rating, { score: "4.9", count: 217, unit: "reviews" });
   assert.equal(editions.dual.badge, undefined);
 });
 

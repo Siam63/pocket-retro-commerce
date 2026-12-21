@@ -2,7 +2,7 @@ import { trackMeta } from "../meta-tracking.js?v=original-1";
 import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
 import { editions, imageURL, money } from '../catalogue.js?v=original-1';
 import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=original-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=original-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=ratings-217';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=original-1';
 import { installPages } from './pages.js?v=original-1';
 
@@ -78,6 +78,11 @@ function renderProductMetadata() {
       description: "Genuine Dual RAM Retro Gaming Handheld with a 3.5-inch display.",
       url: location.origin + "/consoles",
       image: [...new Set(variants.map(item => item.image && new URL(item.image, location.origin).href).filter(Boolean))],
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: Number(editions.dual.rating.score),
+        reviewCount: editions.dual.rating.count,
+      },
       offers: variants.map(item => ({
         "@type": "Offer",
         url: location.origin + "/consoles?colour=" + item.colour + "#pr-edition-shop",
