@@ -1,0 +1,8 @@
+/pixel/models-v1/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/pixel/runtime-v1/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/pixel/faq-embeddings-v1.json
+  Cache-Control: public, max-age=31536000, immutable

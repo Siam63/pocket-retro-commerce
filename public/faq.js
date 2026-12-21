@@ -1,70 +1,11 @@
+import { faqGroups } from './pixel/faq-knowledge.js?v=1';
+
 /* Pocket Retro FAQ | dedicated, accessible, searchable accordion page.
  * Everything is rendered client-side; no extra API requests or customer data storage.
  */
 (() => {
   'use strict';
-  const groups = [
-    {
-      id: 'consoles', title: 'Consoles & Gaming', note: 'Hardware, colours and getting started',
-      entries: [
-        ['What hardware comes with the R36S Original?', 'The R36S Original uses the original Dual RAM configuration, an RK3326 chipset, ArkOS 2.0 and a 3.5-inch display.', '/consoles#why-genuine', 'Why genuine matters'],
-        ['Does Dual RAM mean the console has two SD card slots?', 'No. Dual RAM refers to two RAM chips on the device motherboard. It does not mean two removable SD card slots.'],
-        ['Do the consoles come with games pre-installed?', 'The supplied configuration can vary. Contact us for details about the current batch.'],
-        ['Are the R36S consoles ready to play out of the box?', 'Yes. The consoles are configured for retro gaming. Charge the device as directed, turn it on, and browse the included game library.'],
-        ['Which retro gaming systems can the R36S play?', 'It supports compatible PlayStation, PSP and Nintendo 64 titles alongside classic systems. Performance varies by game and settings.', '/contact', 'Ask about compatibility'],
-        ['Can I add or remove games?', 'Yes. You can manage compatible game files using the console microSD card and a computer with a suitable reader. Back up your card first and only add games you are entitled to use.'],
-        ['Can I save my game progress?', 'Many included emulators support in-game saves or save states, depending on the game and platform. Save features vary between systems.'],
-        ['What colours are available?', 'The R36S Original comes in 12 colours. Check the colour selector for live availability.', '/consoles', 'Choose a colour'],
-        ['Do I need Wi-Fi to play?', 'Most games already included on the memory card are designed for offline play. Any network-based features depend on the particular device configuration and accessories.'],
-        ['Can I use my own microSD card?', 'You can use compatible cards, but setting up the operating system and game files requires care. Make a backup before changing cards, as incompatible or incorrectly prepared cards can prevent the console from booting.']
-      ]
-    },
-    {
-      id: 'shipping', title: 'Shipping & Orders', note: 'Costs, tracking, pickup and delivery',
-      entries: [
-        ['Do you ship internationally?', 'Shipping is planned for Canada and the United States. Contact us to ask about a destination while ordering is paused.'],
-        ['How much does shipping cost?', 'Planned standard rates are $12 CAD within Canada and $15 CAD to the United States. Online ordering is temporarily paused.', '/shipping-returns', 'Shipping details'],
-        ['Do you offer free shipping?', 'The planned Canadian free-shipping threshold is $100 CAD. Online ordering is currently paused.'],
-        ['When will my order ship?', 'For an existing order, contact us with your order details. New orders are paused while we restock.'],
-        ['How long does delivery take?', 'Delivery times vary based on your destination, carrier service and customs processing where applicable. Use the tracking information to follow your shipment after dispatch.'],
-        ['Will I receive a tracking number?', 'Yes. Our shipping options are tracked. Your tracking details are provided after your order is dispatched.'],
-        ['Can I pick up my order locally?', 'Local pickup can be arranged in Ajax, Ontario. Contact us before ordering to coordinate availability and a pickup time.', '/contact', 'Arrange pickup'],
-        ['Why does an item show SOLD OUT?', 'Popular colours and accessories can sell out between restocks. The product page reflects the availability recorded in our inventory system. Check back for updates or contact us about a specific item.'],
-        ['Are international customs fees included?', 'Import duties, taxes or customs-processing fees may apply depending on your destination and its rules. These are separate from Pocket Retro shipping charges unless explicitly stated at checkout.']
-      ]
-    },
-    {
-      id: 'returns', title: 'Warranty & Returns', note: 'Coverage and how we support your purchase',
-      entries: [
-        ['Do your consoles have a warranty?', 'Yes. Every R36S console includes a one-year voluntary hardware guarantee for manufacturing-related defects, including faulty buttons and display defects such as dead pixels.', '/shipping-returns', 'Read the policy'],
-        ['What is not covered by the hardware guarantee?', 'SD card and SD card-related issues, accidental damage, drops, liquid damage, and modified or altered devices are excluded from the voluntary guarantee. This does not limit applicable consumer rights.'],
-        ['What if my item arrives damaged or defective?', 'Contact us with your order information and video evidence showing the problem. Under our published policy, items damaged or defective on arrival qualify for a full refund after review, without limiting any rights provided by law.', '/contact', 'Contact support'],
-        ['Can I return an item if I change my mind?', 'Please contact us before sending anything back. Our published policy specifically addresses items that arrive damaged or defective; requests for other returns are reviewed based on the circumstances and applicable consumer law. Do not ship a return without instructions.', '/contact', 'Ask about returns'],
-        ['How do I request warranty support?', 'Use the Contact Us page and provide your order details, a description of the problem and any relevant photos or video. We will review the issue and discuss next steps.', '/contact', 'Get support']
-      ]
-    },
-    {
-      id: 'accessories', title: 'Accessories & Savings', note: 'Bundles, add-ons and special offers',
-      entries: [
-        ['Do you offer accessory bundle deals?', 'Yes. With an eligible console purchase, you can add the carrying-case-and-two-screen-protector set for $10 CAD extra, saving $5.00 compared with its $15.00 individual price. The offer depends on availability.', '/consoles', 'View editions'],
-        ['What does the No Box discount mean?', 'Selected consoles labeled No Box qualify for an extra 10% discount because they are supplied without their original retail packaging. This is a product-specific offer, not a shipping or checkout option.'],
-        ['How does the $5 referral reward work?', 'Refer a friend to Pocket Retro. After their qualifying purchase is completed and verified, you can claim a single-use $5 CAD voucher for a future purchase. Contact us about an existing voucher while ordering is paused.', '/shipping-returns', 'Referral information'],
-        ['Can I buy accessories without purchasing a console?', 'You can browse cases, screen protectors and SD card readers now. Ask us about availability while ordering is paused.', '/consoles', 'Browse accessories'],
-        ['Are accessories compatible with every handheld?', 'Our R36S accessories are intended for the listed device and dimensions. Check each product description before ordering, especially if your handheld is a different model.']
-      ]
-    },
-    {
-      id: 'help', title: 'Setup & Troubleshooting', note: 'Answers to common technical questions',
-      entries: [
-        ["My console won't turn on. What should I try?", 'Start by charging the device with a compatible cable and power source, then try powering it on again. If there is still no response, contact us with your order information and a short video of the issue.', '/contact', 'Contact support'],
-        ['Why is my screen black when I power on the R36S?', 'A black screen can have several causes, including low charge or a problem with the system memory card. Avoid repeatedly removing the card while the console is powered on. If basic charging and restart checks do not help, contact us before attempting a reflash.', '/contact', 'Get troubleshooting help'],
-        ['What if my SD card stops working?', 'First, power the console off fully. A damaged or improperly configured card may prevent startup or hide games. Keep a backup of your original files where possible. SD card-related issues are excluded from our voluntary one-year hardware guarantee, but you can still contact us for guidance.', '/contact', 'Ask for help'],
-        ['How do I add games to my R36S?', 'Use a compatible microSD reader and computer, back up the card, and place legally obtained, compatible game files in the correct system folders. Folder structure and supported formats differ by emulator and firmware.'],
-        ['How do I apply a tempered-glass screen protector?', 'Clean and dry the screen, align the protector carefully before lowering it, and gently press from the centre outward to remove trapped air. Check the listed dimensions for compatibility before applying.'],
-        ['What if I still need help with my order or device?', 'We are happy to help. Send a message through our Contact Us page with your order information and a clear description of your question.', '/contact', 'Contact Pocket Retro']
-      ]
-    }
-  ];
+  const groups = faqGroups(document.documentElement.dataset.pixelStore === 'legacy');
 
   const el = (tag, cls, content) => {
     const node = document.createElement(tag);
@@ -133,7 +74,7 @@
       const heading = el('div', 'pr-faq-group-heading');
       heading.append(title, note);
       section.append(heading);
-      for (const [question, answer, href, linkText] of group.entries) {
+      for (const { question, answer, href, linkText } of group.entries) {
         const details = el('details', 'pr-faq-item');
         const summary = el('summary', '', question);
         const content = el('div', 'pr-faq-answer');

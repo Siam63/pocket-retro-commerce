@@ -162,3 +162,44 @@ Until supplier inventory, checkout and fulfillment are verified, the default leg
 See [Meta tracking setup](META-TRACKING.md) for consent, Cloudflare D1 migrations,
 shop-paid webhook verification, test mode and operations. Measurement stays
 disabled until configured and explicitly enabled.
+
+## Pixel FAQ assistant
+
+The public FAQ page and Pixel use `public/pixel/faq-knowledge.js`. Keep the existing
+Shopify and legacy policy differences in that source. Edit questions, reviewed
+aliases and approved copy there. Pixel returns the stored answer verbatim.
+Its matching thresholds are in `public/pixel/retrieval.js`.
+
+Pixel runs the Apache-2.0 Xenova conversion of `all-MiniLM-L6-v2` (revision
+`751bff37182d3f1213fa05d7196b954e230abad9`, q8, 22,972,370-byte ONNX file)
+with Transformers.js 3.8.1. The versioned model and runtime files are served
+from Pages. Each file fits the 25 MiB Pages asset limit. The worker loads
+only after opening Pixel and runs single-threaded WASM. The storefront
+does not send chat events to Meta. History stays in session storage.
+
+### Update the FAQ index
+
+Using Node 24, install the pinned build dependency into a scratch directory
+and regenerate the committed index before building or deploying:
+
+```sh
+PIXEL_BUILD_DIR="$(mktemp -d)"
+npm install --prefix "$PIXEL_BUILD_DIR" --no-audit --no-fund @huggingface/transformers@3.8.1
+export PIXEL_TRANSFORMERS="$PIXEL_BUILD_DIR/node_modules/@huggingface/transformers/dist/transformers.node.mjs"
+node scripts/generate-faq-embeddings.mjs
+node scripts/evaluate-pixel-faq.mjs
+node --test tests/*.mjs
+```
+
+When deploying an updated index, give it a new filename and update the worker,
+generator, evaluation and tests to point to it. Bump the changed client asset
+URLs in the templates and import chain. Use new versioned directories when
+upgrading the model or runtime.
+
+### Release configuration
+
+Set `supportEmail` in `public/pixel/config.js` to the verified public support
+mailbox. Verify the fallback opens a draft addressed to that mailbox. When no
+address is configured, Pixel links to the existing Contact Us form. Do not
+release until the public support mailbox has been confirmed. No API keys,
+database changes or checkout configuration are needed.
