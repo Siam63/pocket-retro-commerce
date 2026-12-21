@@ -2,10 +2,11 @@ const primaryLinks = [
   ['/consoles', 'Consoles'],
   ['/gaming-bundles#pr-bundle-collection', 'Bundles'],
   ['/accessories#pr-catalogue-editions', 'Accessories'],
-  ['/consoles#why-genuine', 'Why Genuine Matters'],
+  ['/consoles#device-specs', 'Device Specs'],
   ['/reviews', 'Reviews'],
 ];
 const moreLinks = [
+  ['/consoles#why-genuine', 'Why Genuine Matters'],
   ['/gallery', 'Gallery'],
   ['/faq', 'FAQ'],
   ['/shipping-returns', 'Shipping & Returns'],

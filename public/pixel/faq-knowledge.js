@@ -1,3 +1,5 @@
+import { hardwareFAQs } from '../device-specs-data.js?v=1';
+
 // Approved FAQ copy for the Shopify and legacy storefronts.
 export const groups = [
   {
@@ -458,6 +460,12 @@ export const groups = [
         "keywords": []
       }
     ]
+  },
+  {
+    id: 'device-specs',
+    title: 'Device Specifications',
+    note: 'Hardware, ports, firmware and compatibility',
+    entries: hardwareFAQs,
   }
 ];
 

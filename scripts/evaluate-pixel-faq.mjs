@@ -8,7 +8,7 @@ env.allowRemoteModels = false;
 env.localModelPath = fileURLToPath(new URL('../public/pixel/models-v1/', import.meta.url));
 const extract = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype: 'q8' });
 const entries = faqGroups().flatMap(group => group.entries);
-const rows = JSON.parse(await readFile(new URL('../public/pixel/faq-embeddings-v1.json', import.meta.url), 'utf8'));
+const rows = JSON.parse(await readFile(new URL('../public/pixel/faq-embeddings-v2.json', import.meta.url), 'utf8'));
 const cases = [
   ['Is this a genuine R36S?', 'hardware'],
   ['Is this one of those cheap knockoffs?', 'hardware'],

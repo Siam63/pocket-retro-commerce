@@ -14,7 +14,7 @@ launcher.addEventListener('click', async () => {
   }
   launcher.disabled = true;
   try {
-    ({ openPanel, closePanel } = await import('./panel.js?v=1').then(module => module.mountPixel(root, launcher)));
+    ({ openPanel, closePanel } = await import('./panel.js?v=device-specs-1').then(module => module.mountPixel(root, launcher)));
     if (!root.hidden) openPanel();
   } catch {
     const link = document.createElement('a');

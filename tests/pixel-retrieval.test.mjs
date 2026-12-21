@@ -7,7 +7,7 @@ import { containsPrivateDetails, readHistory, saveHistory, supportLink } from '.
 
 const entries = faqGroups().flatMap(group => group.entries);
 const legacy = faqGroups(true).flatMap(group => group.entries);
-const index = JSON.parse(readFileSync(new URL('../public/pixel/faq-embeddings-v1.json', import.meta.url)));
+const index = JSON.parse(readFileSync(new URL('../public/pixel/faq-embeddings-v2.json', import.meta.url)));
 
 test('both storefronts use unique indexed FAQs with identical category and ID coverage', () => {
   assert.deepEqual(index.map(row => row.id), entries.map(entry => entry.id));
@@ -67,4 +67,15 @@ test('session history is bounded, restorable and clearable', () => {
   assert.equal(containsPrivateDetails('My email is tester@example.test'), true);
   assert.equal(containsPrivateDetails('order #1234'), true);
   assert.deepEqual(readHistory(undefined), []);
+});
+
+test('Pixel device hardware answers use the same values as the specification cards', async () => {
+  const { hardwareFAQs, specs, specGroups } = await import('../public/device-specs-data.js');
+  assert.equal(hardwareFAQs.length, 10);
+  assert.equal(specGroups.flatMap(([, keys]) => keys).length, Object.keys(specs).length);
+  for (const faq of hardwareFAQs) {
+    assert.deepEqual(matchText(faq.question, entries), { id: faq.id });
+    assert.equal(faq.answer, specs[faq.id.slice(5)][1]);
+    assert.equal(faq.href, '/consoles#device-specs');
+  }
 });

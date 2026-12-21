@@ -15,4 +15,4 @@ for (const entry of entries) {
   rows.push({ id: entry.id, vectors: embeddings.tolist().map(row => row.map(value => Number(value.toFixed(6)))) });
 }
 await extract.dispose();
-await writeFile(new URL('../public/pixel/faq-embeddings-v1.json', import.meta.url), JSON.stringify(rows) + '\n');
+await writeFile(new URL('../public/pixel/faq-embeddings-v2.json', import.meta.url), JSON.stringify(rows) + '\n');
