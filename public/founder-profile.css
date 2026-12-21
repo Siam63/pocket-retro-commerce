@@ -1,0 +1,50 @@
+.pr-founder {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  margin: 24px 0;
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid #38628a;
+  border-radius: 16px;
+  background: #101f34;
+  color: #e9f5ff;
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+.pr-founder .pr-founder-portrait {
+  display: block;
+  box-sizing: border-box;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border: 1px solid #77b7ed;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 12px #76bdff42;
+}
+.pr-founder-copy h2, .pr-founder-copy h3 { margin: 0; color: #eff8ff; }
+.pr-founder-copy h2 { font-size: clamp(23px, 4vw, 29px); }
+.pr-founder-copy h3 { font-size: 17px; }
+.pr-founder-copy p { margin: 0; color: #c2d5e8; }
+.pr-founder-copy .pr-founder-eyebrow {
+  margin-bottom: 5px;
+  color: #a2d9ff;
+  font-size: 12px;
+  font-weight: 750;
+}
+.pr-founder-copy .pr-founder-role { margin-top: 3px; font-weight: 650; }
+.pr-founder-copy .pr-founder-subtitle { margin-top: 3px; color: #a9c7e5; font-size: 13px; }
+.pr-founder-bio { max-width: 66ch; margin-top: 16px; }
+.pr-founder-bio p { margin-top: 8px; line-height: 1.55; }
+.pr-founder-bio strong { color: #b7e1ff; }
+@media (hover: hover) and (pointer: fine) {
+  .pr-founder:hover { border-color: #60a5fa; box-shadow: 0 0 18px #3b82f625; }
+}
+@media (max-width: 620px) {
+  .pr-founder { grid-template-columns: minmax(0, 1fr); gap: 14px; text-align: center; }
+  .pr-founder .pr-founder-portrait { width: 96px; height: 96px; justify-self: center; }
+  .pr-founder-bio { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-founder { transition: none; }
+}
