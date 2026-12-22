@@ -7,10 +7,10 @@ const icon = name => name === 'battery-charging' ?
 
 const section = document.querySelector('#device-specs');
 if (section) section.innerHTML = `
-  <div class="sectionhead">
+  <div class="sectionhead pr-spec-heading">
     <p class="pr-spec-eyebrow">ENGINEERED FOR RETRO GAMING</p>
     <h2 id="device-specs-title">Device Specifications</h2>
-    <p>The R36S Original is a compact vertical retro gaming handheld powered by a Rockchip RK3326 quad-core processor, 1GB of Dual RAM and a vibrant 3.5-inch IPS display. Designed to bring classic gaming experiences into a portable form factor.</p>
+    <p class="pr-spec-intro">Powered by a Rockchip RK3326 quad-core processor, 1GB of Dual RAM and a vibrant 3.5-inch IPS display. Classic gaming, engineered for portability.</p>
   </div>
   <ul class="pr-genuine-specs pr-spec-highlights">${highlights.map(([symbol, value, label]) =>
     `<li>${icon(symbol)}<h3>${value}</h3><p>${label}</p></li>`).join('')}</ul>

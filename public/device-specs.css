@@ -1,6 +1,19 @@
 #device-specs { scroll-margin-top: 12px; }
+#device-specs .pr-spec-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+}
+#device-specs .pr-spec-heading > * { margin: 0; }
+#device-specs-title { font-weight: 850; letter-spacing: -.045em; }
+#device-specs .pr-spec-intro { max-width: min(100%, 720px); color: #a8bdd9; }
+@media (min-width: 768px) {
+  #device-specs .pr-spec-eyebrow, #device-specs-title { white-space: nowrap; }
+}
 #device-specs .pr-spec-eyebrow { color: #9acfff; font-size: .75rem; font-weight: 750; letter-spacing: .12em; }
-#device-specs .pr-spec-highlights { margin-bottom: 16px; }
+#device-specs .pr-spec-highlights { margin: 24px 0 16px; }
 .pr-spec-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .pr-spec-card {
   min-width: 0;
