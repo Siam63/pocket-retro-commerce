@@ -30,12 +30,12 @@ export function mountPixel(root, launcher) {
   panel.setAttribute('role', 'region');
   panel.setAttribute('aria-labelledby', 'pixel-title');
   panel.innerHTML = `
-    <header class="pixel-header">
+    <div class="pixel-header">
       <img src="/pixel/pixel-mascot.svg" width="36" height="36" alt="">
       <div><h2 id="pixel-title">Pixel</h2><p>Pocket Retro Assistant</p></div>
       <button type="button" data-clear aria-label="Clear conversation" title="Clear conversation">↺</button>
       <button type="button" data-close aria-label="Minimize Pixel" title="Minimize Pixel">−</button>
-    </header>
+    </div>
     <div class="pixel-chat">
       <div class="pixel-history" role="log" aria-live="polite" aria-label="Conversation"></div>
       <div class="pixel-suggestions" aria-label="Suggested questions"></div>
@@ -45,7 +45,7 @@ export function mountPixel(root, launcher) {
       <input aria-label="Ask Pixel a question" placeholder="Ask Pixel a question..." maxlength="${limits.maxLength}" autocomplete="off">
       <button type="submit" aria-label="Send question" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 3 3 10l8 3 3 8 7-18ZM11 13l10-10"/></svg></button>
     </form>
-    <footer>Powered by Pocket Retro FAQs</footer>`;
+    <div class="pixel-footer">Powered by Pocket Retro FAQs</div>`;
   root.append(panel);
   const form = panel.querySelector('form');
   const input = form.elements[0];
@@ -77,7 +77,6 @@ export function mountPixel(root, launcher) {
     item.append(link);
   }
   function restore() {
-    log.replaceChildren();
     message(welcome);
     for (const record of history) {
       message(record.question, true);
@@ -86,7 +85,7 @@ export function mountPixel(root, launcher) {
     chips.hidden = history.length > 0;
     scrollLatest();
   }
-  function scrollLatest() { chat.scrollTop = chat.scrollHeight; }
+  function scrollLatest() { if (!panel.hidden) chat.scrollTop = chat.scrollHeight; }
   function syncForm() { send.disabled = Boolean(active) || !input.value.trim(); }
   function complete(id, clarify = false) {
     if (!active) return;
@@ -158,18 +157,25 @@ export function mountPixel(root, launcher) {
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.textContent = entry.question;
-    chip.addEventListener('click', () => { submit(entry.question); input.focus(); });
+    chip.addEventListener('click', () => {
+      submit(entry.question);
+      focusPanelControl();
+    });
     chips.append(chip);
   }
-  function openPanel() {
+  function focusPanelControl() {
+    panel.querySelector('[data-close]').focus({ preventScroll: true });
+  }
+  function openPanel(keyboardActivation = false) {
     panel.hidden = false;
     launcher.setAttribute('aria-expanded', 'true');
-    restore();
-    if (active) message(currentQuestion, true);
-    input.focus({ preventScroll: true });
+    scrollLatest();
+    if (keyboardActivation) focusPanelControl();
     startWorker();
   }
   function closePanel(restoreFocus = true) {
+    if (panel.hidden) return;
+    if (document.activeElement === input) input.blur();
     panel.hidden = true;
     launcher.setAttribute('aria-expanded', 'false');
     if (restoreFocus) launcher.focus({ preventScroll: true });
@@ -184,8 +190,8 @@ export function mountPixel(root, launcher) {
     status.textContent = '';
     input.value = '';
     syncForm();
+    log.replaceChildren();
     restore();
-    input.focus();
   });
   root.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !panel.hidden) {
@@ -197,11 +203,17 @@ export function mountPixel(root, launcher) {
   form.addEventListener('submit', event => { event.preventDefault(); submit(input.value.trim()); });
   const viewport = window.visualViewport;
   const resize = () => {
-    root.style.setProperty('--pixel-viewport', (viewport?.height ?? innerHeight) + 'px');
-    root.style.setProperty('--pixel-keyboard', Math.max(0, innerHeight - (viewport?.height ?? innerHeight) - (viewport?.offsetTop ?? 0)) + 'px');
+    const height = viewport?.height > 0 ? viewport.height : innerHeight;
+    root.style.setProperty('--pixel-viewport', height + 'px');
+    const keyboard = document.activeElement === input && (!viewport || Math.abs(viewport.scale - 1) < 0.01)
+      ? Math.max(0, innerHeight - height - (viewport?.offsetTop ?? 0)) : 0;
+    root.style.setProperty('--pixel-keyboard', keyboard + 'px');
   };
   viewport?.addEventListener('resize', resize);
   viewport?.addEventListener('scroll', resize);
+  input.addEventListener('focus', resize);
+  input.addEventListener('blur', resize);
+  restore();
   resize();
   panel.controls = { openPanel, closePanel };
   return panel.controls;
