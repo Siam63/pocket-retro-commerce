@@ -50,7 +50,7 @@ import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDis
           <figure><img src="/images/dual-ram-board-reference.webp" alt="R36S circuit board with two RAM chips stacked on the left side of the processor" loading="lazy"><figcaption><strong>Two RAM chips</strong><span>Visible together in the upper-left area of the motherboard.</span></figcaption></figure>
           <figure><img src="/images/dual-ram-chip-promo.webp" alt="R36S Original promotional illustration showing its dual-chip board design" loading="lazy"><figcaption><strong>ArkOS 2.0 · R36S Original</strong><span>Illustrative promotional image; internal components are shown for explanation.</span></figcaption></figure>
         </div>
-        <p class="pr-dual-explainer__note">Dual RAM describes the two RAM chips fitted to the motherboard, not two removable memory-card slots. Confirm the exact supplied hardware on arrival.</p>
+        <p class="pr-dual-explainer__note">The R36S Original features a V30 motherboard with the latest production date for this edition. Images are for illustrative purposes only.</p>
       </div>`;
     $('#shop .sectionhead').before(section);
     scrollToGamingBundles();
