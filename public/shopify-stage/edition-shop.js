@@ -55,8 +55,7 @@ export function installEditionShop(add) {
           <figure><img src="/images/dual-ram-chip-promo.webp" alt="R36S Original promotional illustration showing its dual-chip board design" loading="lazy"><figcaption><strong>ArkOS 2.0 · R36S Original</strong><span>Illustrative promotional image; internal components are shown for explanation.</span></figcaption></figure>
         </div>
         <p class="pr-dual-explainer__note">The R36S Original features a V30 motherboard with the latest production date for this edition. Images are for illustrative purposes only.</p>
-      </div>
-    <p class="pr-ed-disclaimer">Storage capacity and any included game licences are pending verification.</p>`;
+      </div>`;
   $('#shop .sectionhead').before(section);
   scrollToGamingBundles();
 
