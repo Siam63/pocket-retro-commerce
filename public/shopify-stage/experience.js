@@ -22,6 +22,8 @@
     pic.sizes='(max-width: 700px) 92vw, 45vw';
     const label=make('div','pr-hero-label');label.textContent='Pick your favourite colour';
     label.append(make('small','','Explore the R36S collection'));
+    const guarantee=$('.pr-hero-guarantee',copy);
+    if(guarantee){visual.classList.add('pr-hero-visual-with-guarantee');visual.append(guarantee);}
     visual.append(pic,label);hero.append(visual);
   }
   function installHighlights(){

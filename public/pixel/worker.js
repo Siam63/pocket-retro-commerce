@@ -14,7 +14,7 @@ self.onmessage = async ({ data }) => {
   try {
     model ??= Promise.all([
       pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype: 'q8', device: 'wasm' }),
-      fetch(new URL('./faq-embeddings-v2.json', import.meta.url)).then(response => {
+      fetch(new URL('./faq-embeddings-v3.json', import.meta.url)).then(response => {
         if (!response.ok) throw new Error('FAQ index unavailable');
         return response.json();
       }),

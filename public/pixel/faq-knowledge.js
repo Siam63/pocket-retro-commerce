@@ -1,3 +1,4 @@
+import { damagedReturn, returnPolicy } from '../return-policy-data.js?v=1';
 import { hardwareFAQs } from '../device-specs-data.js?v=1';
 
 // Approved FAQ copy for the Shopify and legacy storefronts.
@@ -291,21 +292,51 @@ export const groups = [
         "id": "damaged",
         "category": "returns",
         "question": "What if my item arrives damaged or defective?",
-        "answer": "Contact us with your order information and video evidence showing the problem. Under our published policy, items damaged or defective on arrival qualify for a full refund after review, without limiting any rights provided by law.",
-        "href": "/contact",
-        "linkText": "Contact support",
-        "aliases": [],
+        "answer": damagedReturn + " " + returnPolicy.damagedShipping + " " + returnPolicy.rights,
+        "href": "/shipping-returns#returns",
+        "linkText": "Read the return policy",
+        "aliases": ["what if i receive the wrong product", "who pays return shipping for a defective device"],
         "keywords": []
       },
       {
         "id": "returns",
         "category": "returns",
         "question": "Can I return an item if I change my mind?",
-        "answer": "Please contact us before sending anything back. Our published policy specifically addresses items that arrive damaged or defective; requests for other returns are reviewed based on the circumstances and applicable consumer law. Do not ship a return without instructions.",
-        "href": "/contact",
-        "linkText": "Ask about returns",
-        "aliases": [],
+        "answer": [returnPolicy.introduction, returnPolicy.condition, returnPolicy.instructions].join(" "),
+        "href": "/shipping-returns#returns",
+        "linkText": "Read the return policy",
+        "aliases": ["can i return it if i change my mind", "what is the 14 day money back guarantee", "can i return an opened device"],
         "keywords": []
+      },
+      {
+        id: 'return-shipping',
+        category: 'returns',
+        question: 'Who pays return shipping?',
+        answer: [returnPolicy.satisfactionShipping, returnPolicy.damagedShipping].join(' '),
+        href: '/shipping-returns#returns',
+        linkText: 'Read the return policy',
+        aliases: ['are original shipping fees refunded', 'who pays to ship a return'],
+        keywords: [],
+      },
+      {
+        id: 'return-refund',
+        category: 'returns',
+        question: 'How long does a refund take?',
+        answer: returnPolicy.refund,
+        href: '/shipping-returns#returns',
+        linkText: 'Read the return policy',
+        aliases: ['when will i get my refund', 'how long does refund processing take'],
+        keywords: [],
+      },
+      {
+        id: 'international-returns',
+        category: 'returns',
+        question: 'Does the guarantee apply to international orders?',
+        answer: [returnPolicy.international, returnPolicy.rights].join(' '),
+        href: '/shipping-returns#returns',
+        linkText: 'Read the return policy',
+        aliases: ['can international customers return a device', 'will import duties be refunded'],
+        keywords: [],
       },
       {
         "id": "warranty-request",

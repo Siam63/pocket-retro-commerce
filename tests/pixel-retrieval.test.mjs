@@ -7,7 +7,7 @@ import { containsPrivateDetails, readHistory, saveHistory, supportLink } from '.
 
 const entries = faqGroups().flatMap(group => group.entries);
 const legacy = faqGroups(true).flatMap(group => group.entries);
-const index = JSON.parse(readFileSync(new URL('../public/pixel/faq-embeddings-v2.json', import.meta.url)));
+const index = JSON.parse(readFileSync(new URL('../public/pixel/faq-embeddings-v3.json', import.meta.url)));
 
 test('both storefronts use unique indexed FAQs with identical category and ID coverage', () => {
   assert.deepEqual(index.map(row => row.id), entries.map(entry => entry.id));
@@ -77,5 +77,18 @@ test('Pixel device hardware answers use the same values as the specification car
     assert.deepEqual(matchText(faq.question, entries), { id: faq.id });
     assert.equal(faq.answer, specs[faq.id.slice(5)][1]);
     assert.equal(faq.href, '/consoles#device-specs');
+  }
+});
+
+test('return FAQs reflect the published guarantee while preserving the hardware warranty', () => {
+  for (const [question, id, detail] of [
+    ['Can I return an opened device?', 'returns', /within 14 days.*Opened and lightly used/],
+    ['Who pays return shipping?', 'return-shipping', /responsible for return shipping.*Pocket Retro covers/],
+    ['How long does a refund take?', 'return-refund', /3–5 business days/],
+    ['Does the guarantee apply to international orders?', 'international-returns', /domestic and international/],
+    ['Do your consoles have a warranty?', 'warranty', /one-year voluntary hardware guarantee/],
+  ]) {
+    assert.deepEqual(matchText(question, entries), { id });
+    assert.match(entries.find(entry => entry.id === id).answer, detail);
   }
 });
