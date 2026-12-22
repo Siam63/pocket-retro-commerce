@@ -5,7 +5,7 @@ import test from 'node:test';
 test('both announcement templates expose their original links before the shared marquee loads', () => {
   const cases = [
     ['index.html', ['/contact?inquiry=restock', '#pr-edition-shop', '#shipping']],
-    ['shopify-stage/index.html', ['#pr-edition-shop', '#pr-gallery', '#shipping']],
+    ['shopify-stage/index.html', ['#pr-edition-shop', '#pr-gallery', '#shipping', '#shipping']],
   ];
   for (const [page, expected] of cases) {
     const html = readFileSync(new URL('../public/' + page, import.meta.url), 'utf8');

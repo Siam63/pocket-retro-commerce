@@ -161,7 +161,7 @@
     const subtotal=Math.max(0,gross-bundle-noBox);
     const form=$('#orderForm'),country=form?.elements.country?.value||'CA';
     const selectedCountry=country==='OTHER'?form?.elements.other_country?.value?.toUpperCase()||'INT':country;
-    const shipping=subtotal>=10000?0:selectedCountry==='CA'?1000:selectedCountry==='US'?1500:2200;
+    const shipping=selectedCountry==='CA'?(subtotal>=15000?0:1200):selectedCountry==='US'?1500:subtotal>=10000?0:2200;
     return {gross,bundle,noBox,subtotal,shipping,total:subtotal+shipping};
   }
   function renderDrawer() {

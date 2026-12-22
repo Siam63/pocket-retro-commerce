@@ -1,3 +1,4 @@
+import { canadianFreeShippingCents } from '../shipping-policy.js?v=150-1';
 import { trackMeta } from "../meta-tracking.js?v=original-1";
 import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
 import { editions, imageURL, money } from '../catalogue.js?v=original-1';
@@ -23,6 +24,8 @@ let cartError = '';
 let needsRefresh = false;
 let loadingCatalogue = false;
 let drawer;
+let toast;
+let toastTimer;
 const pauseMessage = 'Checkout is paused while we prepare fulfillment and shipping.';
 
 function button(text, action) {
@@ -160,11 +163,23 @@ function installSummary(container, suffix) {
   $('.pr-drawer-checkout', container).addEventListener('click', () => requestCart({ action: 'checkout' }));
 }
 
+function openCart() {
+  if (!drawer.open) drawer.showModal();
+  refreshCart();
+}
+
+function showCartToast(title, detail, success = false) {
+  const message = toast.querySelector('[role="status"]');
+  toast.hidden = false;
+  toast.classList.toggle('pr-cart-toast-success', success);
+  message.replaceChildren(element('strong', '', title), element('span', '', detail));
+  toast.querySelector('button').hidden = !success;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 3000);
+}
+
 function installDrawer() {
-  const trigger = button('', () => {
-    drawer.showModal();
-    refreshCart();
-  });
+  const trigger = button('', openCart);
   trigger.id = 'pr-cart-open';
   trigger.className = 'pr-cart-open';
   trigger.setAttribute('aria-label', 'Open shopping cart');
@@ -183,6 +198,14 @@ function installDrawer() {
     <div class="pr-drawer-content"><div id="pr-drawer-items" class="pr-drawer-items"></div></div>
     <div class="pr-drawer-bottom"></div>`;
   document.body.append(drawer);
+  toast = element('aside', 'pr-shopify-cart-toast');
+  toast.hidden = true;
+  toast.innerHTML = '<span class="pr-shopify-cart-toast-icon" aria-hidden="true">✓</span><div role="status"></div>';
+  toast.append(button('View Cart', () => {
+    toast.hidden = true;
+    openCart();
+  }));
+  document.body.append(toast);
   $('.pr-drawer-close', drawer).addEventListener('click', () => drawer.close());
   drawer.addEventListener('click', event => {
     if (event.target !== drawer) return;
@@ -262,6 +285,16 @@ function renderCart() {
       row('Estimated total', cart.total, 'pr-total-line');
       const destination = cart.country === 'US' ? 'United States' : 'Canada';
       totals.append(element('p', 'muted', 'Shipping destination: ' + destination + '. Final shipping calculated at checkout.'));
+      if (cart.country === 'CA' && cart.currency === 'CAD' && Number.isFinite(cart.subtotal)) {
+        const remaining = Math.max(0, canadianFreeShippingCents - cart.subtotal);
+        const progress = element('progress', 'pr-cart-shipping-progress');
+        progress.max = canadianFreeShippingCents;
+        progress.value = cart.subtotal;
+        progress.setAttribute('aria-label', 'Canadian free standard shipping subtotal target');
+        const detail = remaining ? money(remaining) + ' to the Canadian free standard shipping subtotal target.'
+          : 'Canadian free standard shipping subtotal target reached.';
+        totals.append(element('p', 'muted pr-cart-shipping-message', detail), progress);
+      }
     }
     const country = $('.pr-country-select', summary);
     $('.pr-cart-country', summary).hidden = !cart?.lines.length;
@@ -327,6 +360,14 @@ async function requestCart(body, buyNow = false) {
           ...(value!=null && Number.isFinite(value) ? {value:Math.round(value)/100,currency:cart.currency} : {})});
       }
     }
+    if (body?.action === 'add' && !buyNow && !data.notice && cart) {
+      const quantityFor = lines => lines.filter(line => line.variantId === body.variantId)
+        .reduce((total, line) => total + line.quantity, 0);
+      const item = cart.lines.find(line => line.variantId === body.variantId);
+      if (item && quantityFor(cart.lines) > quantityFor(previous?.lines ?? [])) {
+        showCartToast('Added to cart', item.name, true);
+      }
+    }
     if (data.checkoutUrl) {
       location.assign(data.checkoutUrl);
       redirecting = true;
@@ -365,9 +406,10 @@ function refreshCart() {
 
 async function addToCart(product, bundle, buyNow = false) {
   if (!product?.available || !catalogue.cartEnabled || (buyNow && !catalogue.purchasingEnabled)) return 'This selection is currently unavailable.';
-  // Open the cart before updating so warnings or connection failures are visible.
-  if (!drawer.open) drawer.showModal();
-  return requestCart({ action: 'add', variantId: product.id, bundleId: bundle?.id }, buyNow);
+  if (busy) return 'Please wait for the current cart update.';
+  const error = await requestCart({ action: 'add', variantId: product.id, bundleId: bundle?.id }, buyNow);
+  if (error) showCartToast('Cart update', error);
+  return error;
 }
 
 function init() {

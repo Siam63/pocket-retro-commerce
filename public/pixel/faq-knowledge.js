@@ -1,3 +1,4 @@
+import { canadianShippingSummary } from '../shipping-policy.js?v=150-1';
 import { damagedReturn, returnPolicy } from '../return-policy-data.js?v=1';
 import { hardwareFAQs } from '../device-specs-data.js?v=1';
 
@@ -167,7 +168,7 @@ export const groups = [
         "id": "rates",
         "category": "shipping",
         "question": "How much does shipping cost?",
-        "answer": "Shopify confirms available shipping methods and rates for your destination at checkout.",
+        "answer": canadianShippingSummary,
         "href": "/shipping-returns",
         "linkText": "Shipping details",
         "aliases": [
@@ -180,7 +181,7 @@ export const groups = [
         ],
         "legacy": {
           "question": "How much does shipping cost?",
-          "answer": "Planned standard rates are $12 CAD within Canada and $15 CAD to the United States. Online ordering is temporarily paused.",
+          "answer": canadianShippingSummary,
           "href": "/shipping-returns",
           "linkText": "Shipping details"
         }
@@ -189,12 +190,12 @@ export const groups = [
         "id": "free-shipping",
         "category": "shipping",
         "question": "Do you offer free shipping?",
-        "answer": "Any available shipping offers and their eligibility are confirmed at Shopify checkout.",
-        "aliases": [],
+        "answer": canadianShippingSummary,
+        "aliases": ["what is the canadian free shipping threshold", "is shipping free over 150 dollars"],
         "keywords": [],
         "legacy": {
           "question": "Do you offer free shipping?",
-          "answer": "The planned Canadian free-shipping threshold is $100 CAD. Online ordering is currently paused."
+          "answer": canadianShippingSummary
         }
       },
       {

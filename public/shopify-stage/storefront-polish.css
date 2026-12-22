@@ -105,3 +105,53 @@ body:has(dialog.pr-cart-drawer[open]){overflow:hidden}
 .pr-drawer-voucher form{background:none;border:0;padding:0;display:block}
 .pr-drawer-voucher form[hidden]{display:none}
 #pr-checkout-summary .pr-cart-totals{margin-top:16px}
+
+.pr-shopify-cart-toast {
+  position: fixed;
+  z-index: 1200;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 76px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(372px, calc(100vw - 28px));
+  padding: 9px 11px;
+  border: 1px solid #5688b4;
+  border-radius: 12px;
+  background: #142944;
+  color: #e3f2ff;
+  box-shadow: 0 6px 18px #06142580;
+  font-size: .82rem;
+  animation: pr-cart-confirm-in 160ms ease-out;
+}
+.pr-shopify-cart-toast[hidden], .pr-shopify-cart-toast [hidden] { display: none; }
+.pr-shopify-cart-toast-icon { display: none; }
+.pr-cart-toast-success .pr-shopify-cart-toast-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #83caff;
+  border-radius: 50%;
+  color: #a9ddff;
+}
+.pr-shopify-cart-toast strong, .pr-shopify-cart-toast div span { display: block; }
+.pr-shopify-cart-toast button {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid #70a9d6;
+  border-radius: 8px;
+  background: #183958;
+  color: #ebf7ff;
+  white-space: nowrap;
+}
+.pr-cart-shipping-progress { width: 100%; accent-color: #72c6ff; }
+@keyframes pr-cart-confirm-in {
+  from { opacity: 0; transform: translateY(5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-shopify-cart-toast { animation: none; }
+}

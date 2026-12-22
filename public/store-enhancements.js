@@ -12,11 +12,11 @@
    wrap.innerHTML=`
      <div class="pr-policy-heading"><span>DELIVERY & PEACE OF MIND</span><h2>Shipping, returns & support</h2><p>Clear pricing, tracked shipping and straightforward hardware coverage.</p></div>
      <div class="pr-shipping-grid">
-       <article><span>CANADA</span><strong>$12 CAD</strong><p>Flat Rate - Tracked Shipping</p></article>
+       <article><span>CANADA</span><strong>$12 CAD</strong><p>Tracked Standard below $150 CAD</p></article>
        <article><span>UNITED STATES</span><strong>$15 CAD</strong><p>Flat Rate - Tracked Shipping</p></article>
        <article><span>INTERNATIONAL</span><strong>$24 CAD</strong><p>Flat Rate - Tracked Shipping</p></article>
      </div>
-     <p class="pr-free-ship">The planned Canadian free-shipping threshold is $100 CAD. Online ordering is paused while we restock. International availability is subject to confirmation. Contact us to ask about delivery to your address.</p>
+     <p class="pr-free-ship">Canadian standard shipping is free at $150 CAD or more. Canadian express shipping is $20 CAD. Online ordering is paused while we restock. International availability is subject to confirmation. Contact us to ask about delivery to your address.</p>
      <div class="pr-policy-grid"><article id="returns"></article>
      <article id="warranty"><h3>1-year hardware guarantee</h3><p>Every device includes a one-year guarantee against manufacturing-related hardware defects, including faulty buttons and display defects such as dead pixels. SD card and SD card-related issues are excluded.</p><p>Accidental damage, drops, liquid damage, and modified or altered devices are not covered by this voluntary hardware guarantee. This does not limit rights provided by applicable law.</p></article></div>
      <div class="pr-referrals" id="referrals"><div><span>SHARE THE NOSTALGIA</span><h3>Refer a friend. Get $5.</h3><p>Refer someone to Pocket Retro. Once their purchase is completed, claim a single-use $5 voucher for any product in our store. Vouchers are issued after we verify the referral sale. Contact us about an existing voucher while ordering is paused.</p></div><a href="/contact">Ask about a voucher</a></div>`;

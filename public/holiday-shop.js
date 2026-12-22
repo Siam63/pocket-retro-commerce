@@ -68,7 +68,7 @@ import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } fro
   function installBanner(){
     if(document.getElementById('pr-holiday-banner'))return;
     const banner=document.createElement('div');banner.id='pr-holiday-banner';
-    banner.innerHTML='<a href="#shipping" class="pr-highlight-free-ship">CANADIAN FREE-SHIPPING THRESHOLD: $100 CAD</a>';
+    banner.innerHTML='<a href="#shipping" class="pr-highlight-free-ship">CANADIAN FREE-SHIPPING THRESHOLD: $150 CAD</a>';
     const announcements=document.getElementById('pr-announcements');
     if(announcements)announcements.after(banner);else document.querySelector('header')?.before(banner);
   }

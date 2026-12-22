@@ -7,7 +7,7 @@ import { containsPrivateDetails, readHistory, saveHistory, supportLink } from '.
 
 const entries = faqGroups().flatMap(group => group.entries);
 const legacy = faqGroups(true).flatMap(group => group.entries);
-const index = JSON.parse(readFileSync(new URL('../public/pixel/faq-embeddings-v3.json', import.meta.url)));
+const index = JSON.parse(readFileSync(new URL('../public/pixel/faq-embeddings-v4.json', import.meta.url)));
 
 test('both storefronts use unique indexed FAQs with identical category and ID coverage', () => {
   assert.deepEqual(index.map(row => row.id), entries.map(entry => entry.id));
