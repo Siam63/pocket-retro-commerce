@@ -1,3 +1,4 @@
+import { canadianFreeShippingCents } from './shipping-policy.js?v=150-1';
 import { colours, localConsoleImage, localConsoleSources, money } from './catalogue.js?v=original-1';
 
 export const accessoriesComingSoon = {
@@ -33,7 +34,7 @@ export const gamingBundles = {
   ultimate: { name: 'Ultimate Bundle', priceCents: 9999, colour: 'green', components: ultimate, bestValue: true },
   enthusiast: {
     name: 'Enthusiast Bundle', priceCents: 10499, colour: 'purple',
-    components: [...ultimate, 'usb-dual-card-reader'], shipping: 'Eligible for free Canadian standard shipping',
+    components: [...ultimate, 'usb-dual-card-reader'],
   },
 };
 
@@ -64,7 +65,7 @@ export function renderGamingBundles() {
           <ul><li>Genuine R36S Original</li>
             ${bundle.components.map(key => `<li>${accessoriesComingSoon[key].shortName}</li>`).join('')}
           </ul>
-          ${bundle.shipping ? `<p class="pr-collection-offer">${bundle.shipping}</p>` : ''}
+          ${bundle.priceCents >= canadianFreeShippingCents ? '<p class="pr-collection-offer">Eligible for free Canadian standard shipping</p>' : ''}
           ${comingSoon}
         </article>`;
       }).join('')}

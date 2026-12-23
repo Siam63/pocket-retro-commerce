@@ -14,3 +14,5 @@
 .pr-meta-actions button:focus-visible { outline: 2px solid #b9e7ff; outline-offset: 3px; }
 .pr-meta-banner p { margin: 0; }
 .pr-meta-banner [data-status]:empty, .pr-meta-dialog [data-status]:empty { display: none; }
+/* Hide the separator while the optional preferences button is hidden. */
+.pr-meta-link:has([data-meta-preferences][hidden]) { display: none; }

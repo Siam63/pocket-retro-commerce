@@ -3,7 +3,8 @@ import { trackMeta } from "../meta-tracking.js?v=original-1";
 import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
 import { editions, imageURL, money } from '../catalogue.js?v=original-1';
 import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=single-filter-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=storage-notice-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=purchase-state-1';
+import { catalogueAfterFailure } from './purchase-state.js?v=1';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=original-1';
 import { installPages } from './pages.js?v=guarantee-1';
 
@@ -108,7 +109,7 @@ async function refreshCatalogue() {
     if (!Array.isArray(data.products)) throw Error();
     catalogue = data;
   } catch {
-    catalogue = { products: [], status: 'offline', cartEnabled: false };
+    catalogue = catalogueAfterFailure(catalogue);
   } finally {
     loadingCatalogue = false;
     renderEditionShop(catalogue);

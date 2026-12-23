@@ -13,10 +13,12 @@ const pages = {
   "/checkout": ["Online Ordering Paused | Pocket Retro", "Browse the Pocket Retro catalogue and ask about restock availability."],
 };
 
-export function storefrontMetadata(response, pathname) {
+const openCheckout = ["Your Cart | Pocket Retro", "Review your Pocket Retro cart and continue to secure Shopify checkout."];
+
+export function storefrontMetadata(response, pathname, shopifyEnabled = false) {
   if (!response.ok || !response.headers.get("Content-Type")?.includes("text/html")) return response;
   const page = pathname === "/index.html" ? "/" : pathname;
-  const [title,description] = pages[page] || pages["/"];
+  const [title,description] = page === "/checkout" && shopifyEnabled ? openCheckout : pages[page] || pages["/"];
   const canonical = origin+(page === "/checkout" ? "/" : page);
   const content = value => ({element:element=>element.setAttribute("content",value)});
   if (page === "/checkout") response.headers.set("X-Robots-Tag","noindex");
