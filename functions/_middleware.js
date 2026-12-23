@@ -38,5 +38,5 @@ export async function onRequest(context) {
   const response = await env.ASSETS.fetch(new Request(url, request));
   const headers = new Headers(response.headers);
   headers.set("Cache-Control", "no-store");
-  return storefrontMetadata(new Response(response.body, { status: response.status, headers }), pathname);
+  return storefrontMetadata(new Response(response.body, { status: response.status, headers }), pathname, enabled);
 }

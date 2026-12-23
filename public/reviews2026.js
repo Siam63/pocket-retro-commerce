@@ -22,7 +22,6 @@
     {name:"Arsalan M.",country:'',quote:"Ordered mine to Hamilton and received my device in 3 days. No issues with the device. Thanks.",photo:null},
     {name:"Bri K.",country:'',quote:"LOVE LOVE LOVE IT!! SOO many games from my childhood Im definitely buying more in the future",photo:null},
     {name:"Sharukh Hossain",country:'',quote:"devices look exactly as pictured, fit in my backpack and I take it literally everywhere lol",photo:null},
-    {name:"RK",country:'',quote:"Fantastic little device. Fits in my coat pocket and I can play it on my way to school.",photo:null},
     {name:"Abdul",country:'',quote:"Really love it, my kids have been playing non-stop. Thanks Siam.",photo:null},
     {name:"Hassan",country:'',quote:"very easy to add and delete games. Confirm it works on Mac 👍👍",photo:null},
     {name:"Rin A.",country:'',quote:"All I can say is wow… wish I had one of these growing up.",photo:null},

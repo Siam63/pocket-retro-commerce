@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { renderAccessoryCards, renderGamingBundles } from '../public/bundle-collection.js';
+import { gamingBundles, renderAccessoryCards, renderGamingBundles } from '../public/bundle-collection.js';
+import { canadianFreeShippingCents } from '../public/shipping-policy.js';
 
 test('Operation 27 displays every planned price and disables purchases', () => {
   const bundles = renderGamingBundles();
@@ -11,7 +12,8 @@ test('Operation 27 displays every planned price and disables purchases', () => {
   for (const price of ['10.00', '7.99'])
     assert.equal(accessories.split('$' + price + ' CAD').length - 1, 2);
   assert.match(bundles, /Best Value/);
-  assert.match(bundles, /Eligible for free Canadian standard shipping/);
+  const qualifying = Object.values(gamingBundles).filter(bundle => bundle.priceCents >= canadianFreeShippingCents);
+  assert.equal((bundles.match(/Eligible for free Canadian standard shipping/g) || []).length, qualifying.length);
   assert.equal((bundles.match(/type="button" disabled>Coming Soon/g) || []).length, 3);
   assert.equal((accessories.match(/type="button" disabled>Coming Soon/g) || []).length, 4);
   assert.doesNotMatch(accessories, /Photo coming soon/);

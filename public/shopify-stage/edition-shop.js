@@ -1,5 +1,6 @@
-import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=original-1';
+import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=shipping-threshold-1';
 import { renderEditionRating } from '../edition-rating.js?v=ratings-217';
+import { hidesRestockSignup, purchaseMessage } from './purchase-state.js?v=1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
 import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
 import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, originalSubtitle, money } from '../catalogue.js?v=ratings-217';
@@ -137,7 +138,7 @@ function renderSelection() {
 
   updateRestockNotify($('[data-restock-signup]'), { edition: current, colour,
     label: edition.name + ' · ' + label, source: 'shopify',
-    hidden: Boolean(product?.available && catalogue.cartEnabled && catalogue.purchasingEnabled) });
+    hidden: hidesRestockSignup(catalogue, product) });
   $('#pr-ed-specs').textContent = edition.features.join(' · ');
   renderEditionRating($('#pr-ed-rating'), edition.rating);
   const dual = current === 'dual';
@@ -163,9 +164,7 @@ function renderSelection() {
   $('#pr-ed-bundle-price').textContent = bundle ? money(bundle.price_cents) : '';
   $('#pr-ed-price').textContent = money(product?.price_cents ?? edition.price);
   updatePurchaseButtons(product);
-  $('#pr-ed-message').textContent = catalogue.cartEnabled
-    ? 'Shipping, discounts and final totals are confirmed at checkout.'
-    : 'Purchasing is paused while we prepare Shopify checkout.';
+  $('#pr-ed-message').textContent = purchaseMessage(catalogue);
 }
 
 function updatePurchaseButtons(product) {
