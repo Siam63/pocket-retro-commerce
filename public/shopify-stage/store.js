@@ -1,13 +1,13 @@
 import { canadianFreeShippingCents } from '../shipping-policy.js?v=150-1';
 import { trackMeta } from "../meta-tracking.js?v=bundles-1";
-import { showProductPhoto } from '../product-photo.js?v=no-rating-1';
-import { editions, imageURL, money } from '../catalogue.js?v=no-rating-1';
-import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=no-rating-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=no-rating-1';
+import { showProductPhoto } from '../product-photo.js?v=hardware-first-1';
+import { editions, imageURL, money } from '../catalogue.js?v=hardware-first-1';
+import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=hardware-first-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=hardware-first-1';
 import { createCartRefresh } from './cart-refresh.js?v=1';
 import { catalogueAfterFailure } from './purchase-state.js?v=1';
-import { installGallery, renderGallery } from './showcase-gallery.js?v=no-rating-1';
-import { installPages } from './pages.js?v=no-rating-1';
+import { installGallery, renderGallery } from './showcase-gallery.js?v=hardware-first-1';
+import { installPages } from './pages.js?v=hardware-first-1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 function element(tag, className, text) {
@@ -280,7 +280,7 @@ function renderCart() {
       };
       row('Shopify subtotal', cart.subtotal, 'pr-subtotal-line');
       row('Estimated total', cart.total, 'pr-total-line');
-      totals.append(element('p', 'pr-cart-emulators', 'Emulators included, so you can add games you have the right to use.'));
+      totals.append(element('p', 'pr-cart-emulators', 'Games not included. Emulators included, so you can add games you have the right to use.'));
       const destination = cart.country === 'US' ? 'United States' : 'Canada';
       totals.append(element('p', 'muted', 'Shipping destination: ' + destination + '. Final shipping calculated at checkout.'));
       if (cart.country === 'CA' && cart.currency === 'CAD' && Number.isFinite(cart.subtotal)) {

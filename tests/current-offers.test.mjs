@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { onRequest } from '../functions/_middleware.js';
 import { isComingSoonAccessory, listSeparateAccessories } from '../public/bundle-collection.js';
 import { canadianShippingSummary } from '../public/shipping-policy.js';
@@ -29,13 +29,24 @@ test('shipping information offers Canadian delivery only', () => {
 });
 
 test('the cart and FAQ say what software comes with a console', () => {
-  const line = 'Emulators included, so you can add games you have the right to use.';
-  assert.ok(read('shopify-stage/store.js').includes(line));
+  const line = 'Games not included. Emulators included, so you can add games you have the right to use.';
+  const emulators = 'Emulators included, so you can add games you have the right to use.';
+  for (const path of ['store.js', 'edition-shop.js', 'index.html']) assert.ok(read('shopify-stage/' + path).includes(line), path);
   for (const legacy of [false, true]) {
     const entries = faqGroups(legacy).flatMap(group => group.entries);
     const answer = entries.find(entry => entry.id === 'storage').answer;
-    assert.ok(answer.includes(line));
+    assert.ok(answer.includes(emulators));
     assert.match(answer, /Games are not included/);
     assert.ok(entries.every(entry => !/included game library|games already included/i.test(entry.answer)));
+  }
+});
+
+test('no page or product record advertises a game count or built-in library', () => {
+  const root = new URL('../', import.meta.url);
+  const files = ['public', 'public/shopify-stage', 'public/pixel', 'functions'].flatMap(folder =>
+    readdirSync(new URL(folder + '/', root)).filter(name => /\.(js|html|xml)$/.test(name)).map(name => folder + '/' + name));
+  for (const path of files) {
+    assert.doesNotMatch(readFileSync(new URL(path, root), 'utf8'),
+      /\b\d[\d,]*\s*(\+|k\+?)?\s*(retro |classic |pre-?installed |built-in )?games\b|pre-?(installed|loaded) (games|library)|game libraries can vary|games you grew up with/i, path);
   }
 });

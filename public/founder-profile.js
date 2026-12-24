@@ -13,7 +13,7 @@ export function createFounderProfile() {
       <div class="pr-founder-bio">
         <h3>The Person Behind Pocket Retro</h3>
         <p>As a software engineer with over five years of experience, I've always had a passion for technology, entrepreneurship and the nostalgia of classic gaming.</p>
-        <p>I created Pocket Retro with a simple mission: to give people of all ages the opportunity to rediscover the games, memories and experiences that made their childhood special, all in one compact handheld device.</p>
+        <p>I created Pocket Retro with a simple mission: to give people of all ages the opportunity to rediscover the gaming systems, memories and experiences that made their childhood special, all in one compact handheld device.</p>
         <p>Pocket Retro is more than a business to me. It's a way of bringing a little piece of our childhood back into our everyday lives.</p>
         <p><strong>Big memories. Small device.</strong></p>
       </div>
