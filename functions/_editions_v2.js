@@ -31,7 +31,7 @@ export async function ensureEditionsV2(db) {
     `INSERT OR IGNORE INTO products(id,name,description,price_cents,stock,image,active,sort_order)
      VALUES('lake-blue-dual','R36S Dual RAM Edition · Lake Blue',
             'Dual RAM-chip layout • ArkOS 2.0 • 64GB',6500,0,
-            '/images/gallery/lake-blue-in-hand.webp',1,107)`
+            '/images/gallery/lake-blue-in-hand-v2.webp',1,107)`
   ));
   updates.push(db.prepare(
     `UPDATE products SET name='R36S Dual RAM Edition · Lake Blue',price_cents=6500,sort_order=107

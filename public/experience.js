@@ -51,7 +51,7 @@
     const hero=$('main .hero');if(!hero || $('#pr-highlights'))return;
     const section=make('section','pr-highlights');section.id='pr-highlights';
     const items=[
-      ['◈','Ready for nostalgia','Classic handheld gaming in a portable format.'],
+      ['◈','Multi-system retro gaming','One handheld for classic consoles, handhelds and arcade systems.'],
       ['▣','3.5-inch IPS screen','A sharp display in a compact console.'],
       ['✦','Shipping questions','Contact us about delivery or tracking for an existing order.'],
       ['⌖','Local pickup','Pickup is available in Ajax, Ontario.']

@@ -30,7 +30,7 @@
     const hero=$('main .hero');if(!hero || $('#pr-highlights'))return;
     const section=make('section','pr-highlights');section.id='pr-highlights';
     const items=[
-      ['◈','Ready for nostalgia','Classic handheld gaming in a portable format.'],
+      ['◈','Multi-system retro gaming','One handheld for classic consoles, handhelds and arcade systems.'],
       ['▣','R36S Original','Genuine Dual RAM hardware.'],
       ['✦','Tracked shipping','Shipping options are confirmed at checkout.'],
       ['⌖','Local pickup','Pickup is available in Ajax, Ontario.']

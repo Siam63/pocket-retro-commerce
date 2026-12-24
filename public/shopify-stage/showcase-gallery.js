@@ -1,13 +1,13 @@
-import { showProductPhoto } from '../product-photo.js?v=no-rating-1';
-import { colours, consoleImage, imageURL, isConsolePhotoPending, money } from "../catalogue.js?v=no-rating-1";
+import { showProductPhoto } from '../product-photo.js?v=hardware-first-1';
+import { colours, consoleImage, imageURL, isConsolePhotoPending, money } from "../catalogue.js?v=hardware-first-1";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const LIVE_IMAGES = [
-  {colour:'black',src:'/images/gallery/black-in-hand-v2.webp',label:'Black in Hand',detail:'See the Vanta Black console in hand.',alt:'Vanta Black R36S handheld in an adult’s hands'},
-  {colour:'red',src:'/images/gallery/red-in-hand-v2.webp',label:'Red in Hand',detail:'See the Volcanic Red console in hand.',alt:'Volcanic Red R36S handheld in an adult’s hands'},
-  {colour:'lake-blue',src:'/images/gallery/lake-blue-in-hand.webp',label:'Lake Blue in Hand',detail:'See the R36S Original in Lake Blue.',alt:'Lake Blue R36S handheld in an adult’s hand'},
+  {colour:'black',src:'/images/gallery/black-in-hand.webp',label:'Black in Hand',detail:'See the Vanta Black console in hand.',alt:'Vanta Black R36S handheld in an adult’s hands'},
+  {colour:'red',src:'/images/gallery/red-in-hand-v3.webp',label:'Red in Hand',detail:'See the Volcanic Red console in hand.',alt:'Volcanic Red R36S handheld in an adult’s hands'},
+  {colour:'lake-blue',src:'/images/gallery/lake-blue-in-hand-v2.webp',label:'Lake Blue in Hand',detail:'See the R36S Original in Lake Blue.',alt:'Lake Blue R36S handheld in an adult’s hand'},
   {colour:'white',src:'/images/gallery/white-in-hand.webp',label:'White in Hand',detail:'See the Frost White handheld up close.',alt:'Frost White R36S handheld in an adult’s hand'},
-  {colour:'purple',src:'/images/gallery/purple-in-hand-v2.webp',label:'Purple in Hand',detail:'See the Amethyst Purple console in hand.',alt:'Amethyst Purple R36S handheld in an adult’s hand'},
+  {colour:'purple',src:'/images/gallery/purple-in-hand.webp',label:'Purple in Hand',detail:'See the Amethyst Purple console in hand.',alt:'Amethyst Purple R36S handheld in an adult’s hand'},
 
 ];
 const $el = (tag,className,text) => { const e=document.createElement(tag); if(className)e.className=className; if(text!==undefined)e.textContent=text; return e; };

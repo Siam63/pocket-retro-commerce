@@ -6,8 +6,8 @@
   'use strict';
   const REVIEWS=[
     {name:'Brad C.',country:'',quote:'Very compact and lightweight, similar size to an iPhone. I take this with me whenever I travel, and it\'s made commutes so much better.',photo:'blue-hand',photoAlt:'Blue R36S console held in a hand'},
-    {name:'Anthony',country:'Mexico',quote:'I bought two for my kids and they absolutely LOVE it.',photo:'red-hand',photoAlt:'Red R36S console being played in hand'},
-    {name:'Kent L.',country:'Canada',quote:'One of the best Facebook marketplace experiences I\'ve ever had. Thanks Siam for this incredible device. Brought back so many great memories.',photo:'blue-rear',photoAlt:'Transparent blue R36S console, rear view'},
+    {name:'Anthony',country:'Mexico',quote:'I bought two for my kids and they absolutely LOVE it.',photo:null},
+    {name:'Kent L.',country:'Canada',quote:'One of the best Facebook marketplace experiences I\'ve ever had. Thanks Siam for this incredible device. Brought back so many great memories.',photo:null},
     {name:'Raymond C.',country:'',quote:'Super friendly seller, punctual and respectful. I love my device! I\'ve been using it daily.',photo:null},
     {name:'Mary',country:'',quote:'I was having a few technical difficulties with the device, but Siam was able to resolve them. Now it\'s working like new :)',photo:null},
     {name:'Anna K.',country:'',quote:'Got a blue, purple and red device for my nieces and nephews for Christmas! They\'re going to love it. Thanks Siam for the swift transaction!',photo:'blue-box',photoAlt:'Blue R36S console and its original packaging'},
@@ -21,13 +21,8 @@
     {name:"Aneesa",country:'',quote:"5 out of 5 service. Siam handled all my questions and I was able to ask questions over the phone. My daughter is enjoying very much, thank you 😊",photo:null}
   ];
   const PHOTOS=Object.freeze({
-    'purple-box':'/images/reviews/purple-box.webp',
     'blue-hand':'/images/reviews/blue-hand.webp',
-    'red-hand':'/images/reviews/red-hand.webp',
-    'red-room':'/images/reviews/red-room.webp',
-    'blue-box':'/images/reviews/blue-box.webp',
-    'red-desk':'/images/reviews/red-desk.webp',
-    'blue-rear':'/images/reviews/blue-rear.webp'
+    'blue-box':'/images/reviews/blue-box.webp'
   });
   const PER_PAGE=3, PAGE_COUNT=Math.ceil(REVIEWS.length/PER_PAGE), AUTO_MS=12000;
   const E=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;};

@@ -29,7 +29,7 @@ export async function ensureEditions(db) {
       ? '/images/r36s-solid-white.png'
       : '/images/r36s-transparent-' + colour + '.png';
     const standardName = 'R36S Standard Edition · ' + label;
-    const standardDescription = 'Single RAM-chip layout • 64GB • 15,000+ games';
+    const standardDescription = 'Single RAM-chip layout • 64GB';
     const dualName = 'R36S Dual RAM Edition · ' + label;
     const dualDescription = 'Dual RAM-chip layout • ArkOS 2.0 • 64GB';
 

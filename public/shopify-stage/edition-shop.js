@@ -1,8 +1,8 @@
-import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=no-rating-1';
+import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=hardware-first-1';
 import { hidesRestockSignup, purchaseMessage } from './purchase-state.js?v=1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
-import { showProductPhoto } from '../product-photo.js?v=no-rating-1';
-import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, originalSubtitle, money } from '../catalogue.js?v=no-rating-1';
+import { showProductPhoto } from '../product-photo.js?v=hardware-first-1';
+import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, originalSubtitle, money } from '../catalogue.js?v=hardware-first-1';
 
 const $ = selector => document.querySelector(selector);
 let current = 'dual';
@@ -41,6 +41,7 @@ export function installEditionShop(add) {
         </label>
         <div class="pr-ed-buy"><strong id="pr-ed-price">—</strong><button class="primary" id="pr-ed-add" type="button" disabled>Add to Cart</button>
         <button class="primary" id="pr-ed-now" type="button" hidden disabled>Buy Now</button></div>
+        <p class="pr-ed-disclaimer">Games not included. Emulators included, so you can add games you have the right to use.</p>
         ${restockNotify}<p id="pr-ed-message" role="status"></p>
       </div>
     </div>
