@@ -4,6 +4,7 @@ import { showProductPhoto } from '../product-photo.js?v=two-editions-1';
 import { editions, imageURL, money } from '../catalogue.js?v=original-1';
 import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=single-filter-1';
 import { installEditionShop, renderEditionShop } from './edition-shop.js?v=purchase-state-1';
+import { createCartRefresh } from './cart-refresh.js?v=1';
 import { catalogueAfterFailure } from './purchase-state.js?v=1';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=original-1';
 import { installPages } from './pages.js?v=guarantee-1';
@@ -401,12 +402,14 @@ async function requestCart(body, buyNow = false) {
   return cartError;
 }
 
+const cartRefresh = createCartRefresh(() => requestCart(), () => busy);
 function refreshCart() {
-  return requestCart();
+  return cartRefresh.refresh();
 }
 
 async function addToCart(product, bundle, buyNow = false) {
   if (!product?.available || !catalogue.cartEnabled || (buyNow && !catalogue.purchasingEnabled)) return 'This selection is currently unavailable.';
+  await cartRefresh.settled();
   if (busy) return 'Please wait for the current cart update.';
   const error = await requestCart({ action: 'add', variantId: product.id, bundleId: bundle?.id }, buyNow);
   if (error) showCartToast('Cart update', error);
