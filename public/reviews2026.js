@@ -5,27 +5,19 @@
 (()=>{
   'use strict';
   const REVIEWS=[
-    {name:'Nancy B.',country:'Canada',quote:'I was skeptical at first, but the console truly has over 20,000 games spanning several different types of consoles. My kids absolutely LOVE this device. Top notch customer service.',photo:'purple-box',photoAlt:'Purple R36S console and retail box on a counter'},
     {name:'Brad C.',country:'',quote:'Very compact and lightweight, similar size to an iPhone. I take this with me whenever I travel, and it\'s made commutes so much better.',photo:'blue-hand',photoAlt:'Blue R36S console held in a hand'},
-    {name:'Ahmed S.',country:'UAE',quote:'Bought a dual RAM slot r36s device from Siam. Pleased to say it\'s a genuine R36s console. 64GB memory as advertised, has 20000 games pre installed, and the motherboard has the correct date with a wifi slot. Many devices will have a single slot for RAM so it\'s nice Siam offers both devices... Easy to add and remove games, came with all my favourite Pokemon games.',photo:null},
     {name:'Anthony',country:'Mexico',quote:'I bought two for my kids and they absolutely LOVE it.',photo:'red-hand',photoAlt:'Red R36S console being played in hand'},
-    {name:'Jai',country:'USA',quote:'Bought 3! 1 for myself, and 2 to gift to friends for their birthdays, and now we can all play Pokemon together. Super happy with my purchase!!',photo:'red-desk',photoAlt:'Red R36S console shown on a desk'},
     {name:'Kent L.',country:'Canada',quote:'One of the best Facebook marketplace experiences I\'ve ever had. Thanks Siam for this incredible device. Brought back so many great memories.',photo:'blue-rear',photoAlt:'Transparent blue R36S console, rear view'},
     {name:'Raymond C.',country:'',quote:'Super friendly seller, punctual and respectful. I love my device! I\'ve been using it daily.',photo:null},
-    {name:'Michael Tran',country:'',quote:'Device has well over 15 thousand games. Was skeptical at first but these devices are fantastic. My kid loves his.',photo:null},
     {name:'Mary',country:'',quote:'I was having a few technical difficulties with the device, but Siam was able to resolve them. Now it\'s working like new :)',photo:null},
     {name:'Anna K.',country:'',quote:'Got a blue, purple and red device for my nieces and nephews for Christmas! They\'re going to love it. Thanks Siam for the swift transaction!',photo:'blue-box',photoAlt:'Blue R36S console and its original packaging'},
     {name:'Hilary',country:'',quote:'Perfect birthday gift for my 6 year old. He\'s been loving his.',photo:null},
-    {name:'Manny',country:'',quote:'Super device. The screen is nice and bright, me and my kids have been playing Mario Kart non stop for days lol.',photo:'red-room',photoAlt:'Red R36S console in a home gaming setup'},
     {name:"Natasha",country:'',quote:"Fantastic little device. Fits in my coat pocket and I can play it on my way to school.",photo:null},
-    {name:"Vincent Cho",country:'',quote:"This might actually be one of my favourite purchases of 2026. Insane how many games are packed into such a small device.",photo:null},
     {name:"Arsalan M.",country:'',quote:"Ordered mine to Hamilton and received my device in 3 days. No issues with the device. Thanks.",photo:null},
-    {name:"Bri K.",country:'',quote:"LOVE LOVE LOVE IT!! SOO many games from my childhood Im definitely buying more in the future",photo:null},
     {name:"Sharukh Hossain",country:'',quote:"devices look exactly as pictured, fit in my backpack and I take it literally everywhere lol",photo:null},
     {name:"Abdul",country:'',quote:"Really love it, my kids have been playing non-stop. Thanks Siam.",photo:null},
     {name:"Hassan",country:'',quote:"very easy to add and delete games. Confirm it works on Mac 👍👍",photo:null},
     {name:"Rin A.",country:'',quote:"All I can say is wow… wish I had one of these growing up.",photo:null},
-    {name:"Stephen Olier",country:'',quote:"Grew up playing N64 and gameboy colour and these had a great selection for each. Been playing God of War as well and the dual RAM version hasn’t struggled one bit.",photo:null},
     {name:"Aneesa",country:'',quote:"5 out of 5 service. Siam handled all my questions and I was able to ask questions over the phone. My daughter is enjoying very much, thank you 😊",photo:null}
   ];
   const PHOTOS=Object.freeze({

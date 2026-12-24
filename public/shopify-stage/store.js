@@ -280,6 +280,7 @@ function renderCart() {
       };
       row('Shopify subtotal', cart.subtotal, 'pr-subtotal-line');
       row('Estimated total', cart.total, 'pr-total-line');
+      totals.append(element('p', 'pr-cart-emulators', 'Emulators included, so you can add games you have the right to use.'));
       const destination = cart.country === 'US' ? 'United States' : 'Canada';
       totals.append(element('p', 'muted', 'Shipping destination: ' + destination + '. Final shipping calculated at checkout.'));
       if (cart.country === 'CA' && cart.currency === 'CAD' && Number.isFinite(cart.subtotal)) {

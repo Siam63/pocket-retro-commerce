@@ -8,3 +8,10 @@ test('every customer review quote appears once', () => {
   assert.equal(quotes.length, (source.match(/\{name:/g) || []).length);
   assert.equal(new Set(quotes).size, quotes.length);
 });
+
+test('reviews do not promise built-in games', () => {
+  for (const path of ['reviews2026.js', 'index.html', 'shopify-stage/index.html']) {
+    const source = readFileSync(new URL('../public/' + path, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /pok[eé]mon|mario|god of war|\d+(,000|000| thousand) games|many games/i, path);
+  }
+});

@@ -42,12 +42,12 @@ export const groups = [
         "id": "storage",
         "category": "consoles",
         "question": "What storage and games are included?",
-        "answer": "Physical storage capacity and any included game licences are pending verification.",
+        "answer": "Games are not included. Emulators included, so you can add games you have the right to use. Contact us to confirm the storage size for the current batch.",
         "aliases": [],
         "keywords": [],
         "legacy": {
           "question": "Do the consoles come with games pre-installed?",
-          "answer": "The supplied configuration can vary. Contact us for details about the current batch."
+          "answer": "No. Games are not included. Emulators included, so you can add games you have the right to use. Contact us to confirm the storage size for the current batch."
         }
       },
       {
@@ -59,7 +59,7 @@ export const groups = [
         "keywords": [],
         "legacy": {
           "question": "Are the R36S consoles ready to play out of the box?",
-          "answer": "Yes. The consoles are configured for retro gaming. Charge the device as directed, turn it on, and browse the included game library."
+          "answer": "Emulators included, so you can add games you have the right to use. Charge the device as directed, then add your games to the microSD card."
         }
       },
       {
@@ -134,7 +134,7 @@ export const groups = [
         "keywords": [],
         "legacy": {
           "question": "Do I need Wi-Fi to play?",
-          "answer": "Most games already included on the memory card are designed for offline play. Any network-based features depend on the particular device configuration and accessories."
+          "answer": "Offline play depends on the game and emulator. Any network-based features depend on the particular device configuration and accessories."
         }
       },
       {
