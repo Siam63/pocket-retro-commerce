@@ -1,5 +1,5 @@
 import { canadianFreeShippingCents } from './shipping-policy.js?v=150-1';
-import { colours, localConsoleImage, localConsoleSources, money } from './catalogue.js?v=original-1';
+import { colours, localConsoleImage, localConsoleSources, money } from './catalogue.js?v=price-75-1';
 
 export const accessoriesComingSoon = {
   'silicone-case': {
