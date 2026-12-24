@@ -21,6 +21,10 @@ export const accessoriesComingSoon = {
   },
 };
 
+// The supplier does not dropship separate accessories. Set to true once they are held in stock,
+// then restore the Accessories navigation link, route and sitemap entry.
+export const listSeparateAccessories = false;
+
 // The old reader listing is held while the replacement product is sourced.
 export function isComingSoonAccessory(key) {
   return key === 'sd-card-reader' || Object.hasOwn(accessoriesComingSoon, key);

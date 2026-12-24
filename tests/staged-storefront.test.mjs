@@ -12,6 +12,7 @@ test("storefront deep links preserve their URL and use the legacy page until Sho
   for (const path of ["/faq", "/gallery/", "/checkout", "/consoles", "/accessories", "/gaming-bundles", "/gaming-bundles/"]) {
     assert.ok(pagesRoutes.include.includes(path), `Cloudflare Pages must route ${path} through middleware`);
     for (const enabled of [false, true]) {
+      if (enabled && path === "/accessories") continue;
       const request = new Request("https://fixture.example" + path);
       const response = await onRequest({
         request,
@@ -117,9 +118,9 @@ test("both storefronts present the same three tracked shipping rates in order", 
     const grid = source.match(/<div class="pr-shipping-grid">([\s\S]*?)<\/div>/)[1];
     const cards = [...grid.matchAll(/<span>([^<]+)<\/span><strong>([^<]+)<\/strong><p>([^<]+)<\/p>/g)];
     assert.deepEqual(cards.map(card => card.slice(1)), [
-      ["CANADA", "$12 CAD", "Tracked Standard below $150 CAD"],
-      ["UNITED STATES", "$15 CAD", "Flat Rate - Tracked Shipping"],
-      ["INTERNATIONAL", "$24 CAD", "Flat Rate - Tracked Shipping"],
+      ["CANADA STANDARD", "$12 CAD", "Tracked Standard below $150 CAD"],
+      ["CANADA EXPRESS", "$20 CAD", "Tracked Express"],
+      ["OUTSIDE CANADA", "Not yet", "Online orders ship within Canada only"],
     ]);
     assert.match(source, /Canadian standard shipping is free at \$150 CAD/);
   }
