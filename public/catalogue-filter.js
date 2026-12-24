@@ -1,5 +1,5 @@
 import { renderEditionRating } from './edition-rating.js?v=ratings-217';
-import { accessoriesComingSoon, renderAccessoryCards } from './bundle-collection.js?v=accessory-order-1';
+import { accessoriesComingSoon, listSeparateAccessories, renderAccessoryCards } from './bundle-collection.js?v=complete-kit-1';
 import { colours, editions, localConsoleImage } from './catalogue.js?v=ratings-217';
 
 const options = [
@@ -41,7 +41,7 @@ export function consoleCatalogueCard(key, colour) {
 }
 
 export function appendAccessoryCards(grid) {
-  grid.insertAdjacentHTML('beforeend', renderAccessoryCards());
+  if (listSeparateAccessories) grid.insertAdjacentHTML('beforeend', renderAccessoryCards());
 }
 
 const mount = document.getElementById('pr-catalogue-editions');
@@ -59,7 +59,9 @@ if (mount && grid && !mount.querySelector('.pr-catalogue-edition-tabs')) {
   const results = document.createElement('h3');
   results.className = 'pr-catalogue-results';
   results.setAttribute('aria-live', 'polite');
+  tabs.hidden = !listSeparateAccessories;
   function select(key) {
+    if (!listSeparateAccessories) key = 'consoles';
     grid.dataset.editionFilter = key;
     const accessories = Object.keys(accessoriesComingSoon).length;
     const consoles = editions.dual.colours.length;

@@ -1,7 +1,6 @@
 const primaryLinks = [
   ['/consoles', 'Consoles'],
   ['/gaming-bundles#pr-bundle-collection', 'Bundles'],
-  ['/accessories#pr-catalogue-editions', 'Accessories'],
   ['/consoles#device-specs', 'Device Specs'],
   ['/reviews', 'Reviews'],
 ];

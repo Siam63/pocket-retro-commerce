@@ -3,7 +3,7 @@ import { limits, matchText } from './retrieval.js?v=1';
 import { containsPrivateDetails, readHistory, saveHistory, supportLink } from './session.js?v=1';
 import { supportEmail } from './config.js?v=1';
 
-const welcome = "Hey! I'm Pixel, your Pocket Retro assistant. Got a question about the R36S Original? Ask me anything about our consoles, accessories, shipping or more!";
+const welcome = "Hey! I'm Pixel, your Pocket Retro assistant. Got a question about the R36S Original? Ask me anything about our consoles, shipping or more!";
 const fallback = "I couldn't find a reliable answer to that question in our FAQs. Our Pocket Retro team would be happy to help you!";
 const clarification = 'Could you ask one complete question at a time?';
 const suggestions = ['hardware', 'systems', 'delivery', 'saves'];

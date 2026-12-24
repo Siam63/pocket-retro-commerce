@@ -12,9 +12,9 @@
    wrap.innerHTML=`
      <div class="pr-policy-heading"><span>DELIVERY & PEACE OF MIND</span><h2>Shipping, returns & support</h2><p>Clear pricing, tracked shipping and straightforward hardware coverage.</p></div>
      <div class="pr-shipping-grid">
-       <article><span>CANADA</span><strong>$12 CAD</strong><p>Tracked Standard below $150 CAD</p></article>
-       <article><span>UNITED STATES</span><strong>$15 CAD</strong><p>Flat Rate - Tracked Shipping</p></article>
-       <article><span>INTERNATIONAL</span><strong>$24 CAD</strong><p>Flat Rate - Tracked Shipping</p></article>
+       <article><span>CANADA STANDARD</span><strong>$12 CAD</strong><p>Tracked Standard below $150 CAD</p></article>
+       <article><span>CANADA EXPRESS</span><strong>$20 CAD</strong><p>Tracked Express</p></article>
+       <article><span>OUTSIDE CANADA</span><strong>Not yet</strong><p>Online orders ship within Canada only</p></article>
      </div>
      <p class="pr-free-ship">Canadian standard shipping is free at $150 CAD or more. Canadian express shipping is $20 CAD. Online ordering is paused while we restock. International availability is subject to confirmation. Contact us to ask about delivery to your address.</p>
      <div class="pr-policy-grid"><article id="returns"></article>

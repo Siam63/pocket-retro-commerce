@@ -156,7 +156,7 @@ export const groups = [
         "id": "international",
         "category": "shipping",
         "question": "Do you ship internationally?",
-        "answer": "Shopify shows the available shipping destinations and methods at checkout.",
+        "answer": "Not right now. Online orders ship within Canada only.",
         "aliases": [],
         "keywords": [],
         "legacy": {
@@ -406,9 +406,9 @@ export const groups = [
         "id": "accessories",
         "category": "accessories",
         "question": "Can I buy accessories without purchasing a console?",
-        "answer": "Cases, screen protectors, SD card readers and other accessories are listed separately. Shopify confirms availability when purchasing opens.",
-        "href": "/accessories",
-        "linkText": "Browse accessories",
+        "answer": "Not right now. We are working on bundles that include accessories with a console.",
+        "href": "/gaming-bundles",
+        "linkText": "See bundles",
         "aliases": [],
         "keywords": [],
         "legacy": {

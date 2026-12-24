@@ -26,7 +26,7 @@ import { faqGroups } from './pixel/faq-knowledge.js?v=complete-kit-1';
       <div class="pr-faq-hero">
         <div class="pr-faq-eyebrow">POCKET RETRO SUPPORT CENTRE</div>
         <h1 id="pr-faq-title">Answers, made simple<span>.</span></h1>
-        <p>Everything you need to know about our consoles, shipping, accessories and support.</p>
+        <p>Everything you need to know about our consoles, shipping and support.</p>
         <label class="pr-faq-search-label" for="pr-faq-search">Search frequently asked questions</label>
         <div class="pr-faq-search-wrap">
           <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
