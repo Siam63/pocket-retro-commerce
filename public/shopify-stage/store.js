@@ -1,5 +1,5 @@
 import { canadianFreeShippingCents } from '../shipping-policy.js?v=150-1';
-import { trackMeta } from "../meta-tracking.js?v=original-1";
+import { trackMeta } from "../meta-tracking.js?v=bundles-1";
 import { showProductPhoto } from '../product-photo.js?v=price-75-1';
 import { editions, imageURL, money } from '../catalogue.js?v=price-75-1';
 import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=price-75-1';
