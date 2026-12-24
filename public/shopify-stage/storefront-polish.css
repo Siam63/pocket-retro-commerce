@@ -164,12 +164,16 @@ body:has(dialog.pr-cart-drawer[open]){overflow:hidden}
   .pr-drawer-content { flex: none; overflow: visible; padding-block: 0 8px; }
   .pr-drawer-bottom { display: contents; }
   .pr-drawer-bottom > * { flex: none; margin-inline: 24px; }
-  .pr-drawer-bottom > .pr-drawer-checkout { position: sticky; bottom: 12px; z-index: 1; width: auto; box-shadow: 0 6px 0 14px #0a1b2f; }
+  .pr-drawer-bottom > .pr-drawer-checkout { position: sticky; bottom: 8px; z-index: 1; width: auto; box-shadow: 0 0 0 8px #0a1b2f; }
   .pr-drawer-bottom > .pr-drawer-checkout:disabled { opacity: 1; background: #1d3e60; color: #9db6d0; }
   .pr-drawer-bottom > :last-child { padding-bottom: 20px; }
+  .pr-drawer-bottom > .pr-shopify-message { margin-top: 14px; }
   .pr-drawer-voucher { padding-top: 14px; }
   .pr-cart-country { margin-block: 12px; }
 }
 @media (max-height: 1000px) and (max-width: 760px) {
   .pr-drawer-bottom > * { margin-inline: 18px; }
 }
+
+.pr-retry-cart { display: block; min-height: 44px; margin-block: 10px 4px; padding: 9px 18px; border: 1px solid #7eaee3; border-radius: 10px; background: #244c76; color: #f1f8ff; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.pr-retry-cart[hidden], .pr-cart-empty > .pr-drawer-checkout, .pr-cart-empty > .muted { display: none; }

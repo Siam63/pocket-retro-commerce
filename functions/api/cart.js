@@ -287,7 +287,10 @@ export async function onRequestPost({ request, env }) {
       });
     const unshippable = action === "add" && result.cart.buyerIdentity?.countryCode === "US" &&
       !result.cart.lines.nodes.some(line => line.merchandise.id === variantId);
-    const notice = !result.warnings?.length ? undefined
+    // The cart already says when a code does not apply, and an empty cart has nothing to review.
+    const warnings = (result.warnings || []).filter(({ code }) =>
+      action === "add" || (result.cart.lines.nodes.length && !code.startsWith("DISCOUNT_")));
+    const notice = !warnings.length ? undefined
       : unshippable ? "Sorry, we can't ship this item to the United States right now. Contact us if your delivery address is in Canada."
       : "Shopify adjusted your cart. Review your items and quantities.";
     const setCookie = !cart || result.cart.id !== cart.id;

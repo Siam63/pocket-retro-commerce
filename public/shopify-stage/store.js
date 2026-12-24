@@ -120,8 +120,9 @@ async function refreshCatalogue() {
 function statusMessage() {
   if (cartError) return cartError;
   if (busy) return 'Updating your cart…';
-  if (cart?.lines.some(line => !line.available)) return 'Remove unavailable items before continuing.';
-  const discount = cart?.codes[0];
+  if (!cart?.lines.length) return purchasingEnabled ? '' : pauseMessage;
+  if (cart.lines.some(line => !line.available)) return 'Remove unavailable items before continuing.';
+  const discount = cart.codes[0];
   if (discount) return discount.applicable ? (discount.code.toUpperCase() === offer.code ? offer.percent + '% off applied.' : 'Voucher applied.') : 'This voucher does not apply to your cart.';
   return purchasingEnabled ? '' : pauseMessage;
 }
@@ -273,6 +274,7 @@ function renderCart() {
   renderLines($('#cart'));
   renderLines($('#pr-drawer-items'));
   for (const summary of [$('#pr-checkout-summary'), $('.pr-drawer-bottom', drawer)]) {
+    summary.classList.toggle('pr-cart-empty', !cart?.lines.length);
     const totals = $('.pr-cart-totals', summary);
     totals.replaceChildren();
     if (cart?.lines.length) {
@@ -314,7 +316,7 @@ function renderCart() {
     $('.pr-drawer-checkout', summary).disabled = busy || needsRefresh || !cartEnabled || !purchasingEnabled ||
       !cart?.lines.length || cart.total == null || cart.lines.some(line => !line.available || line.total == null);
     $('.pr-shopify-message', summary).textContent = statusMessage();
-    $('.pr-retry-cart', summary).hidden = !cartError;
+    $('.pr-retry-cart', summary).hidden = !needsRefresh || busy;
   }
 }
 

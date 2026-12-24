@@ -549,3 +549,26 @@ test("a claimed holiday offer discounts every add, keeps other codes, expires an
   await add();
   assert.deepEqual(calls, ["cartLinesAdd"]);
 });
+
+test("emptying a discounted cart or using a code that does not fit is not reported as a cart adjustment", async t => {
+  let result = {};
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    const { query } = JSON.parse(options.body);
+    if (query.includes("PocketRetroCatalogue")) return Response.json({ data: { nodes: catalogueNodes } });
+    if (query.startsWith("\n  query")) return Response.json({ data: { cart: cartFixture() } });
+    const op = ["cartLinesRemove", "cartLinesUpdate", "cartLinesAdd", "cartDiscountCodesUpdate"].find(name => query.includes(name + "("));
+    return Response.json({ data: { [op]: { cart: cartFixture(result), userErrors: [], warnings: [{ code: result.warning }] } } });
+  });
+  const send = async (action, values, next) => {
+    result = next;
+    return (await postCart({ request: browserRequest(action, values), env })).json();
+  };
+  const line = { lineId, expectedQuantity: 1 };
+  const codes = [{ code: "NEWYEAR10", applicable: false }];
+  const emptied = await send("remove", line, { quantity: 0, codes, warning: "DISCOUNT_NO_ENTITLED_LINE_ITEMS" });
+  assert.equal(emptied.cart.quantity, 0);
+  assert.equal(emptied.notice, undefined);
+  assert.equal((await send("discount", { code: "NOPE" }, { codes, warning: "DISCOUNT_NOT_FOUND" })).notice, undefined);
+  assert.match((await send("update", { ...line, quantity: 5 }, { warning: "MERCHANDISE_NOT_ENOUGH_STOCK" })).notice, /adjusted your cart/);
+  assert.match((await send("add", { variantId: item.id }, { codes, warning: "DISCOUNT_NOT_FOUND" })).notice, /adjusted your cart/);
+});
