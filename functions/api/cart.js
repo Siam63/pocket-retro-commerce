@@ -8,8 +8,9 @@ import { cadCents, catalogue, CommerceError, parseProductMappings, shopifyConfig
 
 const cookieName = "pr_shopify_cart";
 const limit = 50;
-const allowedCountries = new Set(["CA", "US"]);
-const initialCountry = request => request.cf?.country === "US" ? "US" : "CA";
+// Online orders ship within Canada only. Pricing a cart for the visitor's location
+// makes Shopify hold consoles at zero quantity for anyone browsing from elsewhere.
+const shipsTo = "CA";
 const fields = `
   fragment PocketRetroCartFields on Cart {
     id
@@ -80,13 +81,31 @@ function cartLinePhoto(variant) {
   return { edition, colour, image: consoleImage(edition, colour, variant.image) };
 }
 
+// Shopify keeps an item it cannot supply as a line with zero quantity. That line
+// cannot be bought, changed or removed, so leave it out of the cart.
+function withoutEmptyLines(cart) {
+  return cart && { ...cart, lines: { ...cart.lines, nodes: cart.lines.nodes.filter(line => line.quantity > 0) } };
+}
+
+async function loadCart(config, request, query, id) {
+  let { cart } = await storefront(config, request, query, { id });
+  const country = cart?.buyerIdentity?.countryCode;
+  if (country && country !== shipsTo) {
+    const moved = (await storefront(config, request, mutationQuery("cartBuyerIdentityUpdate"),
+      { cartId: id, buyerIdentity: { countryCode: shipsTo } })).cartBuyerIdentityUpdate;
+    if (moved.userErrors.length || !moved.cart) throw new CommerceError("Unable to update your cart. Please try again.", 502);
+    cart = { ...cart, ...moved.cart };
+  }
+  return withoutEmptyLines(cart);
+}
+
 function snapshot(cart, config) {
   if (!cart) return null;
   if (cart.lines.pageInfo.hasNextPage)
     throw new CommerceError("This cart exceeds the storefront line limit. Contact Pocket Retro for help.", 409);
   return {
     quantity: cart.totalQuantity,
-    country: cart.buyerIdentity?.countryCode || "CA",
+    country: cart.buyerIdentity?.countryCode || shipsTo,
     codes: cart.discountCodes,
     subtotal: cadCents(cart.cost.subtotalAmount),
     total: cadCents(cart.cost.totalAmount),
@@ -173,7 +192,7 @@ export async function onRequestGet({ request, env }) {
     if (!config) return fail("The shopping cart is currently unavailable.", 503);
     const id = cartId(request);
     if (!config.cartEnabled || !id) return reply(config, null);
-    const { cart } = await storefront(config, request, cartQuery, { id });
+    const cart = await loadCart(config, request, cartQuery, id);
     return reply(config, cart, { setCookie: !cart });
   } catch (error) {
     return failure(error);
@@ -191,9 +210,8 @@ export async function onRequestPost({ request, env }) {
     if (!config?.cartEnabled) return fail("The shopping cart is currently unavailable.", 503);
 
     const body = await request.json().catch(() => null);
-    const { action, variantId, bundleId, lineId, quantity, expectedQuantity, code, country } = body || {};
-    if (!["add", "update", "remove", "discount", "country", "checkout"].includes(action) ||
-        (action === "country" && !allowedCountries.has(country)) ||
+    const { action, variantId, bundleId, lineId, quantity, expectedQuantity, code } = body || {};
+    if (!["add", "update", "remove", "discount", "checkout"].includes(action) ||
         (action === "add" && (typeof variantId !== "string" || !variantIdPattern.test(variantId))) ||
         (bundleId !== undefined && (action !== "add" || typeof bundleId !== "string" || !variantIdPattern.test(bundleId))) ||
         (["update", "remove"].includes(action) && (typeof lineId !== "string" || lineId.length > 500 || !Number.isInteger(expectedQuantity) || expectedQuantity < 1)) ||
@@ -204,7 +222,7 @@ export async function onRequestPost({ request, env }) {
       return fail("Checkout is paused while Pocket Retro verifies fulfillment and shipping.", 503);
 
     const id = cartId(request);
-    const { cart } = id ? await storefront(config, request, action === "checkout" ? checkoutQuery : cartQuery, { id }) : { cart: null };
+    const cart = id ? await loadCart(config, request, action === "checkout" ? checkoutQuery : cartQuery, id) : null;
     if (action !== "add" && !cart) return reply(config, null, {
       error: "Your cart has expired. Please add your items again.",
       status: 409,
@@ -257,10 +275,7 @@ export async function onRequestPost({ request, env }) {
           existing.length + lines.filter(item => quantityFor(item) === 0).length > limit)
         return reply(config, cart, { error: "This selection would exceed the cart limit.", status: 409 });
       operation = cart ? "cartLinesAdd" : "cartCreate";
-      variables = cart ? { ...variables, lines } : { input: { buyerIdentity: { countryCode: initialCountry(request) }, lines } };
-    } else if (action === "country") {
-      operation = "cartBuyerIdentityUpdate";
-      variables.buyerIdentity = { countryCode: country };
+      variables = cart ? { ...variables, lines } : { input: { buyerIdentity: { countryCode: shipsTo }, lines } };
     } else if (action === "discount") {
       operation = "cartDiscountCodesUpdate";
       variables.discountCodes = code.trim() ? [code.trim()] : [];
@@ -285,13 +300,13 @@ export async function onRequestPost({ request, env }) {
         status: 409,
         setCookie: Boolean(result.cart && (!cart || result.cart.id !== cart.id)),
       });
-    const unshippable = action === "add" && result.cart.buyerIdentity?.countryCode === "US" &&
-      !result.cart.lines.nodes.some(line => line.merchandise.id === variantId);
+    result = { ...result, cart: withoutEmptyLines(result.cart) };
+    const soldOut = action === "add" && !result.cart.lines.nodes.some(line => line.merchandise.id === variantId);
     // The cart already says when a code does not apply, and an empty cart has nothing to review.
     const warnings = (result.warnings || []).filter(({ code }) =>
       action === "add" || (result.cart.lines.nodes.length && !code.startsWith("DISCOUNT_")));
     const notice = !warnings.length ? undefined
-      : unshippable ? "Sorry, we can't ship this item to the United States right now. Contact us if your delivery address is in Canada."
+      : soldOut ? "This item just sold out, so it was not added to your cart."
       : "Shopify adjusted your cart. Review your items and quantities.";
     const setCookie = !cart || result.cart.id !== cart.id;
     if (action === "add" && body.offer === true && offerActive() && result.cart.lines.nodes.length &&

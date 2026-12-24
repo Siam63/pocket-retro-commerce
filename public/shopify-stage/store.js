@@ -138,11 +138,6 @@ function installSummary(container, suffix) {
         </div>
       </form>
     </div>
-    <div class="pr-cart-country"><label for="pr-country-${suffix}">Shipping destination</label>
-      <select id="pr-country-${suffix}" class="pr-country-select" style="width:100%;padding:10px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit">
-        <option value="CA">Canada</option><option value="US">United States</option>
-      </select>
-    </div>
     <div class="pr-cart-totals"></div>
     <button type="button" class="pr-drawer-checkout" disabled>Continue to Shopify checkout</button>
     <p class="pr-shopify-message" role="status"></p>
@@ -159,7 +154,6 @@ function installSummary(container, suffix) {
     if (offerClaimed()) saveOfferChoice('dismissed');
     requestCart({ action: 'discount', code: '' });
   });
-  $('.pr-country-select', container).addEventListener('change', event => requestCart({ action: 'country', country: event.target.value }));
   $('.pr-retry-cart', container).addEventListener('click', refreshCart);
   $('.pr-drawer-checkout', container).addEventListener('click', () => requestCart({ action: 'checkout' }));
 }
@@ -288,8 +282,7 @@ function renderCart() {
       if (discount && cart.total < cart.subtotal) row('Discount (' + discount.code + ')', cart.total - cart.subtotal, 'pr-discount-line');
       row('Estimated total', cart.total, 'pr-total-line');
       totals.append(element('p', 'pr-cart-emulators', 'Games not included. Emulators included, so you can add games you have the right to use.'));
-      const destination = cart.country === 'US' ? 'United States' : 'Canada';
-      totals.append(element('p', 'muted', 'Shipping destination: ' + destination + '. Final shipping calculated at checkout.'));
+      totals.append(element('p', 'muted', 'We ship within Canada only. Final shipping is calculated at checkout.'));
       if (cart.country === 'CA' && cart.currency === 'CAD' && Number.isFinite(cart.subtotal)) {
         // Shopify's shipping rates use the discounted amount.
         const qualifying = Math.min(cart.subtotal, cart.total ?? cart.subtotal);
@@ -303,10 +296,6 @@ function renderCart() {
         totals.append(element('p', 'muted pr-cart-shipping-message', detail), progress);
       }
     }
-    const country = $('.pr-country-select', summary);
-    $('.pr-cart-country', summary).hidden = !cart?.lines.length;
-    country.value = cart?.country === 'US' ? 'US' : 'CA';
-    country.disabled = busy || needsRefresh || !cartEnabled || !cart?.lines.length;
     const form = $('.pr-cart-discount', summary);
     form.hidden = !cart?.lines.length;
     const input = $('input', form);

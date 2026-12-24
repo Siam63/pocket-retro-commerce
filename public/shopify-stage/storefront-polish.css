@@ -169,7 +169,6 @@ body:has(dialog.pr-cart-drawer[open]){overflow:hidden}
   .pr-drawer-bottom > :last-child { padding-bottom: 20px; }
   .pr-drawer-bottom > .pr-shopify-message { margin-top: 14px; }
   .pr-drawer-voucher { padding-top: 14px; }
-  .pr-cart-country { margin-block: 12px; }
 }
 @media (max-height: 1000px) and (max-width: 760px) {
   .pr-drawer-bottom > * { margin-inline: 18px; }
