@@ -8,6 +8,8 @@ import { createCartRefresh } from './cart-refresh.js?v=1';
 import { catalogueAfterFailure } from './purchase-state.js?v=1';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=hardware-first-1';
 import { installPages } from './pages.js?v=hardware-first-1';
+import { offer, offerClaimed, saveOfferChoice } from './offer.js?v=1';
+import { installOffer, installSnow } from './seasonal.js?v=1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 function element(tag, className, text) {
@@ -120,7 +122,7 @@ function statusMessage() {
   if (busy) return 'Updating your cart…';
   if (cart?.lines.some(line => !line.available)) return 'Remove unavailable items before continuing.';
   const discount = cart?.codes[0];
-  if (discount) return discount.applicable ? 'Voucher applied.' : 'This voucher does not apply to your cart.';
+  if (discount) return discount.applicable ? (discount.code.toUpperCase() === offer.code ? offer.percent + '% off applied.' : 'Voucher applied.') : 'This voucher does not apply to your cart.';
   return purchasingEnabled ? '' : pauseMessage;
 }
 
@@ -153,6 +155,7 @@ function installSummary(container, suffix) {
   });
   $('.pr-clear-code', form).addEventListener('click', () => {
     input.value = '';
+    if (offerClaimed()) saveOfferChoice('dismissed');
     requestCart({ action: 'discount', code: '' });
   });
   $('.pr-country-select', container).addEventListener('change', event => requestCart({ action: 'country', country: event.target.value }));
@@ -275,19 +278,23 @@ function renderCart() {
     if (cart?.lines.length) {
       const row = (label, amount, className = '') => {
         const node = element('div', 'pr-drawer-summary-line ' + className);
-        node.append(element('span', '', label), element('strong', '', money(amount)));
+        node.append(element('span', '', label), element('strong', '', (amount < 0 ? '−' : '') + money(Math.abs(amount))));
         totals.append(node);
       };
       row('Shopify subtotal', cart.subtotal, 'pr-subtotal-line');
+      const discount = cart.codes.find(item => item.applicable);
+      if (discount && cart.total < cart.subtotal) row('Discount (' + discount.code + ')', cart.total - cart.subtotal, 'pr-discount-line');
       row('Estimated total', cart.total, 'pr-total-line');
       totals.append(element('p', 'pr-cart-emulators', 'Games not included. Emulators included, so you can add games you have the right to use.'));
       const destination = cart.country === 'US' ? 'United States' : 'Canada';
       totals.append(element('p', 'muted', 'Shipping destination: ' + destination + '. Final shipping calculated at checkout.'));
       if (cart.country === 'CA' && cart.currency === 'CAD' && Number.isFinite(cart.subtotal)) {
-        const remaining = Math.max(0, canadianFreeShippingCents - cart.subtotal);
+        // Shipping rates can use the discounted amount, so do not promise free shipping early.
+        const qualifying = Math.min(cart.subtotal, cart.total ?? cart.subtotal);
+        const remaining = Math.max(0, canadianFreeShippingCents - qualifying);
         const progress = element('progress', 'pr-cart-shipping-progress');
         progress.max = canadianFreeShippingCents;
-        progress.value = cart.subtotal;
+        progress.value = qualifying;
         progress.setAttribute('aria-label', 'Canadian free standard shipping subtotal target');
         const detail = remaining ? money(remaining) + ' to the Canadian free standard shipping subtotal target.'
           : 'Canadian free standard shipping subtotal target reached.';
@@ -407,12 +414,26 @@ async function addToCart(product, bundle, buyNow = false) {
   if (!product?.available || !catalogue.cartEnabled || (buyNow && !catalogue.purchasingEnabled)) return 'This selection is currently unavailable.';
   await cartRefresh.settled();
   if (busy) return 'Please wait for the current cart update.';
-  const error = await requestCart({ action: 'add', variantId: product.id, bundleId: bundle?.id }, buyNow);
+  const error = await requestCart({ action: 'add', variantId: product.id, bundleId: bundle?.id,
+    ...(offerClaimed() ? { offer: true } : {}) }, buyNow);
   if (error) showCartToast('Cart update', error);
   return error;
 }
 
+async function claimOffer() {
+  await cartRefresh.settled();
+  if (!cart?.lines.length) {
+    showCartToast(offer.percent + '% off is yours', 'It comes off automatically when you add to your cart.');
+    if (!['/', '/consoles'].includes(location.pathname.replace(/\/$/, '') || '/')) window.prNavigate('/consoles');
+    return;
+  }
+  const error = await requestCart({ action: 'discount', code: offer.code });
+  if (error) showCartToast('Cart update', error);
+  else openCart();
+}
+
 function init() {
+  installSnow();
   installEditionShop(addToCart);
   installGallery();
   installDrawer();
@@ -422,6 +443,7 @@ function init() {
     if (location.pathname === '/checkout') refreshCart();
   };
   window.addEventListener('pr:route', syncRoute);
+  installOffer({ canOffer: () => catalogue.cartEnabled && catalogue.purchasingEnabled, onClaim: claimOffer });
   renderProducts();
   refreshCatalogue();
   refreshCart();
