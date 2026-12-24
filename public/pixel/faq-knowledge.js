@@ -214,7 +214,7 @@ export const groups = [
         "id": "delivery",
         "category": "shipping",
         "question": "How long does delivery take?",
-        "answer": "Delivery times vary based on your destination, carrier service and customs processing where applicable. Use the tracking information to follow your shipment after dispatch.",
+        "answer": "Canadian orders usually arrive in about 2 weeks (9 to 10 business days). Delivery times vary based on your destination, carrier service and customs processing where applicable. Use the tracking information to follow your shipment after dispatch.",
         "aliases": [
           "how long does shipping take",
           "how long will delivery take",

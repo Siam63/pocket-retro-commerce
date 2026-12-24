@@ -14,7 +14,7 @@
        <article><span>UNITED STATES</span><strong>$15 CAD</strong><p>Flat Rate - Tracked Shipping</p></article>
        <article><span>INTERNATIONAL</span><strong>$24 CAD</strong><p>Flat Rate - Tracked Shipping</p></article>
      </div>
-     <p class="pr-free-ship">Canadian standard shipping is free at $150 CAD or more. Canadian express shipping is $20 CAD. International availability is subject to confirmation. Shopify confirms available tracked shipping methods, rates and discounts for your destination at checkout.</p>
+     <p class="pr-free-ship">Canadian orders usually arrive in about 2 weeks (9 to 10 business days). Canadian standard shipping is free at $150 CAD or more. Canadian express shipping is $20 CAD. International availability is subject to confirmation. Shopify confirms available tracked shipping methods, rates and discounts for your destination at checkout.</p>
      <div class="pr-policy-grid"><article id="returns"></article>
      <article id="warranty"><h3>1-year hardware guarantee</h3><p>Every device includes a one-year guarantee against manufacturing-related hardware defects, including faulty buttons and display defects such as dead pixels. SD card and SD card-related issues are excluded.</p><p>Accidental damage, drops, liquid damage, and modified or altered devices are not covered by this voluntary hardware guarantee. This does not limit rights provided by applicable law.</p></article></div>
      <div class="pr-referrals" id="referrals"><div><h3>Existing referrals and vouchers</h3><p>Contact us about an existing referral or a $5 voucher issued before the move to Shopify.</p></div><a href="/contact">Contact Pocket Retro</a></div>`;
