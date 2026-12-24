@@ -360,9 +360,9 @@ export const groups = [
         "id": "bundles",
         "category": "accessories",
         "question": "Do you offer accessory bundle deals?",
-        "answer": "Look for the carrying-case-and-two-screen-protector set in Accessories or add it from the console selector when available. Shopify confirms any eligible offers.",
-        "href": "/accessories",
-        "linkText": "Shop accessories",
+        "answer": "A Complete Kit is coming soon. It includes an R36S Original, a hard-shell carrying case, a black silicone cover and one tempered glass screen protector.",
+        "href": "/gaming-bundles",
+        "linkText": "See the Complete Kit",
         "aliases": [],
         "keywords": [],
         "legacy": {

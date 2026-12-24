@@ -4,17 +4,19 @@ import { test } from 'node:test';
 import { gamingBundles, renderAccessoryCards, renderGamingBundles } from '../public/bundle-collection.js';
 import { canadianFreeShippingCents } from '../public/shipping-policy.js';
 
-test('Operation 27 displays every planned price and disables purchases', () => {
+test('the Complete Kit and accessories display planned prices and disable purchases', () => {
   const bundles = renderGamingBundles();
   const accessories = renderAccessoryCards();
-  for (const price of ['89.99', '99.99', '104.99'])
-    assert.ok(bundles.includes('$' + price + ' CAD'));
+  assert.deepEqual(Object.keys(gamingBundles), ['kit']);
+  assert.ok(bundles.includes('$99.99 CAD'));
+  for (const part of ['Genuine R36S Original', 'Hard-shell carrying case', 'Black silicone protective cover', 'tempered glass screen protector (1 piece)'])
+    assert.ok(bundles.includes(part), part);
+  assert.doesNotMatch(bundles, /3-pack|card reader|Best Value/i);
   for (const price of ['10.00', '7.99'])
     assert.equal(accessories.split('$' + price + ' CAD').length - 1, 2);
-  assert.match(bundles, /Best Value/);
   const qualifying = Object.values(gamingBundles).filter(bundle => bundle.priceCents >= canadianFreeShippingCents);
   assert.equal((bundles.match(/Eligible for free Canadian standard shipping/g) || []).length, qualifying.length);
-  assert.equal((bundles.match(/type="button" disabled>Coming Soon/g) || []).length, 3);
+  assert.equal((bundles.match(/type="button" disabled>Coming Soon/g) || []).length, 1);
   assert.equal((accessories.match(/type="button" disabled>Coming Soon/g) || []).length, 4);
   assert.doesNotMatch(accessories, /Photo coming soon/);
   assert.equal((accessories.match(/<img src=/g) || []).length, 4);
@@ -26,7 +28,6 @@ test('Operation 27 displays every planned price and disables purchases', () => {
   }
   assert.match(accessories, /R36S 3\.5″ Tempered Glass Screen Protectors \(3-Pack\)/);
   assert.match(accessories, /Fits 3\.5″ screens\. Console sold separately\./);
-  assert.match(bundles, /3\.5-inch tempered glass screen protector 3-pack/);
   assert.doesNotMatch(bundles + accessories, /Proposed retail price/);
   assert.match(accessories, /Memory cards sold separately/);
   for (const card of accessories.matchAll(/<article[\s\S]*?<\/article>/g)) {
