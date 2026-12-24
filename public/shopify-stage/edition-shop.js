@@ -1,4 +1,4 @@
-import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=hardware-first-1';
+import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=free-135-1';
 import { hidesRestockSignup, purchaseMessage } from './purchase-state.js?v=1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
 import { showProductPhoto } from '../product-photo.js?v=hardware-first-1';

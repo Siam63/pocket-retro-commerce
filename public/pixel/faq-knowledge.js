@@ -1,4 +1,4 @@
-import { canadianShippingSummary } from '../shipping-policy.js?v=150-1';
+import { canadianShippingSummary } from '../shipping-policy.js?v=free-135-1';
 import { damagedReturn, returnPolicy } from '../return-policy-data.js?v=1';
 import { hardwareFAQs } from '../device-specs-data.js?v=1';
 

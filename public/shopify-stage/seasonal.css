@@ -1,6 +1,6 @@
+/* Without this, the body's own background would paint over the snow. */
+body { isolation: isolate; }
 .pr-snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-.hero { isolation: isolate; }
-.hero > .pr-snow { position: absolute; border-radius: inherit; }
 .pr-offer {
   box-sizing: border-box; width: min(430px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
   margin: auto; padding: 0; overflow: auto; border: 1px solid #76b8ee80; border-radius: 22px;

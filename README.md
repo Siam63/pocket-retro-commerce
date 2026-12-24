@@ -203,3 +203,14 @@ mailbox. Verify the fallback opens a draft addressed to that mailbox. When no
 address is configured, Pixel links to the existing Contact Us form. Do not
 release until the public support mailbox has been confirmed. No API keys,
 database changes or checkout configuration are needed.
+
+## Holiday offer, December 2026
+
+Everything below ends at 12:00 AM ET on January 1, 2027. The site and the
+`NEWYEAR10` code switch off by themselves. **The Shopify shipping rates do not.**
+
+- `public/shopify-stage/offer.js` holds the code, percentage and end time.
+- `public/shipping-policy.js` lowers the Canadian free shipping minimum from $150 to $135.
+- In Shopify, open the **Pocket Retro Consoles** shipping profile when the offer ends.
+  For both Canadian zones, set free Standard back to $150.00 and up, and the $12 Standard
+  rate back to $0.00 to $149.99.

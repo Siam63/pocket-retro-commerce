@@ -1,4 +1,4 @@
-import { canadianFreeShippingCents } from './shipping-policy.js?v=150-1';
+import { canadianFreeShippingCents } from './shipping-policy.js?v=free-135-1';
 import { colours, localConsoleImage, localConsoleSources, money } from './catalogue.js?v=hardware-first-1';
 
 export const accessoriesComingSoon = {

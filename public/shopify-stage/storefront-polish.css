@@ -155,3 +155,21 @@ body:has(dialog.pr-cart-drawer[open]){overflow:hidden}
 @media (prefers-reduced-motion: reduce) {
   .pr-shopify-cart-toast { animation: none; }
 }
+
+/* On shorter screens the whole cart scrolls, so the totals cannot squeeze out the
+   items. The heading and checkout button stay in view. */
+@media (max-height: 1000px) {
+  .pr-cart-drawer { overflow-y: auto; }
+  .pr-drawer-header { position: sticky; top: 0; z-index: 2; padding-block: 16px 12px; background: #132942; }
+  .pr-drawer-content { flex: none; overflow: visible; padding-block: 0 8px; }
+  .pr-drawer-bottom { display: contents; }
+  .pr-drawer-bottom > * { flex: none; margin-inline: 24px; }
+  .pr-drawer-bottom > .pr-drawer-checkout { position: sticky; bottom: 12px; z-index: 1; width: auto; box-shadow: 0 6px 0 14px #0a1b2f; }
+  .pr-drawer-bottom > .pr-drawer-checkout:disabled { opacity: 1; background: #1d3e60; color: #9db6d0; }
+  .pr-drawer-bottom > :last-child { padding-bottom: 20px; }
+  .pr-drawer-voucher { padding-top: 14px; }
+  .pr-cart-country { margin-block: 12px; }
+}
+@media (max-height: 1000px) and (max-width: 760px) {
+  .pr-drawer-bottom > * { margin-inline: 18px; }
+}
