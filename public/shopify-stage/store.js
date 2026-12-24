@@ -1,14 +1,14 @@
 import { freeShippingCents } from '../shipping-policy.js?v=free-135-1';
 import { trackMeta } from "../meta-tracking.js?v=bundles-1";
-import { showProductPhoto } from '../product-photo.js?v=hardware-first-1';
+import { shopifyImageSources, showProductPhoto } from '../product-photo.js?v=faster-images-1';
 import { editions, imageURL, money } from '../catalogue.js?v=hardware-first-1';
-import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=free-135-1';
+import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=faster-images-1';
 import { renderDirectAccessories } from './direct-accessories.js?v=1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=free-135-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=faster-images-1';
 import { createCartRefresh } from './cart-refresh.js?v=1';
 import { catalogueAfterFailure } from './purchase-state.js?v=1';
-import { installGallery, renderGallery } from './showcase-gallery.js?v=hardware-first-1';
-import { installPages } from './pages.js?v=accessories-1';
+import { installGallery, renderGallery } from './showcase-gallery.js?v=faster-images-1';
+import { installPages } from './pages.js?v=faster-images-1';
 import { offer, offerClaimed, saveOfferChoice } from './offer.js?v=1';
 import { installOffer, installSnow, showFreeShippingMinimum } from './seasonal.js?v=cursor-1';
 
@@ -59,7 +59,17 @@ function renderProducts() {
     const product = variants.get(key + ':' + colour);
     const card = consoleCatalogueCard(key, colour);
     const photo = imageURL(product?.image);
-    if (photo) card.querySelector('img').src = photo;
+    const sources = shopifyImageSources(photo);
+    if (sources) {
+      const image = card.querySelector('img');
+      const local = { srcset: image.srcset, src: image.src };
+      image.onerror = () => {
+        image.onerror = null;
+        Object.assign(image, local);
+      };
+      image.srcset = sources;
+      image.src = photo;
+    }
     const price = element('div', 'price', money(product?.price_cents ?? editions[key].price));
     const stock = element('span', product?.available ? 'stock' : 'stock sold',
       product?.available ? 'Available' : product ? 'Sold out' :

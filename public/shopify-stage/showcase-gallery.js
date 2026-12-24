@@ -1,4 +1,4 @@
-import { showProductPhoto } from '../product-photo.js?v=hardware-first-1';
+import { showProductPhoto } from '../product-photo.js?v=faster-images-1';
 import { colours, consoleImage, imageURL, isConsolePhotoPending, money } from "../catalogue.js?v=hardware-first-1";
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -111,7 +111,7 @@ export function installGallery(){
   const content=$el('div','pr-gallery-content');content.hidden=true;
   const layout=$el('div','pr-gallery-layout');
   const stage=$el('div','pr-gallery-stage');
-  const image=$el('img','pr-gallery-photo');image.decoding='async';image.alt='R36S handheld';
+  const image=$el('img','pr-gallery-photo');image.decoding='async';image.loading='lazy';image.alt='R36S handheld';
   stage.append(image,$el('span','pr-gallery-badge','COLOUR PREVIEW'));
   const buttonGroup=$el('div','pr-gallery-controls');
   const prev=$el('button','pr-gallery-arrow','‹');prev.type='button';prev.setAttribute('aria-label','Previous photo');

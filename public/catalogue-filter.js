@@ -1,5 +1,5 @@
 import { accessoriesComingSoon, listSeparateAccessories, renderAccessoryCards } from './bundle-collection.js?v=free-135-1';
-import { colours, editions, localConsoleImage } from './catalogue.js?v=hardware-first-1';
+import { colours, editions, localConsoleImage, localConsoleSources } from './catalogue.js?v=hardware-first-1';
 
 const options = [
   ['all', 'All'],
@@ -23,9 +23,12 @@ export function consoleCatalogueCard(key, colour) {
   link.className = 'pr-console-card-link';
   link.href = '/consoles?colour=' + colour + '#pr-edition-shop';
   const image = document.createElement('img');
-  image.src = localConsoleImage(key, colour);
+  const source = localConsoleImage(key, colour);
   image.alt = '';
   image.loading = 'lazy';
+  image.sizes = '(max-width: 760px) 85vw, 300px';
+  image.srcset = localConsoleSources(source);
+  image.src = source;
   const title = document.createElement('h3');
   title.textContent = name;
   link.append(image, title);
