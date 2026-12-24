@@ -1,13 +1,13 @@
 import { canadianFreeShippingCents } from '../shipping-policy.js?v=150-1';
 import { trackMeta } from "../meta-tracking.js?v=bundles-1";
-import { showProductPhoto } from '../product-photo.js?v=price-75-1';
-import { editions, imageURL, money } from '../catalogue.js?v=price-75-1';
-import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=price-75-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=price-75-1';
+import { showProductPhoto } from '../product-photo.js?v=no-rating-1';
+import { editions, imageURL, money } from '../catalogue.js?v=no-rating-1';
+import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=no-rating-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=no-rating-1';
 import { createCartRefresh } from './cart-refresh.js?v=1';
 import { catalogueAfterFailure } from './purchase-state.js?v=1';
-import { installGallery, renderGallery } from './showcase-gallery.js?v=price-75-1';
-import { installPages } from './pages.js?v=price-75-1';
+import { installGallery, renderGallery } from './showcase-gallery.js?v=no-rating-1';
+import { installPages } from './pages.js?v=no-rating-1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 function element(tag, className, text) {
@@ -83,11 +83,6 @@ function renderProductMetadata() {
       description: "Genuine Dual RAM Retro Gaming Handheld with a 3.5-inch display.",
       url: location.origin + "/consoles",
       image: [...new Set(variants.map(item => item.image && new URL(item.image, location.origin).href).filter(Boolean))],
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: Number(editions.dual.rating.score),
-        reviewCount: editions.dual.rating.count,
-      },
       offers: variants.map(item => ({
         "@type": "Offer",
         url: location.origin + "/consoles?colour=" + item.colour + "#pr-edition-shop",
