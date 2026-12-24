@@ -1,26 +1,32 @@
+import { canadianFreeShippingCents, freeShippingCents } from '../shipping-policy.js?v=free-135-1';
 import { offer, offerActive, offerChoice, saveOfferChoice } from './offer.js?v=1';
 
 const popupDelay = 7000;
 const retryDelay = 2000;
 const frameTime = 1000 / 30;
 
-// Snow sits behind the page content and never receives clicks. The hero has a
-// solid background, so it gets its own layer behind its text and photo.
-export function installSnow() {
-  if (!offerActive()) return;
-  startSnow(document.body);
-  const hero = document.querySelector('.hero');
-  if (hero) startSnow(hero);
+// Page copy states the regular minimum. Swap it while the offer lowers it.
+export function showFreeShippingMinimum() {
+  if (freeShippingCents() === canadianFreeShippingCents) return;
+  for (const element of document.querySelectorAll('[data-free-shipping]')) {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      node.data = node.data.replaceAll('$' + canadianFreeShippingCents / 100, '$' + freeShippingCents() / 100);
+    }
+  }
 }
 
-function startSnow(container) {
+// Snow falls on the page background only. Cards and panels cover it.
+export function installSnow() {
+  if (!offerActive()) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const canvas = document.createElement('canvas');
   canvas.className = 'pr-snow';
   canvas.setAttribute('aria-hidden', 'true');
   const context = canvas.getContext('2d');
   if (!context) return;
-  container.prepend(canvas);
+  document.body.prepend(canvas);
   let width = 0;
   let height = 0;
   let flakes = [];
@@ -31,7 +37,7 @@ function startSnow(container) {
     x: Math.random() * width, y: Math.random() * height,
     radius: .8 + Math.random() * 1.8, speed: 12 + Math.random() * 22,
     drift: 4 + Math.random() * 10, phase: Math.random() * Math.PI * 2,
-    alpha: .18 + Math.random() * .34,
+    alpha: .28 + Math.random() * .4,
   });
   function resize() {
     // Mobile browsers change the height while scrolling. Keep the flakes in place.
@@ -42,7 +48,7 @@ function startSnow(container) {
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    if (widthChanged) flakes = Array.from({ length: width < 760 ? 26 : 55 }, flake);
+    if (widthChanged) flakes = Array.from({ length: width < 760 ? 40 : 90 }, flake);
   }
   function draw(time) {
     frame = requestAnimationFrame(draw);
@@ -71,7 +77,6 @@ function startSnow(container) {
   }
   resize();
   sync();
-  // Also covers a hero that starts hidden on another page.
   new ResizeObserver(resize).observe(canvas);
   document.addEventListener('visibilitychange', sync);
   reduced.addEventListener('change', sync);

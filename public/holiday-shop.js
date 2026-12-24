@@ -1,5 +1,5 @@
 import { editions, legacyConsoleVariant, supportsConsoleColour } from './catalogue.js?v=hardware-first-1';
-import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.js?v=hardware-first-1';
+import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.js?v=free-135-1';
 
 /* Keep each supported edition and colour distinct when displaying legacy products. */
 (() => {

@@ -1,4 +1,4 @@
-import { accessoriesComingSoon, listSeparateAccessories, renderAccessoryCards } from './bundle-collection.js?v=hardware-first-1';
+import { accessoriesComingSoon, listSeparateAccessories, renderAccessoryCards } from './bundle-collection.js?v=free-135-1';
 import { colours, editions, localConsoleImage } from './catalogue.js?v=hardware-first-1';
 
 const options = [

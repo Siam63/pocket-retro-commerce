@@ -1,15 +1,15 @@
-import { canadianFreeShippingCents } from '../shipping-policy.js?v=150-1';
+import { freeShippingCents } from '../shipping-policy.js?v=free-135-1';
 import { trackMeta } from "../meta-tracking.js?v=bundles-1";
 import { showProductPhoto } from '../product-photo.js?v=hardware-first-1';
 import { editions, imageURL, money } from '../catalogue.js?v=hardware-first-1';
-import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=hardware-first-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=hardware-first-1';
+import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=free-135-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=free-135-1';
 import { createCartRefresh } from './cart-refresh.js?v=1';
 import { catalogueAfterFailure } from './purchase-state.js?v=1';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=hardware-first-1';
 import { installPages } from './pages.js?v=hardware-first-1';
 import { offer, offerClaimed, saveOfferChoice } from './offer.js?v=1';
-import { installOffer, installSnow } from './seasonal.js?v=1';
+import { installOffer, installSnow, showFreeShippingMinimum } from './seasonal.js?v=free-135-1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 function element(tag, className, text) {
@@ -289,11 +289,11 @@ function renderCart() {
       const destination = cart.country === 'US' ? 'United States' : 'Canada';
       totals.append(element('p', 'muted', 'Shipping destination: ' + destination + '. Final shipping calculated at checkout.'));
       if (cart.country === 'CA' && cart.currency === 'CAD' && Number.isFinite(cart.subtotal)) {
-        // Shipping rates can use the discounted amount, so do not promise free shipping early.
+        // Shopify's shipping rates use the discounted amount.
         const qualifying = Math.min(cart.subtotal, cart.total ?? cart.subtotal);
-        const remaining = Math.max(0, canadianFreeShippingCents - qualifying);
+        const remaining = Math.max(0, freeShippingCents() - qualifying);
         const progress = element('progress', 'pr-cart-shipping-progress');
-        progress.max = canadianFreeShippingCents;
+        progress.max = freeShippingCents();
         progress.value = qualifying;
         progress.setAttribute('aria-label', 'Canadian free standard shipping subtotal target');
         const detail = remaining ? money(remaining) + ' to the Canadian free standard shipping subtotal target.'
@@ -434,6 +434,7 @@ async function claimOffer() {
 
 function init() {
   installSnow();
+  showFreeShippingMinimum();
   installEditionShop(addToCart);
   installGallery();
   installDrawer();
