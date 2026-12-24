@@ -1,8 +1,7 @@
-import { renderGamingBundles, scrollToGamingBundles } from './bundle-collection.js?v=price-75-1';
-import { renderEditionRating } from './edition-rating.js?v=ratings-217';
+import { renderGamingBundles, scrollToGamingBundles } from './bundle-collection.js?v=no-rating-1';
 import { restockNotify, updateRestockNotify } from './restock-notify.js?v=2';
-import { showProductPhoto } from './product-photo.js?v=price-75-1';
-import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, originalSubtitle, money } from "./catalogue.js?v=price-75-1";
+import { showProductPhoto } from './product-photo.js?v=no-rating-1';
+import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, originalSubtitle, money } from "./catalogue.js?v=no-rating-1";
 
 (() => {
   'use strict';
@@ -34,7 +33,6 @@ import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDis
           <p>Product image pending</p><small>Exact exterior pending supplier confirmation</small>
         </div></div>
         <div class="pr-ed-panel"><div id="pr-ed-kicker">ORIGINAL DUAL RAM</div><h3 id="pr-ed-title">Choose your colour</h3>
-        <div id="pr-ed-rating" class="pr-ed-rating" role="img"><span class="pr-ed-rating-stars" aria-hidden="true">★★★★★</span><span class="pr-ed-rating-count"></span></div>
         <p id="pr-ed-specs"></p><div class="pr-ed-select-label">Colour: <strong id="pr-ed-colour"></strong></div>
         <div id="pr-ed-swatches" class="pr-ed-swatches" role="group" aria-label="Console colour"></div>
         <p id="pr-ed-stock" role="status"></p>
@@ -81,7 +79,6 @@ import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDis
     $('#pr-ed-kicker').textContent=edition.name.toUpperCase();
     $('#pr-ed-tag').textContent=edition.name.toUpperCase();
     $('#pr-ed-title').textContent=edition.name+' · '+label;
-    renderEditionRating($('#pr-ed-rating'),edition.rating);
     $('#pr-ed-specs').textContent=edition.features.join(' · ');
     showProductPhoto($('#pr-ed-image'), {
       edition: state.edition, colour: state.colour, sizes: '(max-width: 760px) 85vw, 43vw',

@@ -1,7 +1,7 @@
 const endpoint = "/api/meta/track";
 const preference = "pr-advertising";
 const pendingWithdrawal = "pr-advertising-withdrawal";
-const paths = new Set(["/", "/consoles", "/accessories",
+const paths = new Set(["/", "/consoles", "/accessories", "/gaming-bundles",
   "/gallery", "/faq", "/reviews", "/shipping-returns", "/contact", "/about", "/checkout"]);
 const campaignKeys = ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid"];
 const landing = new URLSearchParams(location.search);

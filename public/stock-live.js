@@ -2,7 +2,7 @@
  * Existing console notification subscriptions are used for out-of-stock consoles.
  * Accessory notifications are explicit manual requests to Pocket Retro support.
  */
-import { colours, editions, legacyConsoleVariant } from './catalogue.js?v=price-75-1';
+import { colours, editions, legacyConsoleVariant } from './catalogue.js?v=no-rating-1';
 
 (() => {
   'use strict';

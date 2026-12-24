@@ -367,3 +367,27 @@ test("Preview test events cannot target the production dataset or a substitute P
   sqlite.exec("UPDATE meta_events SET destination_pixel=NULL");
   assert.equal(await deliverMeta(env,id,()=>assert.fail("Unknown original dataset cannot claim queued events")),"skipped");
 });
+
+test("every storefront page that can be visited is accepted by both tracking allowlists", async () => {
+  const {metaRoutes} = await import("../functions/_meta.js");
+  const {readFileSync} = await import("node:fs");
+  const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+  const list = (source, pattern) => [...source.match(pattern)[1].matchAll(/"([^"]+)"/g)].map(match => match[1]);
+  const pages = list(read("functions/_middleware.js"), /storefrontPages = new Set\(\[([\s\S]*?)\]\)/)
+    .filter(path => path !== "/index.html");
+  const browser = new Set(list(read("public/meta-tracking.js"), /const paths = new Set\(\[([\s\S]*?)\]\)/));
+  for (const path of pages) {
+    assert.ok(metaRoutes.has(path), "server allowlist is missing " + path);
+    assert.ok(browser.has(path), "browser allowlist is missing " + path);
+  }
+});
+
+test("both storefronts load one shared copy of the tracking module and make no game-count claim", async () => {
+  const {readFileSync} = await import("node:fs");
+  const read = path => readFileSync(new URL("../public/" + path, import.meta.url), "utf8");
+  const version = source => source.match(/meta-tracking\.js\?v=([\w-]+)/)[1];
+  assert.equal(version(read("shopify-stage/index.html")), version(read("shopify-stage/store.js")));
+  for (const page of ["index.html", "shopify-stage/index.html"]) {
+    assert.doesNotMatch(read(page).match(/<div class="pr-hero-trust">([\s\S]*?)<\/div>/)[1], /games/i);
+  }
+});

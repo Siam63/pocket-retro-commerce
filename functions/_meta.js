@@ -1,7 +1,7 @@
 import { json, now } from "./_lib.js";
 
 export const metaAttribute = "pocket_retro_attribution";
-export const metaRoutes = new Set(["/", "/consoles", "/accessories", "/compare-editions",
+export const metaRoutes = new Set(["/", "/consoles", "/accessories", "/gaming-bundles", "/compare-editions",
   "/gallery", "/faq", "/reviews", "/shipping-returns", "/contact", "/about", "/checkout"]);
 const maxSessionAge = 30 * 86400;
 const cookie = "__Host-pr-meta";

@@ -94,10 +94,11 @@ test("Pure White uses the same versioned photo family even with a supplied image
   assert.match(attrs.get("srcset"), /pure-white-v2-960/);
 });
 
-test("flagship retains its verified ratings and uses one customer-facing name", () => {
+test("flagship shows no aggregate rating and uses one customer-facing name", () => {
   assert.deepEqual(Object.keys(editions), ["dual"]);
   assert.equal(editions.dual.name, "R36S Original");
-  assert.deepEqual(editions.dual.rating, { score: "4.9", count: 217, unit: "reviews" });
+  assert.equal(editions.dual.rating, undefined);
+  assert.doesNotMatch(readFileSync(new URL("../public/shopify-stage/store.js", import.meta.url), "utf8"), /aggregateRating/);
   assert.equal(editions.dual.badge, undefined);
 });
 
