@@ -1,0 +1,32 @@
+.pr-snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.hero { isolation: isolate; }
+.hero > .pr-snow { position: absolute; border-radius: inherit; }
+.pr-offer {
+  box-sizing: border-box; width: min(430px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
+  margin: auto; padding: 0; overflow: auto; border: 1px solid #76b8ee80; border-radius: 22px;
+  color: #edf5ff; text-align: center; box-shadow: 0 30px 80px #000a;
+  background: radial-gradient(circle at 50% 0, #1f4f86 0, transparent 58%), #0e1d34;
+}
+.pr-offer::backdrop { background: #040a14b8; }
+.pr-offer[open] { animation: pr-offer-in .28s ease-out; }
+.pr-offer-body { position: relative; padding: 38px 28px 24px; }
+.pr-offer-eyebrow { color: #a5d8ff; font-size: 12px; font-weight: 800; letter-spacing: .14em; }
+.pr-offer h2 { margin: 10px 0 12px; color: #f7fbff; font-size: 25px; line-height: 1.15; outline: none; }
+.pr-offer h2 strong { display: block; color: #8fd0ff; font-size: 52px; line-height: 1.1; letter-spacing: -.03em; }
+.pr-offer #pr-offer-title:focus-visible { outline: none !important; }
+.pr-offer p { margin: 0 0 20px; color: #c3d6ee; line-height: 1.5; }
+.pr-offer button { font: inherit; cursor: pointer; }
+.pr-offer button:focus-visible { outline: 2px solid #b9e7ff; outline-offset: 3px; }
+.pr-offer-claim {
+  display: block; width: 100%; min-height: 50px; padding: 13px; border: 0; border-radius: 13px;
+  background: linear-gradient(130deg, #2c7be0, #1465cc); color: #fff; font-weight: 800;
+}
+.pr-offer-dismiss { min-height: 44px; margin: 6px 0; padding: 8px 18px; border: 0; background: none; color: #b8cde8; text-decoration: underline; }
+.pr-offer-close {
+  position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 12px; background: none; color: #d3e5fa; font-size: 26px; line-height: 1;
+}
+.pr-offer small { display: block; color: #9fb8d5; font-size: 12px; line-height: 1.5; }
+body:has(dialog.pr-offer[open]) { overflow: hidden; }
+@keyframes pr-offer-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .pr-offer[open] { animation: none; } }

@@ -498,3 +498,54 @@ test("US visitors are told when an item cannot ship to them", async t => {
   country = "CA";
   assert.match((await add()).notice, /Shopify adjusted your cart/);
 });
+
+test("a claimed holiday offer discounts every add, keeps other codes, expires and never loses the item", async t => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-28T12:00:00-05:00") });
+  let current = cartFixture();
+  let outcome = "applied";
+  let calls = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    const { query, variables } = JSON.parse(options.body);
+    if (query.includes("PocketRetroCatalogue")) return Response.json({ data: { nodes: catalogueNodes } });
+    if (query.startsWith("\n  query")) return Response.json({ data: { cart: current } });
+    const op = ["cartCreate", "cartLinesAdd", "cartDiscountCodesUpdate"].find(name => query.includes(name + "("));
+    calls.push(op);
+    let cart = current;
+    if (op === "cartDiscountCodesUpdate") {
+      assert.deepEqual(variables, { cartId: id, discountCodes: ["NEWYEAR10"] });
+      if (outcome === "down") throw Error("fixture outage");
+      cart = cartFixture({ codes: [{ code: "NEWYEAR10", applicable: outcome === "applied" }], total: outcome === "applied" ? 49.50 : 55 });
+    }
+    return Response.json({ data: { [op]: { cart, userErrors: [], warnings: [] } } });
+  });
+  const add = async (values = { offer: true }, session = true) => {
+    calls = [];
+    const response = await postCart({ request: browserRequest("add", { variantId: item.id, ...values }, session), env });
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+
+  const created = await add({ offer: true }, false);
+  assert.deepEqual(calls, ["cartCreate", "cartDiscountCodesUpdate"]);
+  assert.equal(created.cart.total, 4950);
+  assert.equal(created.notice, undefined);
+  await add();
+  assert.deepEqual(calls, ["cartLinesAdd", "cartDiscountCodesUpdate"]);
+  await add({});
+  assert.deepEqual(calls, ["cartLinesAdd"]);
+
+  for (outcome of ["rejected", "down"]) {
+    const kept = await add();
+    assert.equal(kept.cart.quantity, 1);
+    assert.match(kept.notice, /10% offer did not apply/);
+  }
+  outcome = "applied";
+  current = cartFixture({ codes: [{ code: "RETRO5", applicable: true }], total: 50 });
+  assert.equal((await add()).cart.codes[0].code, "RETRO5");
+  assert.deepEqual(calls, ["cartLinesAdd"]);
+
+  current = cartFixture();
+  t.mock.timers.setTime(Date.parse("2027-01-01T00:00:00-05:00"));
+  await add();
+  assert.deepEqual(calls, ["cartLinesAdd"]);
+});

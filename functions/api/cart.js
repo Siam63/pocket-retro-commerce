@@ -3,6 +3,7 @@ import { checkoutAttribution, metaAttribute, metaRequestConfig } from "../_meta.
 import { shopifyStorefrontEnabled } from "../_commerce-mode.js";
 import { fail, json } from "../_lib.js";
 import { colours, editions, consoleImage, imageURL } from "../../public/catalogue.js";
+import { offer, offerActive } from "../../public/shopify-stage/offer.js";
 import { cadCents, catalogue, CommerceError, parseProductMappings, shopifyConfig, storefront, variantIdPattern } from "../_shopify.js";
 
 const cookieName = "pr_shopify_cart";
@@ -154,6 +155,17 @@ export function checkedURL(url, config, env) {
   throw new CommerceError("Checkout is currently unavailable. Contact Pocket Retro for help.", 503);
 }
 
+// The item is already in the cart, so a discount problem must not lose it.
+async function applyOffer(config, request, id) {
+  try {
+    const { cart } = (await storefront(config, request, mutationQuery("cartDiscountCodesUpdate"),
+      { cartId: id, discountCodes: [offer.code] })).cartDiscountCodesUpdate;
+    return cart?.discountCodes.some(item => item.applicable) ? cart : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function onRequestGet({ request, env }) {
   if (!shopifyStorefrontEnabled(env)) return fail("Shopify cart is unavailable.", 404);
   try {
@@ -266,7 +278,7 @@ export async function onRequestPost({ request, env }) {
       if (action === "remove") variables.lineIds = [lineId];
       else variables.lines = [{ id: lineId, quantity }];
     }
-    const result = (await storefront(config, request, mutationQuery(operation), variables))[operation];
+    let result = (await storefront(config, request, mutationQuery(operation), variables))[operation];
     if (result.userErrors.length || !result.cart)
       return reply(config, result.cart || cart, {
         error: "Shopify could not complete that change. Review your cart or try a different quantity.",
@@ -278,7 +290,15 @@ export async function onRequestPost({ request, env }) {
     const notice = !result.warnings?.length ? undefined
       : unshippable ? "Sorry, we can't ship this item to the United States right now. Contact us if your delivery address is in Canada."
       : "Shopify adjusted your cart. Review your items and quantities.";
-    return reply(config, result.cart, { notice, setCookie: !cart || result.cart.id !== cart.id });
+    const setCookie = !cart || result.cart.id !== cart.id;
+    if (action === "add" && body.offer === true && offerActive() && result.cart.lines.nodes.length &&
+        !result.cart.discountCodes.some(item => item.applicable)) {
+      const discounted = await applyOffer(config, request, result.cart.id);
+      if (!discounted) return reply(config, result.cart, { setCookie,
+        notice: notice || `Your item was added, but the ${offer.percent}% offer did not apply. Try code ${offer.code} in your cart.` });
+      result = { ...result, cart: discounted };
+    }
+    return reply(config, result.cart, { notice, setCookie });
   } catch (error) {
     return failure(error);
   }
