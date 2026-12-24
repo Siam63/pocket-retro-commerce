@@ -288,29 +288,43 @@ test("Preview diagnostics independently probe shop and separate failure categori
   assert.equal(consoleImage("standard","black"),"");
  });
 
-test("US buyer identity reaches Shopify and cart can recover after an upstream outage", async t => {
+test("a cart priced for another country moves to Canada, hides stuck lines and survives an outage", async t => {
   let offline = true;
-  const fixture = cartFixture();
-  const fetch = t.mock.method(globalThis,"fetch",async (url,options)=>{
+  let moves = 0;
+  const stuck = { ...cartFixture(), totalQuantity: 0, buyerIdentity: { countryCode: "US" } };
+  stuck.lines.nodes[0].quantity = 0;
+  let stored = stuck;
+  t.mock.method(globalThis,"fetch",async (url,options)=>{
     if (offline) throw Error("synthetic network outage");
     const { query,variables } = JSON.parse(options.body);
     if (query.includes("cartBuyerIdentityUpdate")) {
-      assert.deepEqual(variables.buyerIdentity,{countryCode:"US"});
-      return Response.json({data:{cartBuyerIdentityUpdate:{
-        cart:{...fixture,buyerIdentity:{countryCode:"US"}},userErrors:[],warnings:[]
-      }}});
+      moves += 1;
+      assert.deepEqual(variables,{cartId:id,buyerIdentity:{countryCode:"CA"}});
+      const { checkoutUrl, ...cart } = stored;
+      stored = {...stored,buyerIdentity:{countryCode:"CA"}};
+      return Response.json({data:{cartBuyerIdentityUpdate:{cart:{...cart,buyerIdentity:{countryCode:"CA"}},userErrors:[],warnings:[]}}});
     }
-    return Response.json({data:{cart:fixture}});
+    if (query.includes("PocketRetroCatalogue")) return Response.json({data:{nodes:catalogueNodes}});
+    return Response.json({data:{cart:stored}});
   });
-  const failed = await postCart({env,request:browserRequest("country",{country:"US"})});
+  const load = () => getCart({env,request:new Request(origin + "/api/cart",{headers:{cookie}})});
+  const failed = await load();
   assert.equal(failed.status,502);
   assert.equal(failed.headers.get("Set-Cookie"),null);
   offline = false;
-  const recovered = await postCart({env,request:browserRequest("country",{country:"US"})});
-  assert.equal(recovered.status,200);
-  assert.equal((await recovered.json()).cart.country,"US");
-  assert.equal((await postCart({env,request:browserRequest("country",{country:"GB"})})).status,400);
-  assert.equal(fetch.mock.callCount(),3);
+  const { cart } = await (await load()).json();
+  assert.equal(cart.country,"CA");
+  assert.deepEqual(cart.lines,[]);
+  await load();
+  assert.equal(moves,1);
+
+  const enabled = { ...env, SHOPIFY_PURCHASING_ENABLED: "true" };
+  const empty = await postCart({env:enabled,request:browserRequest("checkout")});
+  assert.equal(empty.status,409);
+  stored = {...cartFixture(),buyerIdentity:{countryCode:"US"}};
+  const checkout = await postCart({env:enabled,request:browserRequest("checkout")});
+  assert.equal((await checkout.json()).checkoutUrl,`https://${domain}/checkouts/test`);
+  assert.equal((await postCart({env,request:browserRequest("country",{country:"US"})})).status,400);
 });
 
 test("Shopify excludes and rejects all retired Standard and Lite variants", async t => {
@@ -482,21 +496,30 @@ test("Coming Soon products cannot be added, increased, or checked out by direct 
   assert.equal(fetch.mock.callCount(),4);
 });
 
-test("US visitors are told when an item cannot ship to them", async t => {
-  let country = "US";
+test("visitors outside Canada get a Canadian cart, and an item Shopify cannot supply is reported as sold out", async t => {
+  let supplied = true;
   t.mock.method(globalThis, "fetch", async (url, options) => {
-    const { query } = JSON.parse(options.body);
+    const { query, variables } = JSON.parse(options.body);
     if (query.includes("PocketRetroCatalogue")) return Response.json({ data: { nodes: catalogueNodes } });
     assert.match(query, /cartCreate/);
-    return Response.json({ data: { cartCreate: {
-      cart: { ...cartFixture({ quantity: 0 }), buyerIdentity: { countryCode: country } },
-      userErrors: [], warnings: [{ code: "MERCHANDISE_OUT_OF_STOCK" }],
-    } } });
+    assert.deepEqual(variables.input.buyerIdentity, { countryCode: "CA" });
+    const cart = cartFixture();
+    if (!supplied) { cart.lines.nodes[0].quantity = 0; cart.totalQuantity = 0; }
+    return Response.json({ data: { cartCreate: { cart, userErrors: [],
+      warnings: supplied ? [] : [{ code: "MERCHANDISE_OUT_OF_STOCK" }] } } });
   });
-  const add = async () => (await postCart({ env, request: browserRequest("add", { variantId: item.id }, false) })).json();
-  assert.match((await add()).notice, /can't ship this item to the United States/);
-  country = "CA";
-  assert.match((await add()).notice, /Shopify adjusted your cart/);
+  const add = async () => {
+    const request = browserRequest("add", { variantId: item.id }, false);
+    Object.defineProperty(request, "cf", { value: { country: "US" } });
+    return (await postCart({ env, request })).json();
+  };
+  const bought = await add();
+  assert.equal(bought.notice, undefined);
+  assert.equal(bought.cart.quantity, 1);
+  supplied = false;
+  const missing = await add();
+  assert.match(missing.notice, /just sold out/);
+  assert.deepEqual(missing.cart.lines, []);
 });
 
 test("a claimed holiday offer discounts every add, keeps other codes, expires and never loses the item", async t => {
