@@ -360,9 +360,9 @@ export const groups = [
         "id": "bundles",
         "category": "accessories",
         "question": "Do you offer accessory bundle deals?",
-        "answer": "Bundles with a console, case and screen protection are coming soon. They are not available to order yet.",
+        "answer": "A Complete Kit is coming soon. It includes an R36S Original, a hard-shell carrying case, a black silicone cover and one tempered glass screen protector.",
         "href": "/gaming-bundles",
-        "linkText": "See bundles",
+        "linkText": "See the Complete Kit",
         "aliases": [],
         "keywords": [],
         "legacy": {

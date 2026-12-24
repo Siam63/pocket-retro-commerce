@@ -1,4 +1,3 @@
-import { editions } from '../public/catalogue.js';
 /* Pocket Retro: seasonal prices and SKU-level No Box condition.
  * Prices live in D1 so all checkout totals remain server-authoritative.
  * Holiday ends 2027-01-01 00:00 in Toronto (EST), NOT Jan 1 2026.
@@ -26,6 +25,8 @@ const holidaySavings = Object.freeze({
   'black-dual':1500, 'lake-blue-dual':1500, 'red-dual':1500
 });
 const retailVersion = 'pr-console-retail-2026-12-08';
+// Historical one-time price. Current prices come from Shopify and public/catalogue.js.
+const retailCents = 6500;
 
 export function holidayIsActive() { return Date.now() < HOLIDAY_END; }
 export function holidayMeta(product) {
@@ -61,8 +62,8 @@ export async function ensureHoliday2026(db) {
   await ensureWholeDollarAccessoryPrices(db);
   const applied = await db.prepare('SELECT version FROM pr_store_migrations WHERE version=?').bind(retailVersion).first();
   if (applied) return;
-  const statements = Object.entries(legacyConsoleEdition).filter(([, edition]) => edition === "dual").map(([id, edition]) =>
-    db.prepare('UPDATE products SET price_cents=? WHERE id=?').bind(editions[edition].price, id)
+  const statements = Object.entries(legacyConsoleEdition).filter(([, edition]) => edition === "dual").map(([id]) =>
+    db.prepare('UPDATE products SET price_cents=? WHERE id=?').bind(retailCents, id)
   );
   statements.push(db.prepare('INSERT OR IGNORE INTO pr_store_migrations(version,applied_at) VALUES(?,?)')
     .bind(retailVersion, Math.floor(Date.now() / 1000)));

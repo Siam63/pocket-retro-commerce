@@ -25,7 +25,7 @@ const fixtureVariant = (n, colour, amount, available = true) => ({
 const permitted = [
   ["lite", "black white purple", "50.00"],
   ["standard", "black white purple", "55.00"],
-  ["dual", "black white purple blue green red lake-blue yellow pink orange pure-white transparent-red", "65.00"],
+  ["dual", "black white purple blue green red lake-blue yellow pink orange pure-white transparent-red", "75.00"],
 ];
 const catalogueNodes = permitted.map(([, keys, price], i) => ({
   id: productId(i + 1),

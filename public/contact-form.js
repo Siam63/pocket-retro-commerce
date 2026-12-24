@@ -1,4 +1,4 @@
-import { colours, editions, publicEdition } from "./catalogue.js?v=original-1";
+import { colours, editions, publicEdition } from "./catalogue.js?v=price-75-1";
 
 export const restockInquiry = `
   <form class="pr-ed-inquiry-form" id="pr-ed-inquiry-form" action="/contact" method="get">

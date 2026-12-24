@@ -18,7 +18,7 @@ export const editions = {
     modelBadge: 'FLAGSHIP', subtitle: 'The premium Pocket Retro experience.',
     description: 'Our highest-tier R36S configuration pairs two RAM chips with ArkOS 2.0 and the widest selection of colours. In our own testing, gameplay felt smoother in some titles.',
     specs: { ram: 'Dual RAM (two chips)', chipset: 'RK3326', firmware: 'ArkOS 2.0', retro: 'Classic retro gaming', psp: 'Compatibility varies by title', customization: 'Advanced customization', audience: 'Dedicated retro gaming enthusiasts' },
-    name: 'R36S Original', price: 6500, colours: Object.keys(colours),
+    name: 'R36S Original', price: 7500, colours: Object.keys(colours),
     rating: { score: '4.9', count: 217, unit: 'reviews' },
     features: ['V30 motherboard', 'Two RAM chips', 'ArkOS 2.0'],
   },

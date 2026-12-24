@@ -1,5 +1,5 @@
 import { canadianFreeShippingCents } from './shipping-policy.js?v=150-1';
-import { colours, localConsoleImage, localConsoleSources, money } from './catalogue.js?v=original-1';
+import { colours, localConsoleImage, localConsoleSources, money } from './catalogue.js?v=price-75-1';
 
 export const accessoriesComingSoon = {
   'silicone-case': {
@@ -30,15 +30,12 @@ export function isComingSoonAccessory(key) {
   return key === 'sd-card-reader' || Object.hasOwn(accessoriesComingSoon, key);
 }
 
-const protection = ['silicone-case', 'tempered-glass-3pack'];
-const ultimate = [...protection, 'hard-shell-case-only'];
-
+// The supplier dropships accessories only as this complete set, with a black cover.
 export const gamingBundles = {
-  protection: { name: 'Protection Bundle', priceCents: 8999, colour: 'blue', components: protection },
-  ultimate: { name: 'Ultimate Bundle', priceCents: 9999, colour: 'green', components: ultimate, bestValue: true },
-  enthusiast: {
-    name: 'Enthusiast Bundle', priceCents: 10499, colour: 'purple',
-    components: [...ultimate, 'usb-dual-card-reader'],
+  kit: {
+    name: 'Complete Kit', priceCents: 9999, colour: 'blue',
+    components: ['Hard-shell carrying case', 'Black silicone protective cover', '3.5-inch tempered glass screen protector (1 piece)'],
+    photos: [accessoriesComingSoon['hard-shell-case-only'], accessoriesComingSoon['silicone-case']],
   },
 };
 
@@ -53,21 +50,21 @@ export function renderGamingBundles() {
     <div class="pr-collection-heading">
       <span>THE COMPLETE RETRO EXPERIENCE</span>
       <h2 id="pr-bundle-collection-title">Gaming Bundles</h2>
-      <p>Console, protection and essentials for taking retro gaming anywhere.</p>
+      <p>Your console and everything to protect it, in one box.</p>
     </div>
     <div class="pr-collection-grid pr-collection-bundles">
       ${Object.entries(gamingBundles).map(([id, bundle]) => {
         const image = localConsoleImage('dual', bundle.colour);
         return `<article class="pr-collection-card" data-bundle="${id}">
           <div class="pr-collection-badges"><span>Coming Soon</span>
-            ${bundle.bestValue ? '<span class="pr-collection-badge">Best Value</span>' : ''}
           </div>
           <div class="pr-collection-photo"><img src="${image}" srcset="${localConsoleSources(image)}" sizes="166px"
-            alt="${colours[bundle.colour][0]} R36S console" loading="lazy" decoding="async"></div>
+            alt="${colours[bundle.colour][0]} R36S console" loading="lazy" decoding="async">
+            ${bundle.photos.map(photo => `<img src="${photo.image}" alt="${photo.shortName}" loading="lazy" decoding="async">`).join('')}</div>
           <h3>${bundle.name}</h3>
           ${price(bundle.priceCents)}
-          <ul><li>Genuine R36S Original</li>
-            ${bundle.components.map(key => `<li>${accessoriesComingSoon[key].shortName}</li>`).join('')}
+          <ul><li>Genuine R36S Original in your choice of colour</li>
+            ${bundle.components.map(component => `<li>${component}</li>`).join('')}
           </ul>
           ${bundle.priceCents >= canadianFreeShippingCents ? '<p class="pr-collection-offer">Eligible for free Canadian standard shipping</p>' : ''}
           ${comingSoon}

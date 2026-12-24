@@ -1,8 +1,8 @@
-import { renderGamingBundles, scrollToGamingBundles } from './bundle-collection.js?v=canada-only-1';
+import { renderGamingBundles, scrollToGamingBundles } from './bundle-collection.js?v=price-75-1';
 import { renderEditionRating } from './edition-rating.js?v=ratings-217';
 import { restockNotify, updateRestockNotify } from './restock-notify.js?v=2';
-import { showProductPhoto } from './product-photo.js?v=two-editions-1';
-import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, originalSubtitle, money } from "./catalogue.js?v=ratings-217";
+import { showProductPhoto } from './product-photo.js?v=price-75-1';
+import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, originalSubtitle, money } from "./catalogue.js?v=price-75-1";
 
 (() => {
   'use strict';

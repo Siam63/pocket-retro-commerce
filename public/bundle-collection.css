@@ -8,16 +8,17 @@ html[data-pr-bundle-route] #shop > :not(#pr-edition-shop) { display: none; }
 .pr-collection-heading h2 { margin: 4px 0 8px; font-size: clamp(1.6rem, 4vw, 2.4rem); }
 .pr-collection-heading p, .pr-collection-card p { margin: 0; color: #bdcfe5; }
 .pr-collection-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.pr-collection-bundles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pr-collection-grid.pr-collection-bundles { grid-template-columns: minmax(0, 560px); }
 .pr-collection-card {
   position: relative; display: flex; flex-direction: column; gap: 9px;
   padding: clamp(12px, 1.7vw, 20px); border: 1px solid #344760; border-radius: 14px;
   background: #101c2f; color: #ebf5ff; transition: border-color .2s ease;
 }
 .pr-collection-card:hover { border-color: #659bcc; }
-.pr-collection-card[data-bundle="ultimate"] { border-color: #82c8f8; background: #15263d; }
+.pr-collection-card[data-bundle="kit"] { border-color: #82c8f8; background: #15263d; }
 .pr-collection-photo { display: flex; justify-content: center; align-items: center; gap: 5px; height: 128px; }
-.pr-collection-photo img { width: min(100%, 166px); height: 100%; object-fit: contain; }
+.pr-collection-photo { height: clamp(110px, 28vw, 170px); }
+.pr-collection-photo img { flex: 1 1 0; width: 0; min-width: 0; max-width: 170px; height: 100%; object-fit: contain; }
 .pr-collection-placeholder {
   display: grid; place-items: center; width: min(100%, 190px); min-height: 88px;
   border: 1px dashed #465b72; border-radius: 12px; color: #bdcfe5; font-size: .8rem;
@@ -30,10 +31,6 @@ html[data-pr-bundle-route] #shop > :not(#pr-edition-shop) { display: none; }
 .pr-collection-price strong { font-size: 1.12rem; }
 .pr-collection-price small { color: #bdcfe5; }
 .pr-collection-card .pr-collection-offer { color: #b2e2ff; font-weight: 650; }
-.pr-collection-badge {
-  padding: 3px 8px;
-  border-radius: 999px; color: #102744; background: #a2dbff; font-size: .72rem; font-weight: 800;
-}
 .pr-collection-badges { display: flex; flex-wrap: wrap; gap: 6px 9px; align-items: center; min-height: 1.55rem; color: #c5d9ef; font-size: .75rem; font-weight: 750; }
 .pr-collection-action { display: block; margin-top: auto; padding: 8px 12px; text-align: center; border-radius: 10px; }
 .pr-collection-upcoming:disabled { border: 1px solid #465b72; color: #d0def0; background: #142237; font-weight: 650; opacity: 1; cursor: default; }

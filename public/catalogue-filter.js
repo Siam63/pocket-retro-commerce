@@ -1,6 +1,6 @@
 import { renderEditionRating } from './edition-rating.js?v=ratings-217';
-import { accessoriesComingSoon, listSeparateAccessories, renderAccessoryCards } from './bundle-collection.js?v=canada-only-1';
-import { colours, editions, localConsoleImage } from './catalogue.js?v=ratings-217';
+import { accessoriesComingSoon, listSeparateAccessories, renderAccessoryCards } from './bundle-collection.js?v=price-75-1';
+import { colours, editions, localConsoleImage } from './catalogue.js?v=price-75-1';
 
 const options = [
   ['all', 'All'],

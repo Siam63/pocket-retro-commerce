@@ -53,20 +53,20 @@ The browser uses only variant IDs found through the Storefront product mapping. 
 | Standard | Frost White | `gid://shopify/ProductVariant/68687043985653` | $55.00 CAD |
 | Standard | Amethyst Purple | `gid://shopify/ProductVariant/68687044018421` | $55.00 CAD |
 | Standard | Vanta Black | `gid://shopify/ProductVariant/68687044051189` | $55.00 CAD |
-| Dual RAM | Sapphire Blue | `gid://shopify/ProductVariant/68687044247797` | $65.00 CAD |
-| Dual RAM | Emerald Green | `gid://shopify/ProductVariant/68687044280565` | $65.00 CAD |
-| Dual RAM | Frost White | `gid://shopify/ProductVariant/68687044313333` | $65.00 CAD |
-| Dual RAM | Amethyst Purple | `gid://shopify/ProductVariant/68687044346101` | $65.00 CAD |
-| Dual RAM | Vanta Black | `gid://shopify/ProductVariant/68687044378869` | $65.00 CAD |
-| Dual RAM | Volcanic Red | `gid://shopify/ProductVariant/68687044411637` | $65.00 CAD |
-| Dual RAM | Lake Blue | `gid://shopify/ProductVariant/68687044444405` | $65.00 CAD |
-| Dual RAM | Sunburst Yellow | `gid://shopify/ProductVariant/68701327458549` | $65.00 CAD |
-| Dual RAM | Rose Pink | `gid://shopify/ProductVariant/68701327491317` | $65.00 CAD |
-| Dual RAM | Solar Orange | `gid://shopify/ProductVariant/68701327524085` | $65.00 CAD |
-| Dual RAM | Pure White | `gid://shopify/ProductVariant/68701327556853` | $65.00 CAD |
-| Dual RAM | Transparent Red | `gid://shopify/ProductVariant/68701327589621` | $65.00 CAD |
+| Dual RAM | Sapphire Blue | `gid://shopify/ProductVariant/68687044247797` | $75.00 CAD |
+| Dual RAM | Emerald Green | `gid://shopify/ProductVariant/68687044280565` | $75.00 CAD |
+| Dual RAM | Frost White | `gid://shopify/ProductVariant/68687044313333` | $75.00 CAD |
+| Dual RAM | Amethyst Purple | `gid://shopify/ProductVariant/68687044346101` | $75.00 CAD |
+| Dual RAM | Vanta Black | `gid://shopify/ProductVariant/68687044378869` | $75.00 CAD |
+| Dual RAM | Volcanic Red | `gid://shopify/ProductVariant/68687044411637` | $75.00 CAD |
+| Dual RAM | Lake Blue | `gid://shopify/ProductVariant/68687044444405` | $75.00 CAD |
+| Dual RAM | Sunburst Yellow | `gid://shopify/ProductVariant/68701327458549` | $75.00 CAD |
+| Dual RAM | Rose Pink | `gid://shopify/ProductVariant/68701327491317` | $75.00 CAD |
+| Dual RAM | Solar Orange | `gid://shopify/ProductVariant/68701327524085` | $75.00 CAD |
+| Dual RAM | Pure White | `gid://shopify/ProductVariant/68701327556853` | $75.00 CAD |
+| Dual RAM | Transparent Red | `gid://shopify/ProductVariant/68701327589621` | $75.00 CAD |
 
-Keep Shopify CAD prices at $55.00 and $65.00 through December 25, 2026. Apply the planned $60.00 and $75.00 prices in Shopify only after the holiday and separate approval. The storefront uses Shopify prices for purchasable products and Shopify calculates final totals. The legacy D1 holiday code has its own window and is not the scheduler for Shopify prices.
+The R36S Original price changed to $75.00 CAD on December 23, 2026. Change it in Shopify and in `public/catalogue.js` together, because the storefront shows the catalogue price until Shopify responds. The storefront uses Shopify prices for purchasable products and Shopify calculates final totals. The legacy D1 holiday code has its own window and is not the scheduler for Shopify prices.
 
 Add to Cart opens the existing cart. Buy Now adds the selected item and any selected bundle to the current cart, then uses the same hosted checkout flow. Existing items remain in the cart. Shopify warnings interrupt the handoff so customers can review adjustments. The cart cookie and existing D1 attribution schema are reused, so this change needs no D1 migration. Enable the cart and purchasing flags for checkout acceptance only on an isolated test store with a test gateway and supplier automation disabled.
 
@@ -110,7 +110,7 @@ separate. No D1 migration or new binding is required by PR #30.
 
 1. In a test Shopify store, mirror the catalogue, accessory variants, taxes, markets and shipping profiles. Enable a Shopify test payment option. Keep DSers and CJdropshipping auto-ordering and supplier payment disabled during tests. A Shopify checkout URL can continue to work after a storefront flag is turned off, so use test credentials and test payments in a restricted environment.
 2. Map each Shopify SKU/variant to one intended supplier listing and variant, at the correct fulfillment location. Confirm inventory and tracking sync in both DSers and CJdropshipping, including mixed carts. Confirm that each test Shopify order appears once in Admin, enters only the intended app's workflow, and does not place a supplier order or charge a payment.
-3. Test CAD prices at $55.00 and $65.00 and all 15 selections. Test no stock, partial shipments, moved inventory, Canada/US/other supported destinations, tax and shipping totals, and recovery after a declined or interrupted test payment. Confirm checkout totals with and without codes, accessory promotions and shipping thresholds. If carrying forward the legacy tracked rates, validate $10 Canada, $15 US and $22 other supported destinations and check the $100 free-shipping boundary with each intended discount rule.
+3. Test CAD prices at $55.00 and $75.00 and all 15 selections. Test no stock, partial shipments, moved inventory, Canada/US/other supported destinations, tax and shipping totals, and recovery after a declined or interrupted test payment. Confirm checkout totals with and without codes, accessory promotions and shipping thresholds. If carrying forward the legacy tracked rates, validate $10 Canada, $15 US and $22 other supported destinations and check the $100 free-shipping boundary with each intended discount rule.
 4. Decide which legacy offers to carry forward. Verify `RETRO5`, the case bundle and any No Box offer in Shopify before advertising them. To honour outstanding referral vouchers, reconcile unredeemed D1 codes and issue equivalent single-use Shopify codes with approved eligibility and expiry. Track test and live redemptions in Shopify. Keep D1 voucher records intact and ensure an old code cannot also be redeemed through another checkout. The legacy D1 voucher admin manages historical records and does not issue Shopify codes.
 5. Before the approved cutover, back up D1 and reconcile in-flight D1 PayPal and e-Transfer reservations in the legacy admin and payment dashboards. The three legacy write endpoints remain available during staging. Resolve outstanding payments before any later retirement. Keep the existing `DB` binding and Cloudflare Access protection for `/admin.html` and `/api/admin/*`. D1 admin and history are separate from Shopify inventory and new order management.
 6. Verify branch preview configuration and the production branch in Cloudflare Pages. After approval, publish the existing products to the configured channel and deploy the reviewed branch through the normal release process with purchasing off. Reconfirm the published configuration and enable the checkout flags only after fulfillment, shipping and test checkout sign-off. Disable both flags to stop new cart activity and checkout handoffs. To pause orders from previously issued Shopify checkout links, also use the applicable Shopify-side sales controls.
