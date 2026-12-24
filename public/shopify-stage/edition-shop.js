@@ -1,4 +1,4 @@
-import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=shipping-threshold-1';
+import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=canada-only-1';
 import { renderEditionRating } from '../edition-rating.js?v=ratings-217';
 import { hidesRestockSignup, purchaseMessage } from './purchase-state.js?v=1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
