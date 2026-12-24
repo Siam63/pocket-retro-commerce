@@ -273,7 +273,11 @@ export async function onRequestPost({ request, env }) {
         status: 409,
         setCookie: Boolean(result.cart && (!cart || result.cart.id !== cart.id)),
       });
-    const notice = result.warnings?.length ? "Shopify adjusted your cart. Review your items and quantities." : undefined;
+    const unshippable = action === "add" && result.cart.buyerIdentity?.countryCode === "US" &&
+      !result.cart.lines.nodes.some(line => line.merchandise.id === variantId);
+    const notice = !result.warnings?.length ? undefined
+      : unshippable ? "Sorry, we can't ship this item to the United States right now. Contact us if your delivery address is in Canada."
+      : "Shopify adjusted your cart. Review your items and quantities.";
     return reply(config, result.cart, { notice, setCookie: !cart || result.cart.id !== cart.id });
   } catch (error) {
     return failure(error);

@@ -481,3 +481,20 @@ test("Coming Soon products cannot be added, increased, or checked out by direct 
   assert.equal((await checkout.json()).checkoutUrl,undefined);
   assert.equal(fetch.mock.callCount(),4);
 });
+
+test("US visitors are told when an item cannot ship to them", async t => {
+  let country = "US";
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    const { query } = JSON.parse(options.body);
+    if (query.includes("PocketRetroCatalogue")) return Response.json({ data: { nodes: catalogueNodes } });
+    assert.match(query, /cartCreate/);
+    return Response.json({ data: { cartCreate: {
+      cart: { ...cartFixture({ quantity: 0 }), buyerIdentity: { countryCode: country } },
+      userErrors: [], warnings: [{ code: "MERCHANDISE_OUT_OF_STOCK" }],
+    } } });
+  });
+  const add = async () => (await postCart({ env, request: browserRequest("add", { variantId: item.id }, false) })).json();
+  assert.match((await add()).notice, /can't ship this item to the United States/);
+  country = "CA";
+  assert.match((await add()).notice, /Shopify adjusted your cart/);
+});
