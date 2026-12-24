@@ -27,3 +27,15 @@ test('shipping information offers Canadian delivery only', () => {
   assert.match(entries.find(entry => entry.id === 'international').answer, /within Canada only/);
   assert.ok(entries.every(entry => entry.href !== '/accessories'));
 });
+
+test('the cart and FAQ say what software comes with a console', () => {
+  const line = 'Emulators included, so you can add games you have the right to use.';
+  assert.ok(read('shopify-stage/store.js').includes(line));
+  for (const legacy of [false, true]) {
+    const entries = faqGroups(legacy).flatMap(group => group.entries);
+    const answer = entries.find(entry => entry.id === 'storage').answer;
+    assert.ok(answer.includes(line));
+    assert.match(answer, /Games are not included/);
+    assert.ok(entries.every(entry => !/included game library|games already included/i.test(entry.answer)));
+  }
+});
