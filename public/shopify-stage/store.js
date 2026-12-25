@@ -419,7 +419,7 @@ async function claimOffer() {
   await cartRefresh.settled();
   if (!cart?.lines.length) {
     showCartToast(offer.percent + '% off is yours', 'It comes off automatically when you add to your cart.');
-    if (!['/', '/consoles'].includes(location.pathname.replace(/\/$/, '') || '/')) window.prNavigate('/consoles');
+    if (!['/', '/consoles', '/accessories'].includes(location.pathname.replace(/\/$/, '') || '/')) window.prNavigate('/consoles');
     return;
   }
   const error = await requestCart({ action: 'discount', code: offer.code });
