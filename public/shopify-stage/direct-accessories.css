@@ -1,0 +1,31 @@
+#pr-accessories { scroll-margin-top: 110px; padding-top: 28px; }
+.pr-direct-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.pr-direct-card {
+  display: flex; flex-direction: column; gap: 10px; min-width: 0; scroll-margin-top: 110px;
+  padding: 16px; border: 1px solid #344760; border-radius: 14px; background: #101c2f; color: #ebf5ff;
+}
+.pr-direct-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 10px; background: #fff; }
+.pr-direct-card img[hidden], .pr-direct-actions button[hidden] { display: none; }
+.pr-direct-card h3 { margin: 4px 0 0; font-size: 1.12rem; line-height: 1.3; }
+.pr-direct-card p { margin: 0; color: #c5d7ec; font-size: .92rem; line-height: 1.5; }
+.pr-direct-card .pr-direct-note, .pr-direct-card .pr-direct-shipping { color: #afc4dd; font-size: .84rem; }
+.pr-direct-option { display: grid; gap: 5px; font-size: .84rem; font-weight: 700; }
+.pr-direct-option select {
+  width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid #506a8b; border-radius: 9px;
+  background: #0c1627; color: #ebf5ff; font: inherit; font-size: 1rem;
+}
+.pr-direct-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-top: auto; }
+.pr-direct-price { font-size: 1.4rem; }
+.pr-direct-stock { color: #9ff0c2; font-size: .88rem; font-weight: 750; }
+.pr-direct-stock.sold { color: #ffaaa7; }
+.pr-direct-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.pr-direct-actions button { min-height: 46px; margin: 0; padding: 10px; border-radius: 10px; font: inherit; font-size: .94rem; font-weight: 750; cursor: pointer; }
+.pr-direct-actions .pr-direct-buy { border: 1px solid #78c9ff; background: transparent; color: #cfeaff; }
+.pr-direct-actions .pr-direct-buy:hover { background: #173b61; }
+.pr-direct-actions button:disabled { cursor: not-allowed; }
+.pr-direct-card :is(select, button):focus-visible { outline: 2px solid #b5dcff; outline-offset: 2px; }
+.pr-direct-terms { margin: 18px 0 0; color: #bdcfe5; font-size: .9rem; }
+.pr-direct-terms a { color: #a8daff; }
+.pr-direct-empty { grid-column: 1 / -1; }
+@media (max-width: 950px) { .pr-direct-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .pr-direct-grid { grid-template-columns: 1fr; } }

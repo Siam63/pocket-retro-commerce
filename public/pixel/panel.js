@@ -1,4 +1,4 @@
-import { faqGroups } from './faq-knowledge.js?v=free-135-1';
+import { faqGroups } from './faq-knowledge.js?v=accessories-1';
 import { limits, matchText } from './retrieval.js?v=1';
 import { containsPrivateDetails, readHistory, saveHistory, supportLink } from './session.js?v=1';
 import { supportEmail } from './config.js?v=1';

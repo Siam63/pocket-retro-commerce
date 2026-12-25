@@ -12,7 +12,6 @@ test("storefront deep links preserve their URL and use the legacy page until Sho
   for (const path of ["/faq", "/gallery/", "/checkout", "/consoles", "/accessories", "/gaming-bundles", "/gaming-bundles/"]) {
     assert.ok(pagesRoutes.include.includes(path), `Cloudflare Pages must route ${path} through middleware`);
     for (const enabled of [false, true]) {
-      if (enabled && path === "/accessories") continue;
       const request = new Request("https://fixture.example" + path);
       const response = await onRequest({
         request,
