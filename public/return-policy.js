@@ -1,4 +1,4 @@
-import { damagedReturn, returnPolicy } from './return-policy-data.js?v=1';
+import { damagedReturn, returnPolicy } from './return-policy-data.js?v=2';
 
 function renderReturnPolicy() {
   const article = document.getElementById('returns');
@@ -9,6 +9,8 @@ function renderReturnPolicy() {
     <p>Customer satisfaction is our highest priority at Pocket Retro. ${p.introduction}</p>
     <h4>Return conditions</h4>
     <p>${p.condition}</p>
+    <h4>Accessories</h4>
+    <p>${p.accessories}</p>
     <h4>Shipping and refunds</h4>
     <p>${p.satisfactionShipping} ${p.damagedShipping}</p>
     <p>${p.refund}</p>

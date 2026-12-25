@@ -1,4 +1,5 @@
 import { isComingSoonAccessory } from "../public/bundle-collection.js";
+import { directAccessories } from "../public/direct-accessories.js";
 import { accessories, colours, editions, imageURL, consoleImage } from "../public/catalogue.js";
 
 export const variantIdPattern = /^gid:\/\/shopify\/ProductVariant\/\d+$/;
@@ -26,6 +27,7 @@ export function logShopify(operation, category, details = {}) {
 const productionShop = {
   domain: "3hny9f-0h.myshopify.com",
   products: { dual: "gid://shopify/Product/16001732673781" },
+  sellsDirectAccessories: true,
 };
 const previewShop = {
   domain: "pocket-retro-preview.myshopify.com",
@@ -174,7 +176,9 @@ export async function catalogue(config, env, request) {
     logShopify("catalogue", "configuration", { setting: "SHOPIFY_PRODUCT_IDS" });
     throw new CommerceError("Shopify catalogue configuration is unavailable.", 503, "configuration");
   }
-  const ids = Object.values(mappings);
+  // These product IDs only exist in the live store.
+  const direct = config.deployment?.sellsDirectAccessories ? Object.entries(directAccessories) : [];
+  const ids = [...Object.values(mappings), ...direct.map(([, item]) => item.productId)];
   if (!ids.length) return [];
   const { nodes } = await storefront(config, request, catalogueQuery, { ids });
   const products = [];
@@ -208,6 +212,18 @@ export async function catalogue(config, env, request) {
         id, accessory: key, name, description, price_cents: price,
         available: node.availableForSale === true,
         image: imageURL(node.image?.url) || "/images/" + image,
+      });
+    }
+  }
+  for (const [key, item] of direct) {
+    const node = nodes.find(entry => entry?.id === item.productId);
+    for (const variant of node?.variants?.nodes || []) {
+      const price = cadCents(variant?.price);
+      if (price == null || !variantIdPattern.test(variant.id)) continue;
+      const choice = (variant.selectedOptions || []).map(option => option.value).join(" / ");
+      products.push({
+        id: variant.id, direct: key, choice, name: `${item.name} · ${choice}`, description: item.description,
+        price_cents: price, available: variant.availableForSale === true, image: imageURL(variant.image?.url),
       });
     }
   }

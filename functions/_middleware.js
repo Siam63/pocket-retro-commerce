@@ -20,9 +20,6 @@ export async function onRequest(context) {
     return Response.redirect(url, 301);
   }
   const enabled = shopifyStorefrontEnabled(env);
-  // Separate accessories are not sold yet. Temporary, so the page can return later.
-  if (enabled && ["GET", "HEAD"].includes(request.method) && pathname === "/accessories")
-    return Response.redirect(url.origin + "/gaming-bundles#pr-bundle-collection", 302);
   // Catalogue-only transition: no new legacy reservations or PayPal orders.
   // Leave capture available for already-created orders and preserve admin/history.
   if (request.method === "POST" && ["/api/checkout", "/api/paypal/create"].includes(pathname)) {

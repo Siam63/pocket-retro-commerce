@@ -1,5 +1,5 @@
 import { canadianShippingSummary } from '../shipping-policy.js?v=free-135-1';
-import { damagedReturn, returnPolicy } from '../return-policy-data.js?v=1';
+import { damagedReturn, returnPolicy } from '../return-policy-data.js?v=2';
 import { hardwareFAQs } from '../device-specs-data.js?v=1';
 
 // Approved FAQ copy for the Shopify and legacy storefronts.
@@ -303,7 +303,7 @@ export const groups = [
         "id": "returns",
         "category": "returns",
         "question": "Can I return an item if I change my mind?",
-        "answer": [returnPolicy.introduction, returnPolicy.condition, returnPolicy.instructions].join(" "),
+        "answer": [returnPolicy.introduction, returnPolicy.condition, returnPolicy.accessories, returnPolicy.instructions].join(" "),
         "href": "/shipping-returns#returns",
         "linkText": "Read the return policy",
         "aliases": ["can i return it if i change my mind", "what is the 14 day money back guarantee", "can i return an opened device"],
@@ -406,9 +406,9 @@ export const groups = [
         "id": "accessories",
         "category": "accessories",
         "question": "Can I buy accessories without purchasing a console?",
-        "answer": "Not right now. We are working on bundles that include accessories with a console.",
-        "href": "/gaming-bundles",
-        "linkText": "See bundles",
+        "answer": "Yes. Our Accessories page has R36S cases, controller and headset stands, a desk mat and Switch cases. They ship free within Canada and usually take 1 to 3 weeks.",
+        "href": "/accessories",
+        "linkText": "Shop accessories",
         "aliases": [],
         "keywords": [],
         "legacy": {

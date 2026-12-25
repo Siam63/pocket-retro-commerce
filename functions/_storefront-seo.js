@@ -3,7 +3,7 @@ const pages = {
   "/": ["Pocket Retro | Genuine R36S Original in Canada", "Shop the genuine R36S Original Dual RAM handheld in 12 colours, shipped across Canada."],
   "/consoles": ["R36S Original | Pocket Retro", "Shop the genuine R36S Original Dual RAM handheld in 12 colours."],
   "/gaming-bundles": ["Gaming Bundles | Pocket Retro", "Preview the R36S Complete Kit with a carrying case, silicone cover and tempered glass, coming to Pocket Retro."],
-  "/accessories": ["R36S Accessories | Pocket Retro", "Browse carrying cases, screen protectors and other Pocket Retro R36S accessories."],
+  "/accessories": ["Gaming Accessories | Pocket Retro", "Shop R36S cases, controller and headset stands, a desk mat and Switch cases. Free tracked shipping in Canada."],
   "/gallery": ["R36S Photo Gallery | Pocket Retro", "Browse R36S console colour references and lifestyle photography."],
   "/reviews": ["Customer Reviews | Pocket Retro", "Read Pocket Retro customer reviews and browse their photos."],
   "/faq": ["R36S Frequently Asked Questions | Pocket Retro", "Find answers about R36S editions, shipping, warranties and accessories."],

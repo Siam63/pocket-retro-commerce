@@ -3,11 +3,12 @@ import { trackMeta } from "../meta-tracking.js?v=bundles-1";
 import { showProductPhoto } from '../product-photo.js?v=hardware-first-1';
 import { editions, imageURL, money } from '../catalogue.js?v=hardware-first-1';
 import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=free-135-1';
+import { renderDirectAccessories } from './direct-accessories.js?v=1';
 import { installEditionShop, renderEditionShop } from './edition-shop.js?v=free-135-1';
 import { createCartRefresh } from './cart-refresh.js?v=1';
 import { catalogueAfterFailure } from './purchase-state.js?v=1';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=hardware-first-1';
-import { installPages } from './pages.js?v=hardware-first-1';
+import { installPages } from './pages.js?v=accessories-1';
 import { offer, offerClaimed, saveOfferChoice } from './offer.js?v=1';
 import { installOffer, installSnow, showFreeShippingMinimum } from './seasonal.js?v=free-135-1';
 
@@ -112,6 +113,7 @@ async function refreshCatalogue() {
     loadingCatalogue = false;
     renderEditionShop(catalogue);
     renderProducts();
+    renderDirectAccessories(catalogue, addToCart);
     renderGallery(catalogue.products);
     renderProductMetadata();
   }
@@ -281,9 +283,11 @@ function renderCart() {
       const discount = cart.codes.find(item => item.applicable);
       if (discount && cart.total < cart.subtotal) row('Discount (' + discount.code + ')', cart.total - cart.subtotal, 'pr-discount-line');
       row('Estimated total', cart.total, 'pr-total-line');
-      totals.append(element('p', 'pr-cart-emulators', 'Games not included. Emulators included, so you can add games you have the right to use.'));
+      const hasConsole = cart.lines.some(line => line.edition);
+      if (hasConsole) totals.append(element('p', 'pr-cart-emulators', 'Games not included. Emulators included, so you can add games you have the right to use.'));
       totals.append(element('p', 'muted', 'We ship within Canada only. Final shipping is calculated at checkout.'));
-      if (cart.country === 'CA' && cart.currency === 'CAD' && Number.isFinite(cart.subtotal)) {
+      if (!hasConsole) totals.append(element('p', 'muted pr-cart-shipping-message', 'Accessories ship free in Canada. Allow 1 to 3 weeks.'));
+      if (hasConsole && cart.country === 'CA' && cart.currency === 'CAD' && Number.isFinite(cart.subtotal)) {
         // Shopify's shipping rates use the discounted amount.
         const qualifying = Math.min(cart.subtotal, cart.total ?? cart.subtotal);
         const remaining = Math.max(0, freeShippingCents() - qualifying);

@@ -214,3 +214,14 @@ Everything below ends at 12:00 AM ET on January 1, 2027. The site and the
 - In Shopify, open the **Pocket Retro Consoles** shipping profile when the offer ends.
   For both Canadian zones, set free Standard back to $150.00 and up, and the $12 Standard
   rate back to $0.00 to $149.99.
+
+## Direct accessories
+
+`public/direct-accessories.js` lists accessories that CJ Dropshipping ships to the
+customer. The live store loads them by product ID, so they do not need an entry in
+`SHOPIFY_PRODUCT_IDS`. Shopify supplies prices, photos, options and stock, and CJ
+syncs that stock. Preview deployments use another store and show none of them.
+
+To add one, list it from CJ to Shopify with the "Pocket Retro Direct" delivery
+profile, publish it to the Pocket Retro Headless channel, then add its product ID.
+Set a price that covers CJ's shipping, because customers get free shipping.
