@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { isPlaymatRequest, playmatInbox, sendPlaymatAlert } from "../functions/_playmat-alert.js";
-import { designs, designImage, edges, priceText, pricing, requestMessage } from "../public/playmat-studio/catalogue.js";
+import { designs, designImage, edges, filterDesigns, priceRanges, priceText, pricing, requestMessage, themes } from "../public/playmat-studio/catalogue.js";
 
 const root = new URL("../public/", import.meta.url);
 const read = path => readFileSync(new URL(path, root), "utf8");
@@ -30,12 +30,27 @@ test("the page states delivery, sleeve and final-sale terms", () => {
   assert.match(page, /14-day console guarantee doesn’t cover playmats/);
 });
 
-test("each currency has a fixed positive price for every edge", () => {
+test("each currency has a fixed price or an email quote for every edge", () => {
   assert.deepEqual(Object.keys(pricing), ["CAD", "USD"]);
-  for (const prices of Object.values(pricing)) for (const edge of Object.keys(edges)) assert.ok(prices[edge] > 0);
+  for (const prices of Object.values(pricing)) for (const edge of Object.keys(edges)) assert.ok(prices[edge] === null || prices[edge] > 0, edge);
   assert.equal(priceText("regular", "CAD"), `$${pricing.CAD.regular} CAD`);
   assert.equal(priceText("stitched", "USD", 3), `$${pricing.USD.stitched * 3} USD`);
   assert.match(page, new RegExp(`id="price">\\$${pricing.CAD.regular} CAD<`));
+});
+
+test("filters combine type, price and theme, and respect per-design prices", () => {
+  const list = [
+    { id: "a", theme: "space" },
+    { id: "b", theme: "gaming", pricing: { CAD: { regular: 30, stitched: 70, double: 80 } } },
+  ];
+  const ids = f => filterDesigns(f, "CAD", list).map(m => [m.design.id, m.options]);
+  assert.deepEqual(ids({}), [["a", ["regular", "stitched", "double"]], ["b", ["regular", "stitched", "double"]]]);
+  assert.deepEqual(ids({ price: "low" }), [["b", ["regular"]]]);
+  assert.deepEqual(ids({ price: "high", type: "double" }), [["b", ["double"]]]);
+  assert.deepEqual(ids({ price: "mid", type: "double" }), []);
+  assert.deepEqual(ids({ theme: "space", price: "mid" }), [["a", ["regular", "stitched"]]]);
+  for (const d of designs) assert.ok(themes[d.theme], d.id);
+  for (let i = 1; i < priceRanges.length; i++) assert.equal(priceRanges[i].min, priceRanges[i - 1].max);
 });
 
 test("size is stated and requests record currency and destination", () => {

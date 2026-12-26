@@ -57,7 +57,7 @@ float shade(vec3 w, float bias, float spread) {
 
 const matFS = common + shadowLookup + `
 in vec2 vP; in vec3 vN, vW; out vec4 o;
-uniform sampler2D uA, uB; uniform float uMix, uStitch; uniform int uLayer; uniform vec3 uEye; uniform bool uShadowPass;
+uniform sampler2D uA, uB; uniform float uMix, uStitch, uDouble; uniform int uLayer; uniform vec3 uEye; uniform bool uShadowPass;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
 float around(vec2 p) {
   const float r = .045; vec2 q = abs(p) - HALF + r;
@@ -83,6 +83,8 @@ void main() {
     c = mix(texture(uA, uv).rgb, texture(uB, uv).rgb, swap); c = pow(c, vec3(2.2));
     c *= 1. + fine * .1 * (sin(vP.x * 1500.) * sin(vP.y * 1500.));
     c = mix(c, mix(c, vec3(.8), .045) * (.4 + 1.15 * thread), band);
+    float row = uDouble * smoothstep(.0028, .0012, abs(sd + .029)) * smoothstep(.15, .45, thread);
+    c = mix(c, mix(c, vec3(.8), .3) * 1.25, row);
     c = mix(c, vec3(.42, .3, .19), (1. - uStitch) * smoothstep(-.0035, -.001, sd) * .7);
     spec = pow(max(dot(N, normalize(L + V)), 0.), 18.) * .012;
   } else if (uLayer == 0) {
@@ -94,6 +96,7 @@ void main() {
     c = mix(vec3(.006, .007, .009), vec3(.045, .048, .054), hgt);
     N = normalize(N + vec3(.35 * (hgt - .5), .25 * (hgt - .5), 0.));
     spec = pow(max(dot(N, normalize(L + V)), 0.), 9.) * .13 * (.25 + hgt);
+    c = mix(c, vec3(.72, .7, .66), uDouble * smoothstep(.0028, .0012, abs(sd + .029)) * smoothstep(.15, .45, thread));
     float line = smoothstep(.0035, .0015, abs(sd + .0085));
     c = mix(c, mix(vec3(.02), vec3(.72, .7, .66), max(smoothstep(.25, .7, thread), line)), band);
     c = mix(c, vec3(.42, .3, .19), (1. - uStitch) * smoothstep(-.003, -.001, sd) * .6);
@@ -184,7 +187,7 @@ export function createMat(canvas, { reduced = false } = {}) {
   // Bottom-right corner rests slightly open so the underside is always visible.
   const REST = [0, .43, 0, 0], corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
   const peel = reduced ? [...REST] : [0, 0, 0, 0], target = [...REST], speed = [0, 0, 0, 0];
-  let cam = [0, 0], camTo = [0, 0], mix = 1, stitch = 0, stitchTo = 0, eye, basis, frame = 0, last = 0, visible = true, scale = 1;
+  let cam = [0, 0], camTo = [0, 0], mix = 1, stitch = 0, stitchTo = 0, double = 0, eye, basis, frame = 0, last = 0, visible = true, scale = 1;
 
   function camera() {
     const aspect = canvas.width / canvas.height, f = 1 / Math.tan(.27);
@@ -205,7 +208,7 @@ export function createMat(canvas, { reduced = false } = {}) {
     const useMat = shadow => {
       const { p, u } = mat; gl.useProgram(p);
       gl.uniform4fv(u.uPeel, peel); gl.uniform3fv(u.uLight, light); gl.uniformMatrix4fv(u.uVP, false, vp);
-      gl.uniform1i(u.uShadowPass, shadow); gl.uniform1f(u.uMix, mix); gl.uniform1f(u.uStitch, stitch); gl.uniform3fv(u.uEye, eye);
+      gl.uniform1i(u.uShadowPass, shadow); gl.uniform1f(u.uMix, mix); gl.uniform1f(u.uStitch, stitch); gl.uniform1f(u.uDouble, double); gl.uniform3fv(u.uEye, eye);
       gl.uniform1i(u.uA, 0); gl.uniform1i(u.uB, 1); gl.uniform1i(u.uHeights, 2);
       gl.bindVertexArray(sheetMesh); return u;
     };
@@ -282,7 +285,7 @@ export function createMat(canvas, { reduced = false } = {}) {
 
   return {
     point, release,
-    setEdge(stitched) { stitchTo = stitched ? 1 : 0; wake(); },
+    setEdge(kind) { stitchTo = kind === 'regular' ? 0 : 1; double = kind === 'double' ? 1 : 0; wake(); },
     setArt(source) {
       const first = !sources[1];
       textures.reverse(); sources = [sources[1] || source, source];

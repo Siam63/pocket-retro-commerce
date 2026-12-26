@@ -87,6 +87,7 @@ export async function onRequestPost({ request,env,waitUntil }) {
     if (input.kind !== "restock" && isPlaymatRequest(message)) {
       const alert = sendPlaymatAlert(env,id,message).catch(()=>console.error("Playmat alert failed"));
       if (waitUntil) waitUntil(alert); else await alert;
+      return json({ ok:true,id });
     }
     return json({ ok:true });
   } catch { return fail("Unable to save message",503); }
