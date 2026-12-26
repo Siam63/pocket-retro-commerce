@@ -105,7 +105,7 @@ dt { color: var(--soft); } dd { margin: 0; font-weight: 650; text-align: right; 
 form { display: grid; gap: 1.1rem; align-content: start; }
 form label:not(.check):not([hidden]) { display: grid; gap: .35rem; font-weight: 600; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-form input:not([type=checkbox]), textarea { width: 100%; font: 400 1.0625rem/1.4 Onest, sans-serif; color: var(--ink); background: #fff; border: 1.5px solid #8c86ad; border-radius: 6px; padding: .75rem .8rem; }
+form input:not([type=checkbox]), form select, textarea { width: 100%; font: 400 1.0625rem/1.4 Onest, sans-serif; color: var(--ink); background: #fff; border: 1.5px solid #8c86ad; border-radius: 6px; padding: .75rem .8rem; }
 textarea { resize: vertical; }
 .tried :invalid { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
 .check { display: grid; grid-template-columns: auto 1fr; gap: .7rem; align-items: start; }

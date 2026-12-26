@@ -59,7 +59,7 @@ function sync() {
   $('s-zones').textContent = state.zones ? 'On' : 'Off';
   const count = $('form').elements.quantity, quantity = count.validity.valid ? Number(count.value) : 1;
   $('price').textContent = priceText(state.edge, state.currency);
-  $('price-note').textContent = state.currency === 'CAD' ? 'shipping within Canada included' : 'any import charges confirmed before you pay';
+  $('price-note').textContent = state.currency === 'CAD' ? 'shipping within Canada included' : 'US shipping Coming Soon!';
   $('s-quantity').textContent = quantity === 1 ? '1 mat' : `${quantity} mats`;
   $('s-total').textContent = priceText(state.edge, state.currency, quantity);
   document.querySelector(`[name=currency][value=${state.currency}]`).checked = true;
@@ -138,13 +138,23 @@ if (mat) {
   for (const type of ['pointerup', 'pointercancel']) studio.addEventListener(type, e => { if (e.pointerType !== 'mouse') mat.release(); });
 }
 
-const form = $('form'), status = $('status');
+const form = $('form'), status = $('status'), otherCountry = form.elements.other_country;
+function syncCountry() {
+  const other = form.elements.country.value === 'other';
+  $('other-country').hidden = otherCountry.disabled = !other;
+}
+form.elements.country.addEventListener('change', syncCountry);
+otherCountry.addEventListener('input', () => {
+  const us = /^\s*(the\s+)?(u\.?\s*s\.?(\s*a\.?)?|united states.*|america)\s*$/i.test(otherCountry.value);
+  otherCountry.setCustomValidity(us ? 'US shipping is Coming Soon!' : '');
+});
 function say(text, bad) { status.textContent = text; status.classList.toggle('bad', Boolean(bad)); }
 form.addEventListener('submit', async event => {
   event.preventDefault();
   form.classList.add('tried');
   if (!form.checkValidity()) {
     const first = form.querySelector(':invalid'); first.focus();
+    if (first.validity.customError) return say(first.validationMessage, true);
     return say(first.name === 'terms' ? 'Tick the box to confirm the artwork rights and final sale.' : 'Fill in the highlighted fields to send your request.', true);
   }
   const f = Object.fromEntries(new FormData(form)), button = form.querySelector('[type=submit]');
@@ -155,13 +165,13 @@ form.addEventListener('submit', async event => {
       body: JSON.stringify({
         kind: 'general', first_name: f.first_name, last_name: f.last_name, email: f.email, website: f.website,
         subject: `Playmat request: ${f.quantity} x ${edges[state.edge]}`,
-        description: requestMessage({ design: designName(), custom: Boolean(state.custom), edge: state.edge, zones: state.zones, currency: state.currency, ...f, quantity: Number(f.quantity) }),
+        description: requestMessage({ design: designName(), custom: Boolean(state.custom), edge: state.edge, zones: state.zones, currency: state.currency, ...f, country: f.country === 'other' ? f.other_country : f.country, quantity: Number(f.quantity) }),
       }),
     });
     const data = await response.json().catch(() => null);
     if (!response.ok || !data?.ok) throw Error(data?.error || 'Your request didn’t send. Try again, or email shoppocketretro@gmail.com.');
     say(state.custom ? 'Request sent. Email your artwork file to shoppocketretro@gmail.com and we’ll reply to confirm your total.' : 'Request sent. We’ll reply by email to confirm your total.');
-    form.reset(); sync(); form.classList.remove('tried');
+    form.reset(); syncCountry(); sync(); form.classList.remove('tried');
   } catch (error) {
     say(error instanceof TypeError ? 'No connection. Check your internet and send it again.' : error.message, true);
   } finally { button.disabled = false; }
