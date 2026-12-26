@@ -1,4 +1,4 @@
-import { designs as builtIn, edges, filterDesigns, imageOf, listTags, maxArtworkBytes, mergeDesigns, priceOf, priceRanges, priceText, requestMessage } from './catalogue.js?v=6';
+import { designs as builtIn, edges, filterDesigns, imageOf, listTags, maxArtworkBytes, mergeDesigns, priceOf, priceRanges, priceText, requestMessage } from './catalogue.js?v=7';
 import { drawLayout, layoutName, layouts } from './layouts.js?v=1';
 import { createMat } from './mat.js?v=2';
 

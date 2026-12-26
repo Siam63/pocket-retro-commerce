@@ -1,4 +1,4 @@
-import { designs as builtIn, designImage, listTags, tagOrder } from './catalogue.js?v=6';
+import { designs as builtIn, designImage, listTags, tagOrder } from './catalogue.js?v=7';
 import { drawLayout, layoutName, layouts } from './layouts.js?v=1';
 
 const $ = id => document.getElementById(id), form = $('form'), field = form.elements;

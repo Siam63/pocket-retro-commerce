@@ -26,7 +26,11 @@ export const priceRanges = [
 export const maxArtworkBytes = 15 * 1024 * 1024;
 
 export const designs = [
-  { id: 'sky-serpent', tags: ['Fantasy'], name: 'Sky Serpent', line: 'A pixel dragon crossing a harvest moon.' },
+  { id: 'sky-serpent', tags: ['Fantasy', 'Creatures'], name: 'Sky Serpent', line: 'A pixel dragon crossing a harvest moon.' },
+  { id: 'kraken-bay', tags: ['Fantasy', 'Creatures'], name: 'Kraken Bay', line: 'The lighthouse did try to warn them.' },
+  { id: 'rune-gate', tags: ['Fantasy', 'Magic'], name: 'Rune Gate', line: 'One traveller, one very suspicious doorway.' },
+  { id: 'lantern-moth', tags: ['Fantasy', 'Creatures'], name: 'Lantern Moth', line: 'A giant moth that found the good lights.' },
+  { id: 'koi-orbit', tags: ['Creatures', 'Space'], name: 'Koi Orbit', line: 'Two koi circling the moon in a pond of stars.' },
   { id: 'loon-lake', tags: ['Outdoors'], name: 'Loon Lake', line: 'Two loons, one very orange sunset.' },
   { id: 'star-shift', tags: ['Space'], name: 'Star Shift', line: 'Side-scrolling space combat, mid-dodge.' },
   { id: 'cartridge-wall', tags: ['Gaming'], name: 'Cartridge Wall', line: 'A shelf of games that never existed.' },
