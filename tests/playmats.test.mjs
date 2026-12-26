@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
+import { isPlaymatRequest, playmatInbox, sendPlaymatAlert } from "../functions/_playmat-alert.js";
 import { designs, designImage, edges, priceText, pricing, requestMessage } from "../public/playmat-studio/catalogue.js";
 
 const root = new URL("../public/", import.meta.url);
@@ -49,4 +50,31 @@ test("the longest request fits the contact endpoint limit", () => {
     quantity: 500, currency: "USD", country: "c".repeat(60), postal: "p".repeat(12), link: "l".repeat(400), notes: "x".repeat(1800) });
   assert.ok(message.length <= 3000);
   assert.match(message, /Edge: Stitched edge\nCard zones: Yes\nQuantity: 500\n/);
+});
+
+test("US shipping is marked Coming Soon and cannot be chosen", () => {
+  assert.match(page, /<option disabled>United States \(Coming Soon!\)<\/option>/);
+  assert.match(page, /US shipping is Coming Soon!/);
+});
+
+const alertEnv = { RESTOCK_EMAIL_SEND_KEY: "fixture", RESTOCK_EMAIL_FROM: "shop@example.test" };
+const request = { first_name: "Test", last_name: "Buyer\nBcc: x", email: "buyer@example.test", subject: "Playmat request: 1 x Regular edge", description: "Design: Loon Lake" };
+
+test("playmat alerts go to the store inbox with the customer as reply-to", async () => {
+  const calls = [];
+  assert.equal(await sendPlaymatAlert(alertEnv, "id-1", request, async (...args) => { calls.push(args); return { id: "sent" }; }), true);
+  const [, recipient, email, key] = calls[0];
+  assert.equal(recipient, playmatInbox);
+  assert.equal(email.reply_to, "buyer@example.test");
+  assert.doesNotMatch(email.subject, /\n/);
+  assert.match(email.text, /Design: Loon Lake/);
+  assert.equal(key, "pocket-retro-playmat/id-1");
+  assert.equal(isPlaymatRequest({ subject: "General question" }), false);
+});
+
+test("playmat alerts retry once on a temporary failure and never throw when unconfigured", async () => {
+  let calls = 0;
+  assert.equal(await sendPlaymatAlert(alertEnv, "id-2", request, async () => { calls++; return { code: "provider_500", retry: true }; }), false);
+  assert.equal(calls, 2);
+  assert.equal(await sendPlaymatAlert({}, "id-3", request, async () => { throw Error("must not send"); }), false);
 });

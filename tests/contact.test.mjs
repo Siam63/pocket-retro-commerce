@@ -27,8 +27,8 @@ function fixture(t) {
     }
   };
   const sample = { kind:"restock",first_name:"Fixture",last_name:"User",email:"test@example.test",edition:"dual",colour:"black",quantity:"2" };
-  function send(overrides={},origin="https://fixture.example",body) {
-    return onRequestPost({env:{DB:db},request:new Request("https://fixture.example/api/contact",{
+  function send(overrides={},origin="https://fixture.example",body,env={}) {
+    return onRequestPost({env:{DB:db,...env},request:new Request("https://fixture.example/api/contact",{
       method:"POST",headers:{Origin:origin,"Content-Type":"application/json"},
       body:body ?? JSON.stringify({...sample,...overrides})
     })});
@@ -63,4 +63,15 @@ test("general messages use the existing form contract and the per-sender limit l
   assert.equal(limited.headers.get("Retry-After"),"3600");
   assert.equal((await send({email:"other@example.test"})).status,200);
   assert.equal(sqlite.prepare("SELECT count(*) AS n FROM contact_messages").get().n,5);
+});
+
+test("a playmat request is saved and alerts the store, other messages do not", async t=>{
+  const {send}=fixture(t);
+  const sent=[];
+  t.mock.method(globalThis,"fetch",async(url,options)=>{ sent.push([url,JSON.parse(options.body)]); return new Response("down",{status:400}); });
+  const env={RESTOCK_EMAIL_SEND_KEY:"fixture",RESTOCK_EMAIL_FROM:"shop@example.test"};
+  assert.equal((await send({kind:"general",subject:"Playmat request: 1 x Regular edge",description:"Design: Loon Lake"},undefined,undefined,env)).status,200);
+  assert.equal((await send({kind:"general",subject:"Question",description:"Hello"},undefined,undefined,env)).status,200);
+  assert.equal(sent.length,1);
+  assert.equal(sent[0][1].reply_to,"test@example.test");
 });
