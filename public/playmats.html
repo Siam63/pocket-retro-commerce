@@ -18,7 +18,7 @@
   <link rel="icon" href="/icons/pocket-retro-pr-v1/favicon-32x32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="/icons/pocket-retro-v1/apple-touch-icon.png" sizes="180x180">
   <link rel="preload" href="/playmat-studio/fonts/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/playmat-studio/playmats.css?v=4">
+  <link rel="stylesheet" href="/playmat-studio/playmats.css?v=5">
   <script type="module" src="/playmat-studio/playmats.js?v=4"></script>
 </head>
 <body>
@@ -85,29 +85,29 @@
 
   <section class="edges" id="edges" aria-labelledby="edges-title">
     <h2 id="edges-title">Pick how the edge is finished</h2>
-    <div class="pair">
+    <p class="edges-lead">The same mat with each edge, corner folded back to show the rubber underneath. Previews are on top, with real mats below.</p>
+    <div class="trio">
       <article>
-        <div class="photos">
-          <img src="/playmat-studio/photos/regular-top.webp" width="960" height="480" loading="lazy" alt="Close-up of a regular edge: the printed cloth is cut flush with the black rubber base">
-          <img src="/playmat-studio/photos/regular-under.webp" width="960" height="480" loading="lazy" alt="Underside of a regular mat, black ribbed rubber running right to the cut edge">
-        </div>
+        <img class="corner" src="/playmat-studio/photos/edge-regular.webp" width="800" height="600" loading="lazy" alt="Folded corner of a playmat preview with a regular edge">
         <h3>Regular</h3>
-        <p>Cut clean through the cloth and rubber, so your print runs right to the edge and the mat sits completely flat.</p>
-        <button type="button" data-edge="regular">Preview a regular edge</button>
+        <p>No thread. The cloth and rubber are cut flush, so your print runs right to the edge.</p>
+          <figure><img src="/playmat-studio/photos/photo-regular.webp" width="800" height="320" loading="lazy" alt="Real mat with a regular edge: the cloth and black rubber are cut flush, with no thread"><figcaption>Real mat, close up</figcaption></figure>
+        <button type="button" data-edge="regular">Try it on your mat</button>
       </article>
       <article>
-        <div class="photos">
-          <img src="/playmat-studio/photos/stitched-top.webp" width="960" height="480" loading="lazy" alt="Close-up of a stitched edge: tight thread wraps the border and picks up the colours of the print">
-          <img src="/playmat-studio/photos/stitched-under.webp" width="960" height="480" loading="lazy" alt="Underside of a stitched mat with pale thread wrapped around the ribbed rubber">
-        </div>
+        <img class="corner" src="/playmat-studio/photos/edge-stitched.webp" width="800" height="600" loading="lazy" alt="Folded corner of a playmat preview with a stitched edge">
         <h3>Stitched</h3>
-        <p>Thread wraps the whole border to hold the cloth and rubber together. On top, the stitches pick up the colours of your print.</p>
-        <button type="button" data-edge="stitched">Preview a stitched edge</button>
+        <p>Thread wraps the whole border. On top it picks up the colours of your print. Underneath it’s pale.</p>
+          <figure><img src="/playmat-studio/photos/photo-stitched.webp" width="800" height="320" loading="lazy" alt="Real mat with a stitched edge: thread wraps the border in the colours of the print"><figcaption>Real mat, close up</figcaption></figure>
+        <button type="button" data-edge="stitched">Try it on your mat</button>
       </article>
-    </div>
-    <div class="double">
-      <div><h3>Double stitched</h3><p>A second row of stitching runs inside the border. Priced by email. The preview is an illustration.</p></div>
-      <button type="button" data-edge="double">Preview a double-stitched edge</button>
+      <article>
+        <img class="corner" src="/playmat-studio/photos/edge-double.webp" width="800" height="600" loading="lazy" alt="Folded corner of a playmat preview with a double stitched edge">
+        <h3>Double stitched</h3>
+        <p>The same wrapped border, plus a second row of stitching just inside it. Priced by email.</p>
+          <p class="nophoto">Illustration only. Photo coming soon.</p>
+        <button type="button" data-edge="double">Try it on your mat</button>
+      </article>
     </div>
   </section>
 
