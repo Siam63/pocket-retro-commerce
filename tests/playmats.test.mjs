@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { isPlaymatRequest, playmatInbox, sendPlaymatAlert } from "../functions/_playmat-alert.js";
-import { designs, designImage, edges, filterDesigns, priceRanges, priceText, pricing, requestMessage, themes } from "../public/playmat-studio/catalogue.js";
+import { designs, designImage, edges, filterDesigns, priceRanges, priceText, pricing, requestMessage, imageOf, listTags, mergeDesigns } from "../public/playmat-studio/catalogue.js";
 
 const root = new URL("../public/", import.meta.url);
 const read = path => readFileSync(new URL(path, root), "utf8");
@@ -41,18 +41,18 @@ test("each currency has a fixed price or an email quote for every edge", () => {
   assert.match(page, new RegExp(`id="price">\\$${pricing.CAD.regular} CAD<`));
 });
 
-test("filters combine type, price and theme, and respect per-design prices", () => {
+test("filters combine type, price and tag, and respect per-design prices", () => {
   const list = [
-    { id: "a", theme: "space" },
-    { id: "b", theme: "gaming", pricing: { CAD: { regular: 30, stitched: 70, double: 80 } } },
+    { id: "a", tags: ["Space"] },
+    { id: "b", tags: ["Gaming", "New"], pricing: { CAD: { regular: 30, stitched: 70, double: 80 } } },
   ];
   const ids = f => filterDesigns(f, "CAD", list).map(m => [m.design.id, m.options]);
   assert.deepEqual(ids({}), [["a", ["regular", "stitched", "double"]], ["b", ["regular", "stitched", "double"]]]);
   assert.deepEqual(ids({ price: "low" }), [["b", ["regular"]]]);
   assert.deepEqual(ids({ price: "high", type: "double" }), [["b", ["double"]]]);
   assert.deepEqual(ids({ price: "mid", type: "double" }), []);
-  assert.deepEqual(ids({ theme: "space", price: "mid" }), [["a", ["regular", "stitched"]]]);
-  for (const d of designs) assert.ok(themes[d.theme], d.id);
+  assert.deepEqual(ids({ tag: "space", price: "mid" }), [["a", ["regular", "stitched"]]]);
+  for (const d of designs) assert.ok(d.tags.length, d.id);
   for (let i = 1; i < priceRanges.length; i++) assert.equal(priceRanges[i].min, priceRanges[i - 1].max);
 });
 
@@ -95,4 +95,19 @@ test("playmat alerts retry once on a temporary failure and never throw when unco
   assert.equal(await sendPlaymatAlert(alertEnv, "id-2", request, async () => { calls++; return { code: "provider_500", retry: true }; }), false);
   assert.equal(calls, 2);
   assert.equal(await sendPlaymatAlert({}, "id-3", request, async () => { throw Error("must not send"); }), false);
+});
+
+test("published designs join the built-in ones, and hidden built-ins drop out", () => {
+  const list = mergeDesigns({
+    designs: [{ id: "new-mat", name: "New", line: "", tags: ["Other TCGs"], image: "/api/playmat-image?id=new-mat&v=1" }, { id: designs[1].id, name: "Renamed", line: "x", tags: ["Zoo"] }],
+    hidden: [designs[0].id],
+  });
+  assert.equal(list[0].id, "new-mat");
+  assert.equal(list.length, designs.length);
+  assert.ok(!list.some(d => d.id === designs[0].id));
+  assert.equal(list.find(d => d.id === designs[1].id).name, "Renamed");
+  assert.equal(imageOf(list[0], true), "/api/playmat-image?id=new-mat&v=1&size=small");
+  assert.equal(imageOf(designs[0], true), designImage(designs[0].id, true));
+  assert.equal(listTags(list)[0], "Other TCGs");
+  assert.equal(listTags(list).at(-1), "Zoo");
 });

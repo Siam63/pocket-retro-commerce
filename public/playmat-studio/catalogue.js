@@ -11,7 +11,8 @@ export const edges = {
   double: 'Double-stitched edge',
 };
 
-export const themes = { fantasy: 'Fantasy', space: 'Space', outdoors: 'Outdoors', gaming: 'Gaming' };
+// Shown first in the tag filter when a published design uses them. Any other tags follow A to Z.
+export const tagOrder = ['Yu-Gi-Oh!', 'Pokémon', 'One Piece', 'Other TCGs'];
 
 // Each range includes min and stops just before max.
 export const priceRanges = [
@@ -23,15 +24,34 @@ export const priceRanges = [
 export const maxArtworkBytes = 15 * 1024 * 1024;
 
 export const designs = [
-  { id: 'sky-serpent', theme: 'fantasy', name: 'Sky Serpent', line: 'A pixel dragon crossing a harvest moon.' },
-  { id: 'loon-lake', theme: 'outdoors', name: 'Loon Lake', line: 'Two loons, one very orange sunset.' },
-  { id: 'star-shift', theme: 'space', name: 'Star Shift', line: 'Side-scrolling space combat, mid-dodge.' },
-  { id: 'cartridge-wall', theme: 'gaming', name: 'Cartridge Wall', line: 'A shelf of games that never existed.' },
-  { id: 'dungeon-run', theme: 'fantasy', name: 'Dungeon Run', line: 'Six rooms, three chests, too many slimes.' },
-  { id: 'player-one', theme: 'gaming', name: 'Player One', line: 'A controller the size of your table.' },
+  { id: 'sky-serpent', tags: ['Fantasy'], name: 'Sky Serpent', line: 'A pixel dragon crossing a harvest moon.' },
+  { id: 'loon-lake', tags: ['Outdoors'], name: 'Loon Lake', line: 'Two loons, one very orange sunset.' },
+  { id: 'star-shift', tags: ['Space'], name: 'Star Shift', line: 'Side-scrolling space combat, mid-dodge.' },
+  { id: 'cartridge-wall', tags: ['Gaming'], name: 'Cartridge Wall', line: 'A shelf of games that never existed.' },
+  { id: 'dungeon-run', tags: ['Fantasy'], name: 'Dungeon Run', line: 'Six rooms, three chests, too many slimes.' },
+  { id: 'player-one', tags: ['Gaming'], name: 'Player One', line: 'A controller the size of your table.' },
 ];
 
 export const designImage = (id, small) => `/playmat-studio/designs/${id}${small ? '-768' : ''}.webp`;
+
+export const imageOf = (design, small) => design.image ? design.image + (small ? '&size=small' : '') : designImage(design.id, small);
+
+// Combines the built-in designs with the ones managed in /admin-playmats.
+export function mergeDesigns({ designs: published = [], hidden = [] }, base = designs) {
+  const saved = new Map(published.map(d => [d.id, d]));
+  const known = new Set(base.map(d => d.id));
+  return [
+    ...published.filter(d => !known.has(d.id)),
+    ...base.filter(d => !hidden.includes(d.id)).map(d => ({ ...d, ...saved.get(d.id) })),
+  ];
+}
+
+export function listTags(list) {
+  const tags = new Map();
+  for (const d of list) for (const tag of d.tags) if (!tags.has(tag.toLowerCase())) tags.set(tag.toLowerCase(), tag);
+  const rank = tag => { const i = tagOrder.findIndex(t => t.toLowerCase() === tag.toLowerCase()); return i < 0 ? tagOrder.length : i; };
+  return [...tags.values()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+}
 
 export const money = (amount, currency) => `$${Number.isInteger(amount) ? amount : amount.toFixed(2)} ${currency}`;
 export function priceOf(edge, currency, design) {
@@ -43,9 +63,9 @@ export function priceText(edge, currency, quantity = 1, design) {
 }
 
 // Returns each design with the edge options that match every active filter.
-export function filterDesigns({ type, price, theme }, currency, list = designs) {
+export function filterDesigns({ type, price, tag }, currency, list = designs) {
   const range = priceRanges.find(r => r.id === price);
-  return list.filter(d => !theme || d.theme === theme).map(design => ({
+  return list.filter(d => !tag || d.tags.some(t => t.toLowerCase() === tag.toLowerCase())).map(design => ({
     design,
     options: Object.keys(edges).filter(edge => {
       if (type && edge !== type) return false;
