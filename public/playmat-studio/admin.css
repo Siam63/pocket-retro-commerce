@@ -44,3 +44,11 @@ form { display: grid; gap: 1.1rem; margin-top: 1.1rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .7rem; }
 #status { font-weight: 650; min-height: 1.5rem; } .bad { color: #a8142f; }
 @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } #list li { grid-template-columns: 6rem minmax(0, 1fr) auto; } }
+
+.wide { grid-column: 1 / -1; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: end; }
+.print-form { justify-items: start; } .print-form .three { width: 100%; }
+.print-form .file { display: grid; gap: .3rem; } .print-form .file .label { border: 0; background: none; padding: 0; text-align: left; }
+#print-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: .55rem; }
+#print-status { font-weight: 650; }
+@media (max-width: 900px) { .three { grid-template-columns: minmax(0, 1fr); } }

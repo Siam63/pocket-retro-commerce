@@ -1,4 +1,5 @@
-import { designs as builtIn, designImage, listTags, tagOrder } from './catalogue.js?v=5';
+import { designs as builtIn, designImage, listTags, tagOrder } from './catalogue.js?v=6';
+import { drawLayout, layoutName, layouts } from './layouts.js?v=1';
 
 const $ = id => document.getElementById(id), form = $('form'), field = form.elements;
 const api = '/api/admin/playmats', maxTags = 6;
@@ -40,6 +41,7 @@ function showList() {
     edit.setAttribute('aria-label', `Edit ${d.name}`); edit.addEventListener('click', () => open(d));
     li.append(art, about, edit); return li;
   }));
+  showPrintDesigns(all);
   $('list-status').textContent = found.length ? `${found.length} of ${all.length} designs` : 'No designs match. Clear the search or add a design.';
 }
 
@@ -142,6 +144,47 @@ $('add-tag').addEventListener('click', () => { addTag($('tag').value); $('tag').
 $('tag').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); $('add-tag').click(); } });
 field.rights.addEventListener('change', syncRights);
 $('search').addEventListener('input', showList); $('show').addEventListener('change', showList);
+
+// Print files are built in this browser, so nothing is uploaded.
+let printFile = null;
+function showPrintDesigns(all) {
+  const select = $('print-design'), chosen = select.value;
+  select.replaceChildren(...all.filter(d => d.image_version || d.builtIn).map(d => new Option(d.name, d.id)));
+  if ([...select.options].some(o => o.value === chosen)) select.value = chosen;
+}
+$('print-zones').append(...Object.entries(layouts).map(([id, { name }]) => new Option(name, id)));
+$('print-file').addEventListener('change', event => { printFile = event.target.files[0] || null; $('print-file-name').textContent = printFile?.name || 'Choose a file'; });
+$('print-design').addEventListener('change', () => { printFile = null; $('print-file').value = ''; $('print-file-name').textContent = 'Choose a file'; });
+$('print').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = $('print-go'), status = $('print-status'), W = 7200, H = 4200;
+  const design = everything().find(d => d.id === $('print-design').value), zones = $('print-zones').value;
+  button.disabled = true; status.classList.remove('bad'); status.textContent = 'Building the file. This can take a few seconds.';
+  try {
+    let image;
+    if (printFile) image = await createImageBitmap(printFile, { imageOrientation: 'from-image' });
+    else {
+      const source = design.image_version ? `${api}?image=large&id=${design.id}` : designImage(design.id);
+      const response = await fetch(source); if (!response.ok) throw Error();
+      image = await createImageBitmap(await response.blob());
+    }
+    await document.fonts.load('600 80px Onest');
+    const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    const c = canvas.getContext('2d'), scale = Math.max(W / image.width, H / image.height);
+    // Built-in designs are pixel art, so keep hard edges when enlarging them.
+    c.imageSmoothingEnabled = Boolean(printFile || design.image_version); c.imageSmoothingQuality = 'high';
+    c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+    c.drawImage(image, (W - image.width * scale) / 2, (H - image.height * scale) / 2, image.width * scale, image.height * scale);
+    drawLayout(c, W, H, zones);
+    const blob = await new Promise(done => canvas.toBlob(done, 'image/png')); if (!blob) throw Error();
+    const link = document.createElement('a'), url = URL.createObjectURL(blob);
+    link.href = url; link.download = `playmat-${printFile ? 'custom' : design.id}${zones ? '-' + zones : ''}.png`; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    const soft = (printFile || design.image_version) && scale > 2;
+    status.textContent = `Downloaded with ${zones ? layoutName(zones) + ' zones' : 'no card zones'}.${soft ? ` The artwork is only ${image.width} pixels wide, so it may print soft. Use the full-size file if you have it.` : ''}`;
+  } catch { status.classList.add('bad'); status.textContent = 'Couldn’t build the file. Try a desktop browser, or choose the artwork again.'; }
+  finally { button.disabled = false; }
+});
 
 open(null);
 call().then(data => { rows = data.designs; showTags(); showList(); }).catch(error => {

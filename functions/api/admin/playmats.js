@@ -11,7 +11,8 @@ export async function managePlaymats({ request,env },{ authorize = requireAdmin 
 
   if (request.method === "GET") {
     if (url.searchParams.has("image")) {
-      const row = await db.prepare("SELECT data FROM playmat_images WHERE design_id=? AND size='small'").bind(id || "").first();
+      const size = url.searchParams.get("image") === "large" ? "large" : "small";
+      const row = await db.prepare("SELECT data FROM playmat_images WHERE design_id=? AND size=?").bind(id || "",size).first();
       return row ? new Response(decodeImage(row.data),{ headers:{ "Content-Type":"image/jpeg","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff" } }) : fail("Not found",404);
     }
     const { results } = await db.prepare("SELECT * FROM playmat_designs ORDER BY updated_at DESC,id LIMIT 500").all();

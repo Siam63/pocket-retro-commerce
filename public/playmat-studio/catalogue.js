@@ -1,3 +1,5 @@
+import { layoutName } from './layouts.js?v=1';
+
 // Edit prices here. Each currency has its own fixed price; nothing is converted live.
 // null means the price is quoted by email. A design can override these with its own `pricing`.
 export const pricing = {
@@ -80,7 +82,7 @@ export function requestMessage({ design, custom, item, upload, edge, zones, quan
   return [
     `Design: ${custom ? 'Customer artwork' : design}`,
     `Edge: ${edges[edge]}`,
-    `Card zones: ${zones ? 'Yes' : 'No'}`,
+    `Card zones: ${layoutName(zones)}`,
     `Quantity: ${quantity}`,
     `Price shown: ${priceText(edge, currency, quantity, item)}${priceOf(edge, currency, item) === null ? '' : ` (${priceText(edge, currency, 1, item)} each)`}`,
     `Ship to: ${[country, postal].filter(Boolean).join(', ')}`,
