@@ -21,6 +21,9 @@ test("every playmat design and local page asset exists", () => {
 test("playmats are reachable from the store and sitemap", () => {
   assert.match(read("storefront-navigation.js"), /\['\/playmats', 'Playmats'\]/);
   assert.match(read("sitemap.xml"), /shoppocketretro\.com\/playmats</);
+  const store = read("shopify-stage/index.html");
+  assert.match(store, /<section id="pr-playmats"/);
+  assert.match(store, new RegExp(`From \\$${pricing.CAD.regular} CAD`));
 });
 
 test("the page states delivery, sleeve and final-sale terms", () => {
