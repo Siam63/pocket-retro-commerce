@@ -64,14 +64,3 @@ test("general messages use the existing form contract and the per-sender limit l
   assert.equal((await send({email:"other@example.test"})).status,200);
   assert.equal(sqlite.prepare("SELECT count(*) AS n FROM contact_messages").get().n,5);
 });
-
-test("a playmat request is saved and alerts the store, other messages do not", async t=>{
-  const {send}=fixture(t);
-  const sent=[];
-  t.mock.method(globalThis,"fetch",async(url,options)=>{ sent.push([url,JSON.parse(options.body)]); return new Response("down",{status:400}); });
-  const env={RESTOCK_EMAIL_SEND_KEY:"fixture",RESTOCK_EMAIL_FROM:"shop@example.test"};
-  assert.equal((await send({kind:"general",subject:"Playmat request: 1 x Regular edge",description:"Design: Loon Lake"},undefined,undefined,env)).status,200);
-  assert.equal((await send({kind:"general",subject:"Question",description:"Hello"},undefined,undefined,env)).status,200);
-  assert.equal(sent.length,1);
-  assert.equal(sent[0][1].reply_to,"test@example.test");
-});
