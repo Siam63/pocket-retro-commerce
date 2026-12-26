@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
+import { layouts, MAT } from "../public/playmat-studio/layouts.js";
 import { isPlaymatRequest, playmatInbox, sendPlaymatAlert } from "../functions/_playmat-alert.js";
 import { designs, designImage, edges, filterDesigns, priceRanges, priceText, pricing, requestMessage, imageOf, listTags, mergeDesigns } from "../public/playmat-studio/catalogue.js";
 
@@ -58,16 +59,16 @@ test("filters combine type, price and tag, and respect per-design prices", () =>
 
 test("size is stated and requests record currency and destination", () => {
   assert.match(page, /24 × 14 in \(610 × 356 mm\), 2 to 3 mm thick/);
-  const message = requestMessage({ design: "Loon Lake", edge: "regular", zones: false, quantity: 2, currency: "USD", country: "United States", postal: "" });
+  const message = requestMessage({ design: "Loon Lake", edge: "regular", zones: "", quantity: 2, currency: "USD", country: "United States", postal: "" });
   assert.match(message, new RegExp(`Price shown: \\$${pricing.USD.regular * 2} USD`));
   assert.match(message, /Ship to: United States$/m);
 });
 
 test("the longest request fits the contact endpoint limit", () => {
-  const message = requestMessage({ design: `Your image (${"n".repeat(255)})`, custom: false, edge: "stitched", zones: true,
+  const message = requestMessage({ design: `Your image (${"n".repeat(255)})`, custom: false, edge: "stitched", zones: "pokemon",
     quantity: 500, currency: "USD", country: "c".repeat(60), postal: "p".repeat(12), link: "l".repeat(400), notes: "x".repeat(1800) });
   assert.ok(message.length <= 3000);
-  assert.match(message, /Edge: Stitched edge\nCard zones: Yes\nQuantity: 500\n/);
+  assert.match(message, /Edge: Stitched edge\nCard zones: Pokémon\nQuantity: 500\n/);
 });
 
 test("US shipping is marked Coming Soon and cannot be chosen", () => {
@@ -110,4 +111,16 @@ test("published designs join the built-in ones, and hidden built-ins drop out", 
   assert.equal(imageOf(designs[0], true), designImage(designs[0].id, true));
   assert.equal(listTags(list)[0], "Other TCGs");
   assert.equal(listTags(list).at(-1), "Zoo");
+});
+
+test("every card zone fits on the mat without overlapping, with the right count per game", () => {
+  for (const [id, { zones }] of Object.entries(layouts)) {
+    for (const z of zones) assert.ok(z.x >= 10 && z.y >= 10 && z.x + z.width <= MAT.width - 10 && z.y + z.height <= MAT.height - 10, `${id} ${z.label}`);
+    zones.forEach((a, i) => zones.slice(i + 1).forEach(b => assert.ok(
+      a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y, `${id}: ${a.label} overlaps ${b.label}`)));
+  }
+  const count = (id, label) => layouts[id].zones.filter(z => z.label === label).length;
+  assert.deepEqual([count("yugioh", "Monster"), count("yugioh", "Spell and trap"), count("yugioh", "Extra monster")], [5, 5, 2]);
+  assert.deepEqual([count("pokemon", "Prize"), count("pokemon", "Bench"), count("pokemon", "Active")], [6, 5, 1]);
+  assert.deepEqual([count("onepiece", "Character"), count("onepiece", "Leader"), count("onepiece", "Stage")], [5, 1, 1]);
 });

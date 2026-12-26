@@ -1,11 +1,12 @@
-import { designs as builtIn, edges, filterDesigns, imageOf, listTags, maxArtworkBytes, mergeDesigns, priceOf, priceRanges, priceText, requestMessage } from './catalogue.js?v=5';
+import { designs as builtIn, edges, filterDesigns, imageOf, listTags, maxArtworkBytes, mergeDesigns, priceOf, priceRanges, priceText, requestMessage } from './catalogue.js?v=6';
+import { drawLayout, layoutName, layouts } from './layouts.js?v=1';
 import { createMat } from './mat.js?v=2';
 
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TW = 1920, TH = 1120;
 let designs = builtIn;
-const state = { design: designs[0].id, custom: null, mode: 'design', edge: 'regular', zones: false, currency: 'CAD' };
+const state = { design: designs[0].id, custom: null, mode: 'design', edge: 'regular', zones: '', currency: 'CAD' };
 try { if (localStorage.getItem('playmat-currency') === 'USD') state.currency = 'USD'; } catch {}
 const cache = new Map();
 let mat = null, turn = 0;
@@ -21,22 +22,13 @@ function loadImage(src) {
   return cache.get(src);
 }
 
-function drawZones(c) {
-  const w = TW * .098, h = w * 1.42, gap = TW * .034, left = (TW - 7 * w - 6 * gap) / 2;
-  const rows = [TH * .30, TH * .665];
-  for (const [color, width, shift] of [['#0009', 7, 2], ['#fff', 4, 0]]) {
-    c.strokeStyle = color; c.lineWidth = width;
-    for (const y of rows) for (let i = 0; i < 7; i++) c.strokeRect(left + i * (w + gap) + shift, y - h / 2 + shift + TH * .04, w, h);
-  }
-}
-
 function compose(image) {
   const canvas = document.createElement('canvas'); canvas.width = TW; canvas.height = TH;
   const c = canvas.getContext('2d'), iw = image.naturalWidth || image.width, ih = image.naturalHeight || image.height;
   const s = Math.max(TW / iw, TH / ih);
   c.fillStyle = '#fff'; c.fillRect(0, 0, TW, TH);
   c.drawImage(image, (TW - iw * s) / 2, (TH - ih * s) / 2, iw * s, ih * s);
-  if (state.zones) drawZones(c);
+  drawLayout(c, TW, TH, state.zones);
   return canvas;
 }
 
@@ -59,7 +51,9 @@ const quoted = () => priceOf(state.edge, state.currency, currentDesign()) === nu
 function sync() {
   $('s-design').textContent = designName();
   $('s-edge').textContent = edges[state.edge];
-  $('s-zones').textContent = state.zones ? 'On' : 'Off';
+  $('s-zones').textContent = layoutName(state.zones);
+  $('zones').value = state.zones;
+  for (const input of document.querySelectorAll('#f-zones input')) input.checked = input.value === state.zones;
   const count = $('form').elements.quantity, quantity = count.validity.valid ? Number(count.value) : 1;
   $('price').textContent = priceText(state.edge, state.currency, 1, currentDesign());
   $('price-note').textContent = quoted() ? 'confirmed before you pay' : state.currency === 'CAD' ? 'shipping within Canada included' : 'US shipping Coming Soon!';
@@ -132,6 +126,10 @@ function card({ design, options: matched }) {
   button.innerHTML = '<span class="print"></span><span class="name"><strong></strong><b></b><span></span><em>See it on the mat</em></span>';
   const img = new Image(768, 448); img.loading = 'lazy'; img.alt = ''; img.src = imageOf(design, true);
   const print = button.querySelector('.print'); print.append(img);
+  if (state.zones) {
+    const zones = Object.assign(document.createElement('canvas'), { width: 768, height: 448, className: 'zones' });
+    drawLayout(zones.getContext('2d'), 768, 448, state.zones); print.append(zones);
+  }
   if (filters.type && filters.type !== 'regular') print.classList.add(filters.type);
   const priced = matched.filter(edge => priceOf(edge, state.currency, design) !== null)
     .sort((a, b) => priceOf(a, state.currency, design) - priceOf(b, state.currency, design));
@@ -178,7 +176,8 @@ $('clear').addEventListener('click', () => {
 });
 
 for (const input of document.querySelectorAll('[name=edge]')) input.addEventListener('change', () => { state.edge = input.value; sync(); });
-for (const input of document.querySelectorAll('[name=zones]')) input.addEventListener('change', () => { state.zones = input.value === 'yes'; sync(); showArt(); });
+function setZones(id) { state.zones = Object.hasOwn(layouts, id) ? id : ''; sync(); showResults(); showArt(); }
+$('zones').addEventListener('change', () => setZones($('zones').value));
 for (const input of document.querySelectorAll('[name=currency]')) input.addEventListener('change', () => {
   state.currency = input.value; sync(); showResults();
   try { localStorage.setItem('playmat-currency', input.value); } catch {}
@@ -291,7 +290,17 @@ function showCatalogue() {
   showSwatches(); showResults(); sync();
 }
 
-// A link such as /playmats?tag=Space#designs opens with that filter on.
+// Links such as /playmats?tag=Space#designs or /playmats?game=pokemon open with that choice on.
+const linkedGame = new URLSearchParams(location.search).get('game') || '';
+if (Object.hasOwn(layouts, linkedGame)) state.zones = linkedGame;
+$('zones').append(...Object.entries(layouts).map(([id, { name }]) => new Option(name, id)));
+$('f-zones').append(...[['', 'None'], ...Object.entries(layouts).map(([id, { name }]) => [id, name])].map(([value, label]) => {
+  const wrap = document.createElement('label'), span = document.createElement('span');
+  const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'layout', value });
+  span.textContent = label; input.addEventListener('change', () => setZones(value));
+  wrap.append(input, span); return wrap;
+}));
+document.fonts?.load('600 20px Onest').then(() => { if (state.zones) { showResults(); showArt(); } }).catch(() => {});
 const linkedTag = new URLSearchParams(location.search).get('tag') || '';
 filters.tag = linkedTag;
 showCatalogue(); showArt();

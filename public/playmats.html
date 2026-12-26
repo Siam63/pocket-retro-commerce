@@ -18,8 +18,8 @@
   <link rel="icon" href="/icons/pocket-retro-pr-v1/favicon-32x32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="/icons/pocket-retro-v1/apple-touch-icon.png" sizes="180x180">
   <link rel="preload" href="/playmat-studio/fonts/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/playmat-studio/playmats.css?v=5">
-  <script type="module" src="/playmat-studio/playmats.js?v=5"></script>
+  <link rel="stylesheet" href="/playmat-studio/playmats.css?v=6">
+  <script type="module" src="/playmat-studio/playmats.js?v=6"></script>
 </head>
 <body>
 <a class="skip" href="#request">Skip to the request form</a>
@@ -64,10 +64,7 @@
       </fieldset>
       <fieldset class="choice">
         <legend>Card zones</legend>
-        <div class="segments">
-          <label><input type="radio" name="zones" value="no" checked><span>Off</span></label>
-          <label><input type="radio" name="zones" value="yes"><span>On</span></label>
-        </div>
+        <select id="zones" aria-label="Card zones"><option value="">None</option></select>
       </fieldset>
       <fieldset class="choice">
         <legend>Currency</legend>
@@ -114,10 +111,11 @@
   <section class="designs" id="designs" aria-labelledby="designs-title">
     <div class="lead">
       <h2 id="designs-title">Designs ready to print</h2>
-      <p>Filter by edge, price or tag, then try one on the mat. Have your own art? <a href="#request" data-custom>Order a custom mat</a>.</p>
+      <p>Pick your game to see its card zones on every design, then try one on the mat. Have your own art? <a href="#request" data-custom>Order a custom mat</a>.</p>
     </div>
     <form class="filters" id="filters" aria-label="Filter playmats">
       <fieldset><legend>Type</legend><div class="pills" id="f-type"></div></fieldset>
+      <fieldset><legend>Card zones for</legend><div class="pills" id="f-zones"></div></fieldset>
       <fieldset><legend>Price</legend><div class="pills" id="f-price"></div></fieldset>
       <fieldset><legend>Tags</legend><div class="pills" id="f-tag"></div></fieldset>
     </form>
@@ -188,7 +186,7 @@
 </main>
 
 <footer>
-  <p>Pocket Retro, Ajax, Ontario</p>
+  <p>Pocket Retro, Ajax, Ontario<br><small>Game names show which card zones fit. Pocket Retro isn’t affiliated with or endorsed by their owners.</small></p>
   <nav aria-label="Footer"><a href="/consoles">R36S consoles</a><a href="/accessories">Accessories</a><a href="/contact">Contact</a><a href="mailto:shoppocketretro@gmail.com">shoppocketretro@gmail.com</a></nav>
 </footer>
 </body>
