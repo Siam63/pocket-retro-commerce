@@ -18,8 +18,8 @@
   <link rel="icon" href="/icons/pocket-retro-pr-v1/favicon-32x32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="/icons/pocket-retro-v1/apple-touch-icon.png" sizes="180x180">
   <link rel="preload" href="/playmat-studio/fonts/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/playmat-studio/playmats.css?v=1">
-  <script type="module" src="/playmat-studio/playmats.js?v=1"></script>
+  <link rel="stylesheet" href="/playmat-studio/playmats.css?v=2">
+  <script type="module" src="/playmat-studio/playmats.js?v=2"></script>
 </head>
 <body>
 <a class="skip" href="#request">Skip to the request form</a>
@@ -38,6 +38,7 @@
     <div class="intro">
       <h1 id="studio-title">Put your own art on the table.</h1>
       <p>Custom playmats with a smooth cloth face and a grippy rubber back. Load your artwork to see it on the mat.</p>
+      <p class="size">24 × 14 in (610 × 356 mm), 2 to 3 mm thick</p>
     </div>
 
     <div class="stage">
@@ -68,7 +69,16 @@
         </div>
       </fieldset>
       <div class="go">
-        <p id="price">Price confirmed by email before you pay</p>
+        <div class="price">
+          <p><strong id="price">$50 CAD</strong> <span id="price-note">shipping within Canada included</span></p>
+          <fieldset class="currency">
+            <legend class="sr">Currency</legend>
+            <div class="segments">
+              <label><input type="radio" name="currency" value="CAD" checked><span>CAD</span></label>
+              <label><input type="radio" name="currency" value="USD"><span>USD</span></label>
+            </div>
+          </fieldset>
+        </div>
         <a class="button" href="#request">Request this mat</a>
       </div>
     </div>
@@ -110,9 +120,9 @@
     <h2 id="ordering-title">From idea to doorstep</h2>
     <ol>
       <li><h3>Send the request</h3><p>Choose a design or tell us what you want printed. No payment yet.</p></li>
-      <li><h3>Settle the details</h3><p>We reply by email to collect your artwork and confirm the price in Canadian dollars.</p></li>
+      <li><h3>Settle the details</h3><p>We reply by email to collect your artwork and confirm your total. Outside Canada, that includes any shipping or import charges.</p></li>
       <li><h3>Pay, then we print</h3><p>Your mat goes to print once payment is in.</p></li>
-      <li><h3>Roll it out</h3><p>Mats typically arrive in 5 to 7 business days, each with its own sleeve.</p></li>
+      <li><h3>Roll it out</h3><p>Within Canada, mats typically arrive in 5 to 7 business days. We ship internationally too, and confirm timing before you pay. Every mat comes with its own sleeve.</p></li>
     </ol>
     <div class="rules">
       <div><h3>We print almost anything</h3><p>Photos, original characters, team and store logos you own, commissioned art with the artist’s permission.</p></div>
@@ -127,8 +137,10 @@
       <canvas id="thumb" width="768" height="448" role="img" aria-label="Your selected artwork"></canvas>
       <dl>
         <div><dt>Artwork</dt><dd id="s-design"></dd></div>
+        <div><dt>Size</dt><dd>24 × 14 in</dd></div>
         <div><dt>Edge</dt><dd id="s-edge"></dd></div>
         <div><dt>Card zones</dt><dd id="s-zones"></dd></div>
+        <div class="total"><dt>Total for <span id="s-quantity">1</span></dt><dd id="s-total"></dd></div>
       </dl>
       <a href="#studio">Change these</a>
     </div>
@@ -140,8 +152,9 @@
       <label>Email<input name="email" type="email" autocomplete="email" maxlength="180" required></label>
       <div class="two">
         <label>Quantity<input name="quantity" type="number" inputmode="numeric" min="1" max="500" step="1" value="1" required></label>
-        <label>Postal code<input name="postal" autocomplete="postal-code" maxlength="12" required></label>
+        <label>Country<input name="country" autocomplete="country-name" maxlength="60" value="Canada" required></label>
       </div>
+      <label>Postal or ZIP code<input name="postal" autocomplete="postal-code" maxlength="12"></label>
       <label>Link to your artwork (optional)<input name="link" type="url" maxlength="400" placeholder="https://"></label>
       <label>What should we know? (optional)<textarea name="notes" maxlength="1800" rows="4"></textarea></label>
       <label hidden>Website<input name="website" tabindex="-1" autocomplete="off"></label>

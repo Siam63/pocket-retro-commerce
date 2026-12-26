@@ -1,10 +1,11 @@
-import { designs, designImage, edges, priceText, requestMessage } from './catalogue.js?v=1';
+import { designs, designImage, edges, priceText, requestMessage } from './catalogue.js?v=2';
 import { createMat } from './mat.js?v=1';
 
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TW = 1920, TH = 1120;
-const state = { design: designs[0].id, custom: null, edge: 'regular', zones: false };
+const state = { design: designs[0].id, custom: null, edge: 'regular', zones: false, currency: 'CAD' };
+try { if (localStorage.getItem('playmat-currency') === 'USD') state.currency = 'USD'; } catch {}
 const cache = new Map();
 let mat = null, turn = 0;
 try { mat = createMat($('mat'), { reduced }); } catch (error) { console.error(error); }
@@ -56,7 +57,12 @@ function sync() {
   $('s-design').textContent = designName();
   $('s-edge').textContent = edges[state.edge];
   $('s-zones').textContent = state.zones ? 'On' : 'Off';
-  $('price').textContent = priceText(state.edge) || 'Price confirmed by email before you pay';
+  const count = $('form').elements.quantity, quantity = count.validity.valid ? Number(count.value) : 1;
+  $('price').textContent = priceText(state.edge, state.currency);
+  $('price-note').textContent = state.currency === 'CAD' ? 'shipping within Canada included' : 'any import charges confirmed before you pay';
+  $('s-quantity').textContent = quantity === 1 ? '1 mat' : `${quantity} mats`;
+  $('s-total').textContent = priceText(state.edge, state.currency, quantity);
+  document.querySelector(`[name=currency][value=${state.currency}]`).checked = true;
   for (const input of document.querySelectorAll('[name=design]')) input.checked = !state.custom && input.value === state.design;
   document.querySelector(`[name=edge][value=${state.edge}]`).checked = true;
   document.querySelector('.upload').classList.toggle('on', Boolean(state.custom));
@@ -77,7 +83,7 @@ async function useFile(file) {
   try {
     const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
     state.custom = { image, name: file.name };
-    note(image.width < 2000
+    note(image.width < 2400
       ? `This image is ${image.width} pixels wide and may print soft. Send us the largest version you have.`
       : 'Looks good. We’ll ask for the original file when we reply.');
     sync(); showArt();
@@ -109,6 +115,11 @@ $('gallery').append(...designs.map(d => {
 
 for (const input of document.querySelectorAll('[name=edge]')) input.addEventListener('change', () => { state.edge = input.value; sync(); });
 for (const input of document.querySelectorAll('[name=zones]')) input.addEventListener('change', () => { state.zones = input.value === 'yes'; sync(); showArt(); });
+for (const input of document.querySelectorAll('[name=currency]')) input.addEventListener('change', () => {
+  state.currency = input.value; sync();
+  try { localStorage.setItem('playmat-currency', input.value); } catch {}
+});
+$('form').elements.quantity.addEventListener('input', sync);
 for (const button of document.querySelectorAll('[data-edge]')) button.addEventListener('click', () => { state.edge = button.dataset.edge; sync(); $('studio').scrollIntoView(); });
 $('file').addEventListener('change', e => useFile(e.target.files[0]));
 
@@ -144,13 +155,13 @@ form.addEventListener('submit', async event => {
       body: JSON.stringify({
         kind: 'general', first_name: f.first_name, last_name: f.last_name, email: f.email, website: f.website,
         subject: `Playmat request: ${f.quantity} x ${edges[state.edge]}`,
-        description: requestMessage({ design: designName(), custom: Boolean(state.custom), edge: state.edge, zones: state.zones, ...f }),
+        description: requestMessage({ design: designName(), custom: Boolean(state.custom), edge: state.edge, zones: state.zones, currency: state.currency, ...f, quantity: Number(f.quantity) }),
       }),
     });
     const data = await response.json().catch(() => null);
     if (!response.ok || !data?.ok) throw Error(data?.error || 'Your request didn’t send. Try again, or email shoppocketretro@gmail.com.');
-    say(state.custom ? 'Request sent. Email your artwork file to shoppocketretro@gmail.com and we’ll reply with the price.' : 'Request sent. We’ll reply by email with the price.');
-    form.reset(); form.classList.remove('tried');
+    say(state.custom ? 'Request sent. Email your artwork file to shoppocketretro@gmail.com and we’ll reply to confirm your total.' : 'Request sent. We’ll reply by email to confirm your total.');
+    form.reset(); sync(); form.classList.remove('tried');
   } catch (error) {
     say(error instanceof TypeError ? 'No connection. Check your internet and send it again.' : error.message, true);
   } finally { button.disabled = false; }

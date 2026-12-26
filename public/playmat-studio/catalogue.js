@@ -1,6 +1,8 @@
-// Edit prices and designs here. Prices are CAD numbers, for example 45.
-// While a price is null the page says it is confirmed by email before payment.
-export const pricing = { regular: null, stitched: null };
+// Edit prices here. Each currency has its own fixed price; nothing is converted live.
+export const pricing = {
+  CAD: { regular: 50, stitched: 50 },
+  USD: { regular: 39, stitched: 39 },
+};
 
 export const edges = {
   regular: 'Regular edge',
@@ -18,18 +20,17 @@ export const designs = [
 
 export const designImage = (id, small) => `/playmat-studio/designs/${id}${small ? '-768' : ''}.webp`;
 
-export function priceText(edge) {
-  const price = pricing[edge];
-  return typeof price === 'number' ? `$${price.toFixed(2)} CAD` : null;
-}
+export const money = (amount, currency) => `$${Number.isInteger(amount) ? amount : amount.toFixed(2)} ${currency}`;
+export const priceText = (edge, currency, quantity = 1) => money(pricing[currency][edge] * quantity, currency);
 
-export function requestMessage({ design, custom, edge, zones, quantity, postal, link, notes }) {
+export function requestMessage({ design, custom, edge, zones, quantity, currency, country, postal, link, notes }) {
   return [
     `Design: ${custom ? 'Customer artwork' : design}`,
     `Edge: ${edges[edge]}`,
     `Card zones: ${zones ? 'Yes' : 'No'}`,
     `Quantity: ${quantity}`,
-    `Postal code: ${postal}`,
+    `Price shown: ${priceText(edge, currency, quantity)} (${priceText(edge, currency)} each)`,
+    `Ship to: ${[country, postal].filter(Boolean).join(', ')}`,
     link && `Artwork link: ${link}`,
     notes && `\nNotes:\n${notes}`,
   ].filter(Boolean).join('\n');
