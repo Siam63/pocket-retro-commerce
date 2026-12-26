@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custom Playmats | Pocket Retro</title>
+  <meta name="description" content="Custom printed playmats from Pocket Retro. Use your own artwork or a retro design, choose a regular or stitched edge, and preview the mat before you order.">
+  <link rel="canonical" href="https://shoppocketretro.com/playmats">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Custom Playmats | Pocket Retro">
+  <meta property="og:description" content="Put your own art on the table. Preview it on a mat, pick an edge, and request yours.">
+  <meta property="og:url" content="https://shoppocketretro.com/playmats">
+  <meta property="og:image" content="https://shoppocketretro.com/playmat-studio/share.jpg">
+  <meta property="og:image:alt" content="Playmat printed with a pixel-art dragon, one corner folded back to show the rubber underside">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#dcdbe6">
+  <link rel="icon" href="/icons/pocket-retro-pr-v1/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="/icons/pocket-retro-pr-v1/favicon-32x32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/icons/pocket-retro-v1/apple-touch-icon.png" sizes="180x180">
+  <link rel="preload" href="/playmat-studio/fonts/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/playmat-studio/playmats.css?v=1">
+  <script type="module" src="/playmat-studio/playmats.js?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#request">Skip to the request form</a>
+<header class="top">
+  <a class="logo" href="/" aria-label="Pocket Retro home"><img src="/images/responsive/pocket-retro-logo-160.webp" width="56" height="56" alt=""><span>Pocket Retro</span></a>
+  <nav aria-label="Playmats">
+    <a href="#edges">Edges</a>
+    <a href="#designs">Retro designs</a>
+    <a href="#ordering">Ordering</a>
+    <a href="/consoles">Consoles</a>
+  </nav>
+</header>
+
+<main>
+  <section class="studio" id="studio" aria-labelledby="studio-title">
+    <div class="intro">
+      <h1 id="studio-title">Put your own art on the table.</h1>
+      <p>Custom playmats with a smooth cloth face and a grippy rubber back. Load your artwork to see it on the mat.</p>
+    </div>
+
+    <div class="stage">
+      <canvas id="mat" role="img" aria-label="Interactive preview of your playmat"></canvas>
+      <img id="mat-fallback" src="/playmat-studio/designs/sky-serpent-768.webp" alt="Playmat preview" hidden>
+      <p class="hint" id="hint">Move near a corner to lift it</p>
+    </div>
+
+    <div class="controls">
+      <fieldset class="arts">
+        <legend>Artwork</legend>
+        <div class="swatches" id="swatches"></div>
+        <label class="upload"><input type="file" id="file" accept="image/png,image/jpeg,image/webp"><span>Use your own image</span></label>
+        <p class="note" id="file-note" role="status">Your image stays on this device until you send it to us.</p>
+      </fieldset>
+      <fieldset class="choice">
+        <legend>Edge</legend>
+        <div class="segments">
+          <label><input type="radio" name="edge" value="regular" checked><span>Regular</span></label>
+          <label><input type="radio" name="edge" value="stitched"><span>Stitched</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="choice">
+        <legend>Card zones</legend>
+        <div class="segments">
+          <label><input type="radio" name="zones" value="no" checked><span>Off</span></label>
+          <label><input type="radio" name="zones" value="yes"><span>On</span></label>
+        </div>
+      </fieldset>
+      <div class="go">
+        <p id="price">Price confirmed by email before you pay</p>
+        <a class="button" href="#request">Request this mat</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="edges" id="edges" aria-labelledby="edges-title">
+    <h2 id="edges-title">Two ways to finish the edge</h2>
+    <div class="pair">
+      <article>
+        <div class="photos">
+          <img src="/playmat-studio/photos/regular-top.webp" width="960" height="480" loading="lazy" alt="Close-up of a regular edge: the printed cloth is cut flush with the black rubber base">
+          <img src="/playmat-studio/photos/regular-under.webp" width="960" height="480" loading="lazy" alt="Underside of a regular mat, black ribbed rubber running right to the cut edge">
+        </div>
+        <h3>Regular</h3>
+        <p>Cut clean through the cloth and rubber, so your print runs right to the edge and the mat sits completely flat.</p>
+        <button type="button" data-edge="regular">Preview a regular edge</button>
+      </article>
+      <article>
+        <div class="photos">
+          <img src="/playmat-studio/photos/stitched-top.webp" width="960" height="480" loading="lazy" alt="Close-up of a stitched edge: tight thread wraps the border and picks up the colours of the print">
+          <img src="/playmat-studio/photos/stitched-under.webp" width="960" height="480" loading="lazy" alt="Underside of a stitched mat with pale thread wrapped around the ribbed rubber">
+        </div>
+        <h3>Stitched</h3>
+        <p>Thread wraps the whole border to hold the cloth and rubber together. On top, the stitches pick up the colours of your print.</p>
+        <button type="button" data-edge="stitched">Preview a stitched edge</button>
+      </article>
+    </div>
+  </section>
+
+  <section class="designs" id="designs" aria-labelledby="designs-title">
+    <div class="lead">
+      <h2 id="designs-title">Retro designs, drawn pixel by pixel</h2>
+      <p>No artwork of your own? Start with one of ours. They pair nicely with a <a href="/consoles">Pocket Retro handheld</a>.</p>
+    </div>
+    <ul id="gallery"></ul>
+  </section>
+
+  <section class="ordering" id="ordering" aria-labelledby="ordering-title">
+    <h2 id="ordering-title">From idea to doorstep</h2>
+    <ol>
+      <li><h3>Send the request</h3><p>Choose a design or tell us what you want printed. No payment yet.</p></li>
+      <li><h3>Settle the details</h3><p>We reply by email to collect your artwork and confirm the price in Canadian dollars.</p></li>
+      <li><h3>Pay, then we print</h3><p>Your mat goes to print once payment is in.</p></li>
+      <li><h3>Roll it out</h3><p>Mats typically arrive in 5 to 7 business days, each with its own sleeve.</p></li>
+    </ol>
+    <div class="rules">
+      <div><h3>We print almost anything</h3><p>Photos, original characters, team and store logos you own, commissioned art with the artist’s permission.</p></div>
+      <div><h3>What we turn down</h3><p>Profanity, and anything that copies an existing brand, game, show or character.</p></div>
+      <div><h3>Playmats are final sale</h3><p>If yours arrives with a defect, contact us and we’ll make it right. The 14-day console guarantee doesn’t cover playmats.</p></div>
+    </div>
+  </section>
+
+  <section class="request" id="request" aria-labelledby="request-title">
+    <div class="summary">
+      <h2 id="request-title">Request your mat</h2>
+      <canvas id="thumb" width="768" height="448" role="img" aria-label="Your selected artwork"></canvas>
+      <dl>
+        <div><dt>Artwork</dt><dd id="s-design"></dd></div>
+        <div><dt>Edge</dt><dd id="s-edge"></dd></div>
+        <div><dt>Card zones</dt><dd id="s-zones"></dd></div>
+      </dl>
+      <a href="#studio">Change these</a>
+    </div>
+    <form id="form" novalidate>
+      <div class="two">
+        <label>First name<input name="first_name" autocomplete="given-name" maxlength="80" required></label>
+        <label>Last name<input name="last_name" autocomplete="family-name" maxlength="80" required></label>
+      </div>
+      <label>Email<input name="email" type="email" autocomplete="email" maxlength="180" required></label>
+      <div class="two">
+        <label>Quantity<input name="quantity" type="number" inputmode="numeric" min="1" max="500" step="1" value="1" required></label>
+        <label>Postal code<input name="postal" autocomplete="postal-code" maxlength="12" required></label>
+      </div>
+      <label>Link to your artwork (optional)<input name="link" type="url" maxlength="400" placeholder="https://"></label>
+      <label>What should we know? (optional)<textarea name="notes" maxlength="1800" rows="4"></textarea></label>
+      <label hidden>Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="check"><input type="checkbox" name="terms" required><span>I have the right to print this artwork, and I understand playmats are final sale unless defective.</span></label>
+      <button class="button" type="submit">Send request</button>
+      <p id="status" role="status" aria-live="polite"></p>
+      <p class="note">This isn’t a payment or a commitment. We only use your details to answer this request.</p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <p>Pocket Retro, Ajax, Ontario</p>
+  <nav aria-label="Footer"><a href="/consoles">R36S consoles</a><a href="/accessories">Accessories</a><a href="/contact">Contact</a><a href="mailto:shoppocketretro@gmail.com">shoppocketretro@gmail.com</a></nav>
+</footer>
+</body>
+</html>
