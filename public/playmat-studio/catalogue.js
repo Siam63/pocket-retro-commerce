@@ -3,8 +3,8 @@ import { layoutName } from './layouts.js?v=1';
 // Edit prices here. Each currency has its own fixed price; nothing is converted live.
 // null means the price is quoted by email. A design can override these with its own `pricing`.
 export const pricing = {
-  CAD: { regular: 50, stitched: 50, double: null },
-  USD: { regular: 39, stitched: 39, double: null },
+  CAD: { regular: 40, stitched: 50, double: null },
+  USD: { regular: 31, stitched: 39, double: null },
 };
 
 export const edges = {

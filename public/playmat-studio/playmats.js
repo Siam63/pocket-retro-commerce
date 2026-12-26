@@ -1,4 +1,4 @@
-import { designs as builtIn, edges, filterDesigns, imageOf, listTags, maxArtworkBytes, mergeDesigns, priceOf, priceRanges, priceText, requestMessage } from './catalogue.js?v=7';
+import { designs as builtIn, edges, filterDesigns, imageOf, listTags, maxArtworkBytes, mergeDesigns, priceOf, priceRanges, priceText, requestMessage } from './catalogue.js?v=8';
 import { drawLayout, layoutName, layouts } from './layouts.js?v=1';
 import { createMat } from './mat.js?v=2';
 
@@ -135,7 +135,7 @@ function card({ design, options: matched }) {
     .sort((a, b) => priceOf(a, state.currency, design) - priceOf(b, state.currency, design));
   const edge = priced[0] || matched[0];
   button.querySelector('strong').textContent = design.name;
-  button.querySelector('b').textContent = priceText(edge, state.currency, 1, design);
+  button.querySelector('b').textContent = (priced.length > 1 && priceOf(edge, state.currency, design) < priceOf(priced.at(-1), state.currency, design) ? 'From ' : '') + priceText(edge, state.currency, 1, design);
   button.querySelector('.name span').textContent = design.line;
   button.addEventListener('pointermove', e => {
     const r = print.getBoundingClientRect();
@@ -151,7 +151,7 @@ function card({ design, options: matched }) {
 function customCard() {
   const li = document.createElement('li'), button = document.createElement('button'); button.type = 'button';
   button.innerHTML = '<span class="print blank"><span>Your art here</span></span><span class="name"><strong>Custom mat</strong><b></b><span>Upload a PNG and we’ll print it.</span><em>Start a custom order</em></span>';
-  button.querySelector('b').textContent = priceText(filters.type || 'regular', state.currency);
+  button.querySelector('b').textContent = (!filters.type && priceOf('regular', state.currency) < priceOf('stitched', state.currency) ? 'From ' : '') + priceText(filters.type || 'regular', state.currency);
   button.addEventListener('click', () => { if (filters.type) state.edge = filters.type; openCustom(); });
   li.append(button); return li;
 }
