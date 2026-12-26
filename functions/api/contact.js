@@ -1,5 +1,4 @@
 import { json, fail, now } from "../_lib.js";
-import { isPlaymatRequest, sendPlaymatAlert } from "../_playmat-alert.js";
 import { colours, editions } from "../../public/catalogue.js";
 
 const limits = { first_name:80,last_name:80,email:180,subject:120,description:3000 };
@@ -30,7 +29,7 @@ async function fingerprint(parts) {
   return Array.from(new Uint8Array(result),byte=>byte.toString(16).padStart(2,"0")).join("");
 }
 
-export async function onRequestPost({ request,env,waitUntil }) {
+export async function onRequestPost({ request,env }) {
   if (request.headers.get("Origin") !== new URL(request.url).origin ||
       !/^application\/json(?:\s*;|$)/i.test(request.headers.get("Content-Type") || "")) {
     return fail("Submit the form from the Pocket Retro site.",403);
@@ -83,11 +82,6 @@ export async function onRequestPost({ request,env,waitUntil }) {
       return new Response(JSON.stringify({ error:"This inquiry may already have been sent, or the message limit was reached. Please wait before trying again." }), {
         status:429,headers:{ "Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Retry-After":"3600" }
       });
-    }
-    if (input.kind !== "restock" && isPlaymatRequest(message)) {
-      const alert = sendPlaymatAlert(env,id,message).catch(()=>console.error("Playmat alert failed"));
-      if (waitUntil) waitUntil(alert); else await alert;
-      return json({ ok:true,id });
     }
     return json({ ok:true });
   } catch { return fail("Unable to save message",503); }
