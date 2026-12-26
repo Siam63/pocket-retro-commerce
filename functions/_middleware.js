@@ -19,8 +19,6 @@ export async function onRequest(context) {
     url.hash = "#pr-edition-shop";
     return Response.redirect(url, 301);
   }
-  // Playmats moved to their own shop. Keeps previously shared links working.
-  if (["GET", "HEAD"].includes(request.method) && pathname === "/playmats") return Response.redirect("https://mattheory.ca/", 301);
   const enabled = shopifyStorefrontEnabled(env);
   // Catalogue-only transition: no new legacy reservations or PayPal orders.
   // Leave capture available for already-created orders and preserve admin/history.
