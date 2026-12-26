@@ -10,7 +10,7 @@ import { catalogueAfterFailure } from './purchase-state.js?v=1';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=hardware-first-1';
 import { installPages } from './pages.js?v=accessories-1';
 import { offer, offerClaimed, saveOfferChoice } from './offer.js?v=1';
-import { installOffer, installSnow, showFreeShippingMinimum } from './seasonal.js?v=free-135-1';
+import { installOffer, installSnow, showFreeShippingMinimum } from './seasonal.js?v=cursor-1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 function element(tag, className, text) {
