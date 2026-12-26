@@ -1,9 +1,10 @@
-import { designs, designImage, edges, filterDesigns, maxArtworkBytes, priceOf, priceRanges, priceText, requestMessage, themes } from './catalogue.js?v=4';
+import { designs as builtIn, edges, filterDesigns, imageOf, listTags, maxArtworkBytes, mergeDesigns, priceOf, priceRanges, priceText, requestMessage } from './catalogue.js?v=5';
 import { createMat } from './mat.js?v=2';
 
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TW = 1920, TH = 1120;
+let designs = builtIn;
 const state = { design: designs[0].id, custom: null, mode: 'design', edge: 'regular', zones: false, currency: 'CAD' };
 try { if (localStorage.getItem('playmat-currency') === 'USD') state.currency = 'USD'; } catch {}
 const cache = new Map();
@@ -42,7 +43,7 @@ function compose(image) {
 async function showArt() {
   const mine = ++turn;
   let image;
-  try { image = state.custom ? state.custom.image : await loadImage(designImage(state.design)); }
+  try { image = state.custom ? state.custom.image : await loadImage(imageOf(currentDesign() || designs[0])); }
   catch { return; }
   if (mine !== turn) return;
   const art = compose(image);
@@ -51,7 +52,7 @@ async function showArt() {
   $('thumb').getContext('2d').drawImage(art, 0, 0, 768, 448);
 }
 
-const currentDesign = () => state.mode === 'custom' ? undefined : designs.find(d => d.id === state.design);
+const currentDesign = () => state.mode === 'custom' ? undefined : designs.find(d => d.id === state.design) || designs[0];
 const designName = () => state.mode === 'custom' ? (state.custom ? `Your image (${state.custom.name})` : 'Your own artwork') : currentDesign().name;
 const quoted = () => priceOf(state.edge, state.currency, currentDesign()) === null;
 
@@ -97,25 +98,25 @@ async function useFile(file) {
   } catch { warn('That image wouldn’t open. Try saving it again as a PNG.'); }
 }
 
-$('swatches').append(...designs.map(d => {
+const showSwatches = () => $('swatches').replaceChildren(...designs.slice(0, 6).map(d => {
   const label = document.createElement('label'); label.title = d.name;
   const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'design', value: d.id });
-  const img = Object.assign(new Image(120, 70), { src: designImage(d.id, true), alt: d.name });
+  const img = Object.assign(new Image(120, 70), { src: imageOf(d, true), alt: d.name });
   input.addEventListener('change', () => pick(d.id));
   label.append(input, img); return label;
 }));
 
-const filters = { type: '', price: '', theme: '' };
+const filters = { type: '', price: '', tag: '' };
 const options = {
   type: [['', 'All'], ...Object.entries(edges).map(([id, label]) => [id, label.replace(/[ -]?edge$/, '').replace('Double-stitched', 'Double stitched')])],
   price: [['', 'Any'], ...priceRanges.map(r => [r.id, r.label])],
-  theme: [['', 'All'], ...Object.entries(themes)],
+  tag: [['', 'All']],
 };
 
-for (const [key, list] of Object.entries(options)) {
-  $(`f-${key}`).append(...list.map(([value, label]) => {
+function showOptions(key) {
+  $(`f-${key}`).replaceChildren(...options[key].map(([value, label]) => {
     const wrap = document.createElement('label'), span = document.createElement('span');
-    const input = Object.assign(document.createElement('input'), { type: 'radio', name: key, value, checked: !value });
+    const input = Object.assign(document.createElement('input'), { type: 'radio', name: key, value, checked: filters[key] === value });
     span.textContent = label;
     input.addEventListener('change', () => { filters[key] = value; showResults(); });
     wrap.append(input, span); return wrap;
@@ -129,7 +130,7 @@ function openCustom() {
 function card({ design, options: matched }) {
   const li = document.createElement('li'), button = document.createElement('button'); button.type = 'button';
   button.innerHTML = '<span class="print"></span><span class="name"><strong></strong><b></b><span></span><em>See it on the mat</em></span>';
-  const img = new Image(768, 448); img.loading = 'lazy'; img.alt = ''; img.src = designImage(design.id, true);
+  const img = new Image(768, 448); img.loading = 'lazy'; img.alt = ''; img.src = imageOf(design, true);
   const print = button.querySelector('.print'); print.append(img);
   if (filters.type && filters.type !== 'regular') print.classList.add(filters.type);
   const priced = matched.filter(edge => priceOf(edge, state.currency, design) !== null)
@@ -158,12 +159,12 @@ function customCard() {
 }
 
 function showResults() {
-  const matches = filterDesigns(filters, state.currency), active = Object.values(filters).some(Boolean);
+  const matches = filterDesigns(filters, state.currency, designs), active = Object.values(filters).some(Boolean);
   $('gallery').replaceChildren(...matches.map(card), customCard());
   for (const [key, list] of Object.entries(options)) for (const [value] of list) {
     if (!value || key === 'type') continue; // Type stays open so its empty state can explain itself.
-    const input = document.querySelector(`#f-${key} input[value=${value}]`);
-    input.disabled = filters[key] !== value && !filterDesigns({ ...filters, [key]: value }, state.currency).length;
+    const input = document.querySelector(`#f-${key} input[value=${CSS.escape(value)}]`);
+    input.disabled = filters[key] !== value && !filterDesigns({ ...filters, [key]: value }, state.currency, designs).length;
   }
   $('count').textContent = matches.length ? `${matches.length} ${matches.length === 1 ? 'design' : 'designs'}, or bring your own`
     : filters.type === 'double' && filters.price ? 'Double-stitched mats are priced by email, so they don’t fall in a price range.'
@@ -280,4 +281,26 @@ form.addEventListener('submit', async event => {
   } finally { submitButton.disabled = false; }
 });
 
-showResults(); sync(); showArt();
+function showCatalogue() {
+  const tags = listTags(designs);
+  options.tag = [['', 'All'], ...tags.map(tag => [tag, tag])];
+  filters.tag = tags.find(tag => tag.toLowerCase() === filters.tag.toLowerCase()) || '';
+  $('f-tag').closest('fieldset').hidden = !tags.length;
+  for (const key of Object.keys(options)) showOptions(key);
+  if (!designs.some(d => d.id === state.design) && designs.length) state.design = designs[0].id;
+  showSwatches(); showResults(); sync();
+}
+
+// A link such as /playmats?tag=Space#designs opens with that filter on.
+const linkedTag = new URLSearchParams(location.search).get('tag') || '';
+filters.tag = linkedTag;
+showCatalogue(); showArt();
+fetch('/api/playmats').then(r => r.ok ? r.json() : null).then(data => {
+  if (!data?.designs) return;
+  const before = currentDesign(), merged = mergeDesigns(data);
+  if (!merged.length) return;
+  designs = merged;
+  filters.tag ||= linkedTag;
+  showCatalogue();
+  if (state.mode === 'design' && imageOf(before) !== imageOf(currentDesign())) showArt();
+}).catch(() => {});
