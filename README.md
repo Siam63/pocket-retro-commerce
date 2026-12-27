@@ -227,9 +227,9 @@ linked to her listing in DSers. Preview deployments use another store and cannot
 
 ## 2-Player Bundle
 
-Two R36S Original consoles for $140 CAD. The storefront adds both consoles as normal
+Two R36S Original consoles for $149.99 CAD. The storefront adds both consoles as normal
 cart lines, so stock and fulfilment work as usual. The Shopify automatic discount
-"2-Player Bundle" takes $29.98 off each pair, including pairs added from separate cards. It does not
+"2-Player Bundle" takes $19.99 off each pair, including pairs added from separate cards. It does not
 combine with discount codes. If the saving changes, update the discount and
 `twoPlayerSavingCents` in `public/shopify-stage/two-player-bundle.js` together.
 

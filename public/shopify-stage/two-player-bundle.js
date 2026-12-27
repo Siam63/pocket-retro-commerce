@@ -4,7 +4,7 @@ import { showProductPhoto } from '../product-photo.js?v=free-shipping-1';
 
 // Shopify applies the saving through the automatic discount "2-Player Bundle".
 // Change the amount there and here together.
-export const twoPlayerSavingCents = 2998;
+export const twoPlayerSavingCents = 1999;
 const players = [1, 2];
 const chosen = { 1: 'black', 2: 'purple' };
 
