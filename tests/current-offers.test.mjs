@@ -37,6 +37,10 @@ test('shipping information offers Canadian delivery only', () => {
   assert.match(entries.find(entry => entry.id === 'international').answer, /within Canada only/);
 });
 
+test('the cart shows free shipping directly above the estimated total', () => {
+  assert.match(read('shopify-stage/store.js'), /row\('Shipping', 'FREE', 'pr-shipping-line'\);\s*row\('Estimated total'/);
+});
+
 test('the cart and FAQ say what software comes with a console', () => {
   const line = 'Games not included. Emulators included, so you can add games you have the right to use.';
   const emulators = 'Emulators included, so you can add games you have the right to use.';
