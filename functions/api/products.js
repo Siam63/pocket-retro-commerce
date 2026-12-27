@@ -18,8 +18,8 @@ export async function onRequestGet(context) {
     const saved = (await env.DB.prepare('SELECT id,stock,active FROM products').all()).results || [];
     const stockById = new Map(saved.map(item => [item.id,item]));
     const products = catalogue.products.map(item => {
-      // The fulfilment partner syncs this stock to Shopify, so D1 holds no count for it.
-      if (item.direct) return item;
+      // Shopify holds the stock for these products, so D1 holds no count for them.
+      if (item.direct || item.kit) return item;
       const id = item.accessory || (item.edition && item.colour
         ? item.edition === 'dual' ? item.colour + '-dual' : item.colour
         : item.id);

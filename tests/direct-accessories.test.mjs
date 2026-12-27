@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { onRequestGet as getProducts } from '../functions/api/products.js';
 import { onRequestPost as postCart } from '../functions/api/cart.js';
+import { gamingBundles } from '../public/bundle-collection.js';
 import { directAccessories } from '../public/direct-accessories.js';
 
 const dual = 'gid://shopify/Product/16001732673781';
@@ -40,7 +41,7 @@ test('the live store loads each option of a direct accessory with live price and
   mockCatalogue(t, seen);
   const response = await getProducts({ request: new Request('https://shoppocketretro.com/api/products'), env });
   const { products } = await response.json();
-  assert.deepEqual(seen[0], [dual, ...Object.values(directAccessories).map(item => item.productId)]);
+  assert.deepEqual(seen[0], [dual, ...Object.values(directAccessories).map(item => item.productId), gamingBundles.kit.productId]);
   assert.deepEqual(products.map(item => [item.direct, item.choice, item.price_cents, item.available]),
     [['switch-case', 'Lemon', 3699, true], ['switch-case', 'Peach', 3699, false]]);
   assert.equal(products[0].image, 'https://cdn.shopify.com/1.jpg');

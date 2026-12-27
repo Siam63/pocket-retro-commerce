@@ -2,9 +2,10 @@ import { freeShippingCents } from '../shipping-policy.js?v=two-player-1';
 import { trackMeta } from "../meta-tracking.js?v=bundles-1";
 import { shopifyImageSources, showProductPhoto } from '../product-photo.js?v=faster-images-1';
 import { editions, imageURL, money } from '../catalogue.js?v=hardware-first-1';
-import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=kit-glass-1';
+import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=protected-1';
 import { renderDirectAccessories } from './direct-accessories.js?v=1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=kit-glass-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=protected-1';
+import { installProtectedBundle, renderProtectedBundle } from './protected-bundle.js?v=protected-1';
 import { installTwoPlayerBundle, renderTwoPlayerBundle } from './two-player-bundle.js?v=two-player-1';
 import { createCartRefresh } from './cart-refresh.js?v=1';
 import { catalogueAfterFailure } from './purchase-state.js?v=1';
@@ -124,6 +125,7 @@ async function refreshCatalogue() {
     loadingCatalogue = false;
     renderEditionShop(catalogue);
     renderTwoPlayerBundle(catalogue);
+    renderProtectedBundle(catalogue);
     renderProducts();
     renderDirectAccessories(catalogue, addToCart);
     renderGallery(catalogue.products);
@@ -297,7 +299,7 @@ function renderCart() {
       const discount = cart.codes.find(item => item.applicable);
       if (discount && cart.total < cart.subtotal) row('Discount (' + discount.code + ')', cart.total - cart.subtotal, 'pr-discount-line');
       row('Estimated total', cart.total, 'pr-total-line');
-      const hasConsole = cart.lines.some(line => line.edition);
+      const hasConsole = cart.lines.some(line => line.edition || line.kit);
       if (hasConsole) totals.append(element('p', 'pr-cart-emulators', 'Games not included. Emulators included, so you can add games you have the right to use.'));
       totals.append(element('p', 'muted', 'We ship within Canada only. Final shipping is calculated at checkout.'));
       if (!hasConsole) totals.append(element('p', 'muted pr-cart-shipping-message', 'Accessories ship free in Canada. Allow 1 to 3 weeks.'));
@@ -451,6 +453,7 @@ function init() {
   showFreeShippingMinimum();
   installEditionShop(addToCart);
   installTwoPlayerBundle(addPairToCart, freeShippingCents);
+  installProtectedBundle(addToCart);
   installGallery();
   installDrawer();
   installPages();

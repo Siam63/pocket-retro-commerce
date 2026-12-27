@@ -1,4 +1,4 @@
-import { accessoriesComingSoon, listSeparateAccessories, renderAccessoryCards } from './bundle-collection.js?v=kit-glass-1';
+import { accessoriesComingSoon, listSeparateAccessories, renderAccessoryCards } from './bundle-collection.js?v=protected-1';
 import { colours, editions, localConsoleImage, localConsoleSources } from './catalogue.js?v=hardware-first-1';
 
 const options = [

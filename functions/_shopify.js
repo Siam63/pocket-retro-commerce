@@ -1,6 +1,6 @@
-import { isComingSoonAccessory } from "../public/bundle-collection.js";
+import { gamingBundles, isComingSoonAccessory } from "../public/bundle-collection.js";
 import { directAccessories } from "../public/direct-accessories.js";
-import { accessories, colours, editions, imageURL, consoleImage } from "../public/catalogue.js";
+import { accessories, colours, editions, imageURL, consoleImage, localConsoleImage } from "../public/catalogue.js";
 
 export const variantIdPattern = /^gid:\/\/shopify\/ProductVariant\/\d+$/;
 const productIdPattern = /^gid:\/\/shopify\/Product\/\d+$/;
@@ -178,7 +178,8 @@ export async function catalogue(config, env, request) {
   }
   // These product IDs only exist in the live store.
   const direct = config.deployment?.sellsDirectAccessories ? Object.entries(directAccessories) : [];
-  const ids = [...Object.values(mappings), ...direct.map(([, item]) => item.productId)];
+  const kit = config.deployment?.sellsDirectAccessories ? gamingBundles.kit : null;
+  const ids = [...Object.values(mappings), ...direct.map(([, item]) => item.productId), ...(kit ? [kit.productId] : [])];
   if (!ids.length) return [];
   const { nodes } = await storefront(config, request, catalogueQuery, { ids });
   const products = [];
@@ -226,6 +227,16 @@ export async function catalogue(config, env, request) {
         price_cents: price, available: variant.availableForSale === true, image: imageURL(variant.image?.url),
       });
     }
+  }
+  for (const variant of nodes.find(entry => kit && entry?.id === kit.productId)?.variants?.nodes || []) {
+    const choice = (variant.selectedOptions || [])[0]?.value || "";
+    const colour = editions.dual.colours.find(key => colours[key][0] === choice);
+    const price = cadCents(variant.price);
+    if (!colour || price == null || !variantIdPattern.test(variant.id)) continue;
+    products.push({
+      id: variant.id, kit: "protected", colour, name: `${kit.name} · ${choice}`, description: kit.blurb,
+      price_cents: price, available: variant.availableForSale === true, image: localConsoleImage("dual", colour),
+    });
   }
   return products;
 }
