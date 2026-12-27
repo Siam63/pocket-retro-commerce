@@ -57,7 +57,7 @@ body.pr-cart-opened{overflow:hidden}
 .pr-drawer-bottom{flex:none;border-top:1px solid #7291b456;padding:19px 24px 22px;box-shadow:0 -10px 30px #050c1850}
 .pr-drawer-summary-line{display:flex;justify-content:space-between;align-items:baseline;gap:15px;font-size:13px;color:#b4c9e0;padding:6px 0}
 .pr-drawer-summary-line strong{white-space:nowrap;color:#eef7ff;font-size:13px}
-.pr-drawer-summary-line.pr-discount-line,.pr-drawer-summary-line.pr-discount-line strong{color:#91e6bc}
+.pr-drawer-summary-line.pr-discount-line,.pr-drawer-summary-line:is(.pr-discount-line,.pr-shipping-line) strong{color:#91e6bc}
 .pr-drawer-summary-line.pr-subtotal-line{margin-top:11px;border-top:1px solid #638ab154;padding-top:17px!important}
 .pr-drawer-summary-line.pr-total-line{margin-top:7px;padding-top:14px!important;border-top:1px solid #7291b457;font-weight:900;color:#fff;font-size:17px}
 .pr-drawer-summary-line.pr-total-line strong{color:#90d4ff;font-size:20px}

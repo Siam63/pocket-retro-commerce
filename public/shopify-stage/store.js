@@ -1,4 +1,3 @@
-import { freeShippingLabel } from '../shipping-policy.js?v=free-shipping-1';
 import { trackMeta } from "../meta-tracking.js?v=bundles-1";
 import { shopifyImageSources, showProductPhoto } from '../product-photo.js?v=free-shipping-1';
 import { editions, imageURL, money } from '../catalogue.js?v=free-shipping-1';
@@ -292,18 +291,18 @@ function renderCart() {
     if (cart?.lines.length) {
       const row = (label, amount, className = '') => {
         const node = element('div', 'pr-drawer-summary-line ' + className);
-        node.append(element('span', '', label), element('strong', '', (amount < 0 ? '−' : '') + money(Math.abs(amount))));
+        node.append(element('span', '', label), element('strong', '', typeof amount === 'string' ? amount : (amount < 0 ? '−' : '') + money(Math.abs(amount))));
         totals.append(node);
       };
       row('Shopify subtotal', cart.subtotal, 'pr-subtotal-line');
       const discount = cart.codes.find(item => item.applicable);
       if (discount && cart.total < cart.subtotal) row('Discount (' + discount.code + ')', cart.total - cart.subtotal, 'pr-discount-line');
+      row('Shipping', 'FREE', 'pr-shipping-line');
       row('Estimated total', cart.total, 'pr-total-line');
       const hasConsole = cart.lines.some(line => line.edition || line.kit);
       if (hasConsole) totals.append(element('p', 'pr-cart-emulators', 'Emulators included. Add games you have the rights to.'));
       totals.append(element('p', 'muted', 'We ship within Canada only. Express shipping is available at checkout.'));
-      totals.append(element('p', 'muted pr-cart-shipping-message',
-        freeShippingLabel + '.' + (hasConsole ? '' : ' Allow 1 to 3 weeks.')));
+      if (!hasConsole) totals.append(element('p', 'muted', 'Allow 1 to 3 weeks for delivery.'));
     }
     const form = $('.pr-cart-discount', summary);
     form.hidden = !cart?.lines.length;
