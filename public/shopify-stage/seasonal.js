@@ -4,6 +4,7 @@ import { offer, offerActive, offerChoice, saveOfferChoice } from './offer.js?v=1
 const popupDelay = 7000;
 const retryDelay = 2000;
 const frameTime = 1000 / 30;
+const cursorReach = 120;
 
 // Page copy states the regular minimum. Swap it while the offer lowers it.
 export function showFreeShippingMinimum() {
@@ -32,12 +33,13 @@ export function installSnow() {
   let flakes = [];
   let frame = 0;
   let last = 0;
+  let cursor = null;
 
   const flake = () => ({
     x: Math.random() * width, y: Math.random() * height,
     radius: .8 + Math.random() * 1.8, speed: 12 + Math.random() * 22,
     drift: 4 + Math.random() * 10, phase: Math.random() * Math.PI * 2,
-    alpha: .28 + Math.random() * .4,
+    alpha: .28 + Math.random() * .4, pushX: 0, pushY: 0,
   });
   function resize() {
     // Mobile browsers change the height while scrolling. Keep the flakes in place.
@@ -64,9 +66,21 @@ export function installSnow() {
         item.y = -4;
         item.x = Math.random() * width;
       }
+      const x = item.x + Math.sin(item.phase) * item.drift;
+      if (cursor) {
+        const dx = x + item.pushX - cursor.x;
+        const dy = item.y + item.pushY - cursor.y;
+        const distance = Math.hypot(dx, dy) || 1;
+        const force = Math.max(0, 1 - distance / cursorReach) * 260 * seconds;
+        item.pushX += dx / distance * force;
+        item.pushY += dy / distance * force;
+      }
+      const settle = Math.exp(-seconds * 1.4);
+      item.pushX *= settle;
+      item.pushY *= settle;
       context.globalAlpha = item.alpha;
       context.beginPath();
-      context.arc(item.x + Math.sin(item.phase) * item.drift, item.y, item.radius, 0, Math.PI * 2);
+      context.arc(x + item.pushX, item.y + item.pushY, item.radius, 0, Math.PI * 2);
       context.fill();
     }
   }
@@ -78,6 +92,11 @@ export function installSnow() {
   resize();
   sync();
   new ResizeObserver(resize).observe(canvas);
+  // Flakes drift aside for the cursor, then settle back.
+  addEventListener('pointermove', event => {
+    if (event.pointerType === 'mouse') cursor = { x: event.clientX, y: event.clientY };
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { cursor = null; });
   document.addEventListener('visibilitychange', sync);
   reduced.addEventListener('change', sync);
 }
