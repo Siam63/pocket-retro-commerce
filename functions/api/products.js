@@ -7,27 +7,9 @@ import { onRequestGet as getShopifyProducts } from "../_shopify-products.js";
 
 export async function onRequestGet(context) {
   const { env } = context;
-  // Shopify may supply product data, but the owner edits stock in Cloudflare D1.
-  // Overlay quantities by edition/colour or accessory SKU without altering Shopify pricing.
-  if (shopifyStorefrontEnabled(env)) {
-    const shopify = await getShopifyProducts(context);
-    if (!shopify.ok || !env.DB) return shopify;
-    const catalogue = await shopify.json();
-    if (!Array.isArray(catalogue.products)) return json(catalogue);
-    await ensureHoliday2026(env.DB);
-    const saved = (await env.DB.prepare('SELECT id,stock,active FROM products').all()).results || [];
-    const stockById = new Map(saved.map(item => [item.id,item]));
-    const products = catalogue.products.map(item => {
-      // Shopify holds the stock for these products, so D1 holds no count for them.
-      if (item.direct || item.kit) return item;
-      const id = item.accessory || (item.edition && item.colour
-        ? item.edition === 'dual' ? item.colour + '-dual' : item.colour
-        : item.id);
-      const local = stockById.get(id) || (id === 'black' ? stockById.get('tblack') : null);
-      return {...item,stock:local?.active ? Math.max(0,Number(local.stock)||0) : 0};
-    });
-    return json({...catalogue,products,stock_source:'cloudflare-d1'});
-  }
+  // Shopify supplies price and availability. Nothing on the live storefront reads D1 stock,
+  // so this path stays off D1, whose setup steps added 21 sequential queries to every load.
+  if (shopifyStorefrontEnabled(env)) return getShopifyProducts(context);
   await ensureHoliday2026(env.DB);
   await cleanExpired(env.DB);
   const p = await env.DB.prepare(
