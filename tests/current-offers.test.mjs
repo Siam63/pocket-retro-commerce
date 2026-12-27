@@ -40,7 +40,8 @@ test('shipping information offers Canadian delivery only', () => {
 test('the cart and FAQ say what software comes with a console', () => {
   const line = 'Games not included. Emulators included, so you can add games you have the right to use.';
   const emulators = 'Emulators included, so you can add games you have the right to use.';
-  for (const path of ['store.js', 'edition-shop.js', 'index.html']) assert.ok(read('shopify-stage/' + path).includes(line), path);
+  assert.ok(read('shopify-stage/store.js').includes('Emulators included. Add games you have the rights to.'));
+  for (const path of ['edition-shop.js', 'index.html']) assert.ok(read('shopify-stage/' + path).includes(line), path);
   for (const legacy of [false, true]) {
     const entries = faqGroups(legacy).flatMap(group => group.entries);
     const answer = entries.find(entry => entry.id === 'storage').answer;

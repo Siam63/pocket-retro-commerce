@@ -300,7 +300,7 @@ function renderCart() {
       if (discount && cart.total < cart.subtotal) row('Discount (' + discount.code + ')', cart.total - cart.subtotal, 'pr-discount-line');
       row('Estimated total', cart.total, 'pr-total-line');
       const hasConsole = cart.lines.some(line => line.edition || line.kit);
-      if (hasConsole) totals.append(element('p', 'pr-cart-emulators', 'Games not included. Emulators included, so you can add games you have the right to use.'));
+      if (hasConsole) totals.append(element('p', 'pr-cart-emulators', 'Emulators included. Add games you have the rights to.'));
       totals.append(element('p', 'muted', 'We ship within Canada only. Express shipping is available at checkout.'));
       totals.append(element('p', 'muted pr-cart-shipping-message',
         freeShippingLabel + '.' + (hasConsole ? '' : ' Allow 1 to 3 weeks.')));
