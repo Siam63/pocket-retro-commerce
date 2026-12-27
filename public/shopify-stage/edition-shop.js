@@ -1,5 +1,5 @@
-import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=protected-1';
-import { protectedBundleActions } from './protected-bundle.js?v=protected-1';
+import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=glass-colours-1';
+import { protectedBundleActions } from './protected-bundle.js?v=glass-colours-1';
 import { twoPlayerCard } from './two-player-bundle.js?v=two-player-1';
 import { hidesRestockSignup, purchaseMessage } from './purchase-state.js?v=1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';

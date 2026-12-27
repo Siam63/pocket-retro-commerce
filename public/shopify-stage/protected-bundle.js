@@ -1,8 +1,8 @@
 import { colours, editions, money } from '../catalogue.js?v=hardware-first-1';
-import { gamingBundles } from '../bundle-collection.js?v=protected-1';
+import { gamingBundles, protectedConsolePhoto } from '../bundle-collection.js?v=glass-colours-1';
 
 const bundle = gamingBundles.kit;
-let chosen = 'blue';
+let chosen = bundle.colour;
 let submitting = false;
 let catalogue = { products: [], status: 'loading' };
 
@@ -13,7 +13,7 @@ export function protectedBundleActions() {
   return `<div class="pr-two-options pr-kit-options"><label>Console colour
       <select data-kit-colour>${editions.dual.colours.map(key => `<option value="${key}">${colours[key][0]}</option>`).join('')}</select>
     </label></div>
-    <p>Photo shows Sapphire Blue. The silicone cover is black.</p>
+    <p>The silicone cover is black with every console colour.</p>
     <p class="pr-two-message" role="status"></p>
     <div class="pr-two-actions"><button class="primary" type="button" data-kit-add>Add to Cart</button>
       <button class="primary" type="button" data-kit-buy>Buy Now</button></div>`;
@@ -24,6 +24,7 @@ export function installProtectedBundle(add) {
   select.value = chosen;
   select.addEventListener('change', () => {
     chosen = select.value;
+    Object.assign(card().querySelector('[data-kit-photo]'), protectedConsolePhoto(chosen));
     renderProtectedBundle(catalogue);
   });
   for (const [name, buyNow] of [['add', false], ['buy', true]]) {

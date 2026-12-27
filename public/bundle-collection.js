@@ -1,5 +1,5 @@
 import { canadianFreeShippingCents } from './shipping-policy.js?v=two-player-1';
-import { money } from './catalogue.js?v=hardware-first-1';
+import { colours, money } from './catalogue.js?v=hardware-first-1';
 
 export const accessoriesComingSoon = {
   'silicone-case': {
@@ -36,12 +36,21 @@ export const gamingBundles = {
     // The live store sells this product, with one variant per console colour.
     productId: 'gid://shopify/Product/16116396425461',
     name: 'Protected Bundle', priceCents: 9999, blurb: 'Essential protection bundle for your R36S device.',
-    // The blue console with the included glass protector going onto its screen.
-    console: { image: '/images/responsive/r36s-blue-screen-protector', alt: 'Sapphire Blue R36S console with a clear tempered glass screen protector' },
+    colour: 'blue',
     components: ['Hard-shell carrying case', 'Black silicone protective cover', '3.5-inch tempered glass screen protector (1 piece)'],
     photos: [accessoriesComingSoon['hard-shell-case-only'], accessoriesComingSoon['silicone-case']],
   },
 };
+
+// Each console colour with the included glass protector going onto its screen.
+export function protectedConsolePhoto(colour) {
+  const image = '/images/responsive/r36s-glass-' + colour;
+  return {
+    src: image + '-720.webp',
+    srcset: `${image}-480.webp 480w, ${image}-720.webp 720w`,
+    alt: colours[colour][0] + ' R36S console with a clear tempered glass screen protector',
+  };
+}
 
 const comingSoon = '<button class="pr-collection-action pr-collection-upcoming" type="button" disabled>Coming Soon</button>';
 
@@ -59,12 +68,12 @@ export function renderGamingBundles(cards = '', actions = '') {
     </div>
     <div class="pr-collection-grid pr-collection-bundles">
       ${cards}${Object.entries(gamingBundles).map(([id, bundle]) => {
-        const { image, alt } = bundle.console;
+        const photo = protectedConsolePhoto(bundle.colour);
         return `<article class="pr-collection-card" data-bundle="${id}">
           <div class="pr-collection-badges"><span>${actions ? 'Case, cover and glass included' : 'Coming Soon'}</span>
           </div>
-          <div class="pr-collection-photo"><img src="${image}-960.webp" srcset="${image}-480.webp 480w, ${image}-960.webp 960w" sizes="166px"
-            alt="${alt}" loading="lazy" decoding="async">
+          <div class="pr-collection-photo"><img data-kit-photo src="${photo.src}" srcset="${photo.srcset}" sizes="169px"
+            alt="${photo.alt}" loading="lazy" decoding="async">
             ${bundle.photos.map(photo => `<img src="${photo.image}" alt="${photo.shortName}" loading="lazy" decoding="async">`).join('')}</div>
           <h3>${bundle.name}</h3>
           ${price(bundle.priceCents)}

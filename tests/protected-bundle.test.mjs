@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { gamingBundles, renderGamingBundles } from "../public/bundle-collection.js";
+import { existsSync } from "node:fs";
+import { gamingBundles, protectedConsolePhoto, renderGamingBundles } from "../public/bundle-collection.js";
 import { colours, editions } from "../public/catalogue.js";
 import { protectedBundleActions } from "../public/shopify-stage/protected-bundle.js";
 import { onRequestGet as getProducts } from "../functions/api/products.js";
@@ -57,4 +58,12 @@ test("the bundle goes into the cart under its own name with its colour photo", a
   assert.deepEqual([cart.lines[0].name, cart.lines[0].available, cart.lines[0].kit, cart.lines[0].image],
     ["Protected Bundle · Vanta Black", true, true, "/images/r36s-transparent-black.png"]);
   assert.equal((await add(variants[editions.dual.colours.indexOf("pink")].id)).status, 409);
+});
+
+test("every console colour has a photo with the glass protector", () => {
+  for (const colour of editions.dual.colours) {
+    const { src, srcset, alt } = protectedConsolePhoto(colour);
+    for (const file of [src, ...srcset.split(", ").map(item => item.split(" ")[0])]) assert.ok(existsSync("public" + file), file);
+    assert.ok(alt.startsWith(colours[colour][0]));
+  }
 });
