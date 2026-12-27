@@ -184,3 +184,10 @@ footer [data-meta-preferences] { padding: 0; border: 0; background: none; color:
 .pr-cart-saving { display: block; margin-top: 3px; color: #9ff0c2; font-size: 13px; font-weight: 700; }
 
 .pr-line-updating { opacity: .55; transition: opacity .15s; }
+
+/* Every live price shares one neon colour. Crossed-out prices and savings keep their own. */
+:root { --pr-price: #3fe0ff; --pr-price-glow: 0 0 16px rgba(40, 205, 255, .45); }
+.pr-edition-shop #pr-ed-price, #products .price, .pr-collection-price strong, .pr-direct-price, .pr-gallery-price,
+.pr-shipping-grid article:nth-child(2) strong, .pr-drawer-item-price, .pr-drawer-summary-line:is(.pr-subtotal-line, .pr-total-line) strong { color: var(--pr-price); text-shadow: var(--pr-price-glow); }
+.pr-collection-price strong { font-size: 1.4rem; }
+.pr-drawer-item-price { font-size: 15px; }

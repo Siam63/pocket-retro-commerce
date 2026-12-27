@@ -15,7 +15,7 @@ export function twoPlayerPrice(first, second) {
 
 export function twoPlayerCard() {
   return `<article class="pr-collection-card" data-bundle="two-player">
-    <div class="pr-collection-badges"><span data-two-saving></span></div>
+    <div class="pr-collection-badges"><span class="pr-save-sticker">Save <b data-two-saving></b></span></div>
     <div class="pr-collection-photo">${players.map(n => `<img data-two-photo="${n}" loading="lazy" decoding="async" hidden>`).join('')}</div>
     <h3>2-Player Bundle</h3>
     <div class="pr-collection-price"><strong data-two-price></strong><small><s data-two-separate></s> bought separately</small></div>
@@ -88,7 +88,7 @@ export function renderTwoPlayerBundle(data) {
   const price = twoPlayerPrice(...pair.map(product => product || { price_cents: editions.dual.price }));
   card.querySelector('[data-two-price]').textContent = money(price.bundle);
   card.querySelector('[data-two-separate]').textContent = money(price.separate);
-  card.querySelector('[data-two-saving]').textContent = 'Save $' + (twoPlayerSavingCents / 100).toFixed(2);
+  card.querySelector('[data-two-saving]').textContent = '$' + (twoPlayerSavingCents / 100).toFixed(2);
   const available = pair.every(product => product?.available);
   const ready = available && catalogue.cartEnabled && !submitting;
   card.querySelector('[data-two-add]').disabled = !ready;

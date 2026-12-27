@@ -77,3 +77,7 @@ test("the shopper is told when a console sells out as the bundle is added", asyn
   const { data } = await add(t, { variantId: variantId(1), pairId: variantId(2) }, id => id !== variantId(2));
   assert.match(data.notice, /bundle is incomplete/);
 });
+
+test("the saving is shown as a sticker that follows the bundle price", () => {
+  assert.match(twoPlayerCard(), /<span class="pr-save-sticker">Save <b data-two-saving><\/b><\/span>/);
+});
