@@ -295,17 +295,19 @@ function renderLines(container) {
     container.append(element('p', 'pr-drawer-empty', 'Your cart is empty.'));
     return;
   }
-  for (const line of cart.lines) {
+  // Shopify can split a discounted pair into two rows, so an ID alone may not be unique.
+  for (const [index, line] of cart.lines.entries()) {
+    const photoKey = line.id + ':' + cart.lines.slice(0, index).filter(item => item.id === line.id).length;
     const row = element('article', 'pr-drawer-item' + (pendingLines.has(line.id) ? ' pr-line-updating' : ''));
     const body = element('div', 'pr-drawer-item-body');
     body.append(element('strong', 'pr-drawer-item-name', line.name),
       element('span', 'pr-drawer-item-price', money(line.total)));
     if (line.image || line.edition) {
-      let photo = photos.get(line.id);
+      let photo = photos.get(photoKey);
       if (!photo) {
         photo = element('img');
         photo.decoding = 'async';
-        photos.set(line.id, photo);
+        photos.set(photoKey, photo);
       }
       showProductPhoto(photo, { ...line, sizes: '90px' });
       row.append(photo);

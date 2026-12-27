@@ -13,8 +13,16 @@ test('a console can be added, changed and removed at the advertised price', asyn
   await expectTotal(page, price);
   await lines(page).getByRole('button', { name: /^Add one/ }).click();
   await expect(count(page)).toHaveText('2');
-  await lines(page).getByRole('button', { name: /^Remove R36S/ }).click();
-  await expect(page.locator('#pr-drawer-items')).toContainText('Your cart is empty.');
+  // Two consoles earn the bundle price, which Shopify may show as two rows.
+  for (const row of await lines(page).all())
+    await expect(row.locator('img')).toHaveJSProperty('complete', true);
+  const empty = page.locator('#pr-drawer-items .pr-drawer-empty');
+  while (!(await empty.isVisible())) {
+    const before = await count(page).textContent();
+    await page.locator('#pr-drawer-items .pr-remove-line').first().click();
+    await expect(count(page)).not.toHaveText(before);
+  }
+  await expect(empty).toHaveText('Your cart is empty.');
 });
 
 test('the 2-Player Bundle costs the advertised price, and two quick removals empty the cart', async ({ page }) => {
