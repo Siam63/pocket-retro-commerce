@@ -30,6 +30,14 @@ export async function onRequest(context) {
   if (!enabled && (pathname === "/shopify-stage" || pathname.startsWith("/shopify-stage/"))) {
     return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
+  // Versioned scripts and styles change URL when they change, so browsers can keep them.
+  if (request.method === "GET" && pathname.startsWith("/shopify-stage/") && url.searchParams.has("v")) {
+    const asset = await context.next();
+    if (!asset.ok) return asset;
+    const headers = new Headers(asset.headers);
+    headers.set("Cache-Control", "public, max-age=86400");
+    return new Response(asset.body, { status: asset.status, headers });
+  }
   if (!["GET", "HEAD"].includes(request.method) || !storefrontPages.has(pathname)) {
     return context.next();
   }

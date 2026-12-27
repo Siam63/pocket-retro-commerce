@@ -26,6 +26,10 @@ let cart = null;
 let cartEnabled = false;
 let purchasingEnabled = false;
 let busy = false;
+let currentRequest = Promise.resolve();
+let lineQueue = Promise.resolve();
+const pendingLines = new Set();
+const linePhotos = new WeakMap();
 let cartError = '';
 let needsRefresh = false;
 let loadingCatalogue = false;
@@ -227,45 +231,68 @@ function installDrawer() {
   installSummary($('#pr-checkout-summary'), 'page');
 }
 
+// Taps on other items wait their turn instead of being ignored.
+function changeLine(line, quantity) {
+  if (pendingLines.has(line.id)) return;
+  pendingLines.add(line.id);
+  renderCart();
+  lineQueue = lineQueue.then(async () => {
+    while (busy) {
+      const running = currentRequest;
+      await running;
+      if (running === currentRequest) break;
+    }
+    const latest = cart?.lines.find(item => item.id === line.id);
+    if (busy || needsRefresh || !latest) return;
+    await requestCart({ action: quantity ? 'update' : 'remove', lineId: latest.id, expectedQuantity: latest.quantity, quantity });
+  }).catch(() => {}).finally(() => {
+    pendingLines.delete(line.id);
+    renderCart();
+  });
+}
+
 function lineControls(line) {
   const group = element('div', 'pr-drawer-quantity');
-  const update = quantity => requestCart({
-    action: quantity ? 'update' : 'remove',
-    lineId: line.id,
-    expectedQuantity: line.quantity,
-    quantity,
-  });
+  const pending = pendingLines.has(line.id);
+  const locked = pending || needsRefresh || !cartEnabled;
+  const update = quantity => changeLine(line, quantity);
   const minus = button('−', () => update(line.quantity - 1));
   const plus = button('+', () => update(line.quantity + 1));
   minus.setAttribute('aria-label', 'Remove one ' + line.name);
   plus.setAttribute('aria-label', 'Add one ' + line.name);
-  minus.disabled = busy || needsRefresh || !cartEnabled;
-  plus.disabled = busy || needsRefresh || !cartEnabled || !line.available || line.quantity >= 99;
+  minus.disabled = locked;
+  plus.disabled = locked || !line.available || line.quantity >= 99;
   group.append(minus, element('span', '', String(line.quantity)), plus);
-  const remove = button('Remove', () => update(0));
+  const remove = button(pending ? 'Updating…' : 'Remove', () => update(0));
   remove.className = 'pr-remove-line';
   remove.setAttribute('aria-label', 'Remove ' + line.name);
-  remove.disabled = busy || needsRefresh || !cartEnabled;
+  remove.disabled = locked;
   const controls = element('div', 'pr-cart-line-controls');
   controls.append(group, remove);
   return controls;
 }
 
 function renderLines(container) {
+  // Reuse loaded photos so they do not flash each time the cart changes.
+  const photos = linePhotos.get(container) || new Map();
+  linePhotos.set(container, photos);
   container.replaceChildren();
   if (!cart?.lines.length) {
     container.append(element('p', 'pr-drawer-empty', 'Your cart is empty.'));
     return;
   }
   for (const line of cart.lines) {
-    const row = element('article', 'pr-drawer-item');
+    const row = element('article', 'pr-drawer-item' + (pendingLines.has(line.id) ? ' pr-line-updating' : ''));
     const body = element('div', 'pr-drawer-item-body');
     body.append(element('strong', 'pr-drawer-item-name', line.name),
       element('span', 'pr-drawer-item-price', money(line.total)));
     if (line.image || line.edition) {
-      const photo = element('img');
-      photo.loading = 'lazy';
-      photo.decoding = 'async';
+      let photo = photos.get(line.id);
+      if (!photo) {
+        photo = element('img');
+        photo.decoding = 'async';
+        photos.set(line.id, photo);
+      }
       showProductPhoto(photo, { ...line, sizes: '90px' });
       row.append(photo);
     }
@@ -298,7 +325,7 @@ function renderCart() {
       const discount = cart.codes.find(item => item.applicable);
       if (discount && cart.total < cart.subtotal) row('Discount (' + discount.code + ')', cart.total - cart.subtotal, 'pr-discount-line');
       row('Shipping', 'FREE', 'pr-shipping-line');
-      row('Estimated total', cart.total, 'pr-total-line');
+      row('Estimated total', pendingLines.size ? 'Updating…' : cart.total, 'pr-total-line');
       const hasConsole = cart.lines.some(line => line.edition || line.kit);
       if (hasConsole) totals.append(element('p', 'pr-cart-emulators', 'Emulators included. Add games you have the rights to.'));
       totals.append(element('p', 'muted', 'We ship within Canada only. Express shipping is available at checkout.'));
@@ -310,16 +337,35 @@ function renderCart() {
     if (document.activeElement !== input && !busy) input.value = cart?.codes[0]?.code || '';
     $('button[type="submit"]', form).disabled = busy || needsRefresh || !cartEnabled;
     $('.pr-clear-code', form).disabled = busy || needsRefresh || !cartEnabled || !cart?.codes.length;
-    $('.pr-drawer-checkout', summary).disabled = busy || needsRefresh || !cartEnabled || !purchasingEnabled ||
+    $('.pr-drawer-checkout', summary).disabled = busy || pendingLines.size > 0 || needsRefresh || !cartEnabled || !purchasingEnabled ||
       !cart?.lines.length || cart.total == null || cart.lines.some(line => !line.available || line.total == null);
     $('.pr-shopify-message', summary).textContent = statusMessage();
     $('.pr-retry-cart', summary).hidden = !needsRefresh || busy;
   }
 }
 
+// Tabs take turns changing the cart. A tab the phone has suspended can hold its turn
+// indefinitely, so stop waiting after a few seconds.
+async function withCartLock(run) {
+  if (!navigator.locks) return run();
+  let started = false;
+  try {
+    return await navigator.locks.request('pocket-retro-shopify-cart', { signal: AbortSignal.timeout(4000) },
+      () => { started = true; return run(); });
+  } catch (error) {
+    if (started) throw error;
+    return run();
+  }
+}
+
 async function requestCart(body, buyNow = false) {
   if (busy) return 'Please wait for the current cart update.';
   if (body && needsRefresh) return 'Refresh your cart before trying again.';
+  currentRequest = sendCartRequest(body, buyNow);
+  return currentRequest;
+}
+
+async function sendCartRequest(body, buyNow) {
   busy = true;
   cartError = '';
   renderCart();
@@ -389,8 +435,7 @@ async function requestCart(body, buyNow = false) {
       }
       await perform({ action: 'checkout' });
     };
-    if (navigator.locks) await navigator.locks.request('pocket-retro-shopify-cart', run);
-    else await run();
+    await withCartLock(run);
   } catch (error) {
     const connectionError = ['TypeError', 'TimeoutError', 'SyntaxError'].includes(error.name);
     if (connectionError) needsRefresh = true;
@@ -418,6 +463,7 @@ async function addToCart(product, bundle, buyNow = false, pair) {
   if (!product?.available || !catalogue.cartEnabled || (buyNow && !catalogue.purchasingEnabled)) return 'This selection is currently unavailable.';
   await cartRefresh.settled();
   if (busy) return 'Please wait for the current cart update.';
+  showCartToast(buyNow ? 'Opening checkout…' : 'Adding to cart…', pair ? '2-Player Bundle' : product.name);
   const error = await requestCart({ action: 'add', variantId: product.id, bundleId: bundle?.id, pairId: pair?.id,
     ...(offerClaimed() ? { offer: true } : {}) }, buyNow);
   if (error) showCartToast('Cart update', error);

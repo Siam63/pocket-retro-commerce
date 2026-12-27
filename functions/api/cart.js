@@ -240,7 +240,11 @@ export async function onRequestPost({ request, env }) {
       return fail("Checkout is paused while Pocket Retro verifies fulfillment and shipping.", 503);
 
     const id = cartId(request);
-    const cart = id ? await loadCart(config, request, action === "checkout" ? checkoutQuery : cartQuery, id) : null;
+    // Adding needs both the cart and the catalogue. Fetch them together.
+    const [cart, products] = await Promise.all([
+      id ? loadCart(config, request, action === "checkout" ? checkoutQuery : cartQuery, id) : null,
+      action === "add" ? catalogue(config, env, request) : null,
+    ]);
     if (action !== "add" && !cart) return reply(config, null, {
       error: "Your cart has expired. Please add your items again.",
       status: 409,
@@ -275,7 +279,6 @@ export async function onRequestPost({ request, env }) {
     let operation;
     let variables = { cartId: cart?.id };
     if (action === "add") {
-      const products = await catalogue(config, env, request);
       const product = products.find(item => item.id === variantId && item.available);
       if (!product)
         return reply(config, cart, { error: "This selection is currently unavailable.", status: 409 });
