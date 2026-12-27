@@ -11,6 +11,9 @@ test('the Complete Kit and accessories display planned prices and disable purcha
   assert.ok(bundles.includes('$99.99 CAD'));
   for (const part of ['Genuine R36S Original', 'Hard-shell carrying case', 'Black silicone protective cover', 'tempered glass screen protector (1 piece)'])
     assert.ok(bundles.includes(part), part);
+  for (const width of [480, 960])
+    assert.ok(readFileSync(`public${gamingBundles.kit.console.image}-${width}.webp`).length);
+  assert.match(bundles, /alt="[^"]*tempered glass screen protector"/);
   assert.doesNotMatch(bundles, /3-pack|card reader|Best Value/i);
   for (const price of ['10.00', '7.99'])
     assert.equal(accessories.split('$' + price + ' CAD').length - 1, 2);
