@@ -1,0 +1,56 @@
+name: Live site UAT
+
+# Runs after every production deploy, and three times a day when the scheduled check starts it.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ['uat/**', '.github/workflows/uat.yml']
+
+permissions:
+  contents: read
+  checks: read
+
+concurrency:
+  group: live-uat
+  cancel-in-progress: false
+
+jobs:
+  uat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.22.0'
+      - name: Wait for the Cloudflare deploy
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 40); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" --jq '.check_runs[] | select(.name == "Cloudflare Pages") | .conclusion')
+            if [ "$state" = success ]; then sleep 15; exit 0; fi
+            if [ -n "$state" ] && [ "$state" != null ]; then echo "Deploy ended: $state"; exit 1; fi
+            sleep 10
+          done
+          echo "Deploy did not finish in time"; exit 1
+      - run: npm ci
+        working-directory: uat
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: uat
+      - run: npx playwright test
+        working-directory: uat
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: uat-report
+          path: |
+            uat/results.json
+            uat/playwright-report
+            uat/test-results
+          retention-days: 14

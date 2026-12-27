@@ -1,4 +1,8 @@
 User-agent: *
+# Search engines need these scripts, styles and live prices to see the products.
+Allow: /api/products
+Allow: /shopify-stage/*.js
+Allow: /shopify-stage/*.css
 Disallow: /api/
 Disallow: /admin
 Disallow: /shopify-stage/

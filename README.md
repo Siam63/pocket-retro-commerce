@@ -243,3 +243,10 @@ syncs that stock. Preview deployments use another store and show none of them.
 To add one, list it from CJ to Shopify with the "Pocket Retro Direct" delivery
 profile, publish it to the Pocket Retro Headless channel, then add its product ID.
 Set a price that covers CJ's shipping, because customers get free shipping.
+
+## Live site UAT
+
+`uat/` holds Playwright tests that run against the live site on GitHub Actions ("Live site UAT") after
+every deploy, on demand, and three times a day when the scheduled check starts them. They cover search
+metadata, cart, bundles, latency and checkout up to payment. Add a test there for each main feature you ship.
+Known and fixed bugs are in `uat/BUG-LOG.md`. The tests never enter contact or payment details.
