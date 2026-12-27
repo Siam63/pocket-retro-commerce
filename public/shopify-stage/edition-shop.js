@@ -1,4 +1,5 @@
-import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=free-135-1';
+import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=two-player-1';
+import { twoPlayerCard } from './two-player-bundle.js?v=two-player-1';
 import { hidesRestockSignup, purchaseMessage } from './purchase-state.js?v=1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
 import { showProductPhoto } from '../product-photo.js?v=faster-images-1';
@@ -46,7 +47,7 @@ export function installEditionShop(add) {
       </div>
     </div>
       <p class="pr-ed-disclaimer pr-ed-exterior-reference">${exteriorReferenceDisclaimer}</p>
-      <section id="pr-bundle-collection" aria-labelledby="pr-bundle-collection-title">${renderGamingBundles()}</section>
+      <section id="pr-bundle-collection" aria-labelledby="pr-bundle-collection-title">${renderGamingBundles(twoPlayerCard())}</section>
       <div class="pr-ed-feature pr-dual-explainer" id="pr-ed-dual-feature" hidden>
         <div class="pr-dual-explainer__head"><span>UNDER THE SHELL</span><h3>What does Dual RAM mean?</h3><p>Dual RAM refers to two RAM chips on the circuit board. The example below shows where the chips sit on an R36S board.</p></div>
         <div class="pr-dual-explainer__grid">

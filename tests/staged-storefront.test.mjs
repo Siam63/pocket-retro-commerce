@@ -118,11 +118,11 @@ test("both storefronts present the same three tracked shipping rates in order", 
     const grid = source.match(/<div class="pr-shipping-grid">([\s\S]*?)<\/div>/)[1];
     const cards = [...grid.matchAll(/<span>([^<]+)<\/span><strong>([^<]+)<\/strong><p>([^<]+)<\/p>/g)];
     assert.deepEqual(cards.map(card => card.slice(1)), [
-      ["CANADA STANDARD", "$12 CAD", "Tracked Standard below $150 CAD"],
+      ["CANADA STANDARD", "$12 CAD", "Tracked Standard below $140 CAD"],
       ["CANADA EXPRESS", "$20 CAD", "Tracked Express"],
       ["OUTSIDE CANADA", "Not yet", "Online orders ship within Canada only"],
     ]);
-    assert.match(source, /Canadian standard shipping is free at \$150 CAD/);
+    assert.match(source, /Canadian standard shipping is free at \$140 CAD/);
   }
 });
 

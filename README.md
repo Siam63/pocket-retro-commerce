@@ -210,10 +210,18 @@ Everything below ends at 12:00 AM ET on January 1, 2027. The site and the
 `NEWYEAR10` code switch off by themselves. **The Shopify shipping rates do not.**
 
 - `public/shopify-stage/offer.js` holds the code, percentage and end time.
-- `public/shipping-policy.js` lowers the Canadian free shipping minimum from $150 to $135.
+- `public/shipping-policy.js` lowers the Canadian free shipping minimum from $140 to $135.
 - In Shopify, open the **Pocket Retro Consoles** shipping profile when the offer ends.
-  For both Canadian zones, set free Standard back to $150.00 and up, and the $12 Standard
-  rate back to $0.00 to $149.99.
+  For both Canadian zones, set free Standard to $140.00 and up, and the $12 Standard
+  rate to $0.00 to $139.99. Do not go above $140.00, or the 2-Player Bundle stops shipping free.
+
+## 2-Player Bundle
+
+Two R36S Original consoles for $140 CAD. The storefront adds both consoles as normal
+cart lines, so stock and fulfilment work as usual. The Shopify automatic discount
+"2-Player Bundle" takes $10 off each pair, including pairs added from separate cards. It does not
+combine with discount codes. If the saving changes, update the discount and
+`twoPlayerSavingCents` in `public/shopify-stage/two-player-bundle.js` together.
 
 ## Direct accessories
 

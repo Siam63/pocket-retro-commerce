@@ -1,4 +1,4 @@
-import { canadianFreeShippingCents } from './shipping-policy.js?v=free-135-1';
+import { canadianFreeShippingCents } from './shipping-policy.js?v=two-player-1';
 import { colours, localConsoleImage, localConsoleSources, money } from './catalogue.js?v=hardware-first-1';
 
 export const accessoriesComingSoon = {
@@ -45,15 +45,16 @@ function price(cents) {
   return `<div class="pr-collection-price"><strong>${money(cents)}</strong></div>`;
 }
 
-export function renderGamingBundles() {
+// The live storefront passes in cards that customers can buy.
+export function renderGamingBundles(cards = '') {
   return `
     <div class="pr-collection-heading">
       <span>THE COMPLETE RETRO EXPERIENCE</span>
       <h2 id="pr-bundle-collection-title">Gaming Bundles</h2>
-      <p>Your console and everything to protect it, in one box.</p>
+      <p>${cards ? 'Save when you buy together.' : 'Your console and everything to protect it, in one box.'}</p>
     </div>
     <div class="pr-collection-grid pr-collection-bundles">
-      ${Object.entries(gamingBundles).map(([id, bundle]) => {
+      ${cards}${Object.entries(gamingBundles).map(([id, bundle]) => {
         const image = localConsoleImage('dual', bundle.colour);
         return `<article class="pr-collection-card" data-bundle="${id}">
           <div class="pr-collection-badges"><span>Coming Soon</span>

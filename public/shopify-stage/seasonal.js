@@ -1,4 +1,4 @@
-import { canadianFreeShippingCents, freeShippingCents } from '../shipping-policy.js?v=free-135-1';
+import { canadianFreeShippingCents, freeShippingCents } from '../shipping-policy.js?v=two-player-1';
 import { offer, offerActive, offerChoice, saveOfferChoice } from './offer.js?v=1';
 
 const popupDelay = 7000;
