@@ -215,6 +215,13 @@ Everything below ends at 12:00 AM ET on January 1, 2027. The site and the
   For both Canadian zones, set free Standard to $140.00 and up, and the $12 Standard
   rate to $0.00 to $139.99. Do not go above $140.00, or the 2-Player Bundle stops shipping free.
 
+## Protected Bundle
+
+`gamingBundles.kit` in `public/bundle-collection.js` points to the Shopify product "Protected Bundle":
+a console in any of the 12 colours, hard-shell case, black silicone cover and one tempered glass
+protector. Shopify supplies its price and stock. Bella ships it as one set, so each variant must be
+linked to her listing in DSers. Preview deployments use another store and cannot sell it.
+
 ## 2-Player Bundle
 
 Two R36S Original consoles for $140 CAD. The storefront adds both consoles as normal

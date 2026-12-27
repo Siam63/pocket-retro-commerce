@@ -1,8 +1,8 @@
-import { isComingSoonAccessory } from "../../public/bundle-collection.js";
+import { gamingBundles, isComingSoonAccessory } from "../../public/bundle-collection.js";
 import { checkoutAttribution, metaAttribute, metaRequestConfig } from "../_meta.js";
 import { shopifyStorefrontEnabled } from "../_commerce-mode.js";
 import { fail, json } from "../_lib.js";
-import { colours, editions, consoleImage, imageURL } from "../../public/catalogue.js";
+import { colours, editions, consoleImage, imageURL, localConsoleImage } from "../../public/catalogue.js";
 import { offer, offerActive } from "../../public/shopify-stage/offer.js";
 import { cadCents, catalogue, CommerceError, parseProductMappings, shopifyConfig, storefront, variantIdPattern } from "../_shopify.js";
 
@@ -79,6 +79,10 @@ function cartId(request) {
 }
 
 function cartLinePhoto(variant) {
+  if (variant.product.id === gamingBundles.kit.productId) {
+    const colour = editions.dual.colours.find(key => colours[key][0] === variant.title);
+    return { kit: true, image: localConsoleImage('dual', colour) };
+  }
   const edition = ['R36S Dual RAM Edition', 'R36S Original'].includes(variant.product.title) ? 'dual' : null;
   if (!edition) return { image: imageURL(variant.image?.url) };
   const colour = editions[edition].colours.find(key => colours[key][0] === variant.title);

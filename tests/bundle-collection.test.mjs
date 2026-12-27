@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { gamingBundles, renderAccessoryCards, renderGamingBundles } from '../public/bundle-collection.js';
 import { canadianFreeShippingCents } from '../public/shipping-policy.js';
 
-test('the Complete Kit and accessories display planned prices and disable purchases', () => {
+test('the Protected Bundle and accessories display planned prices and disable purchases', () => {
   const bundles = renderGamingBundles();
   const accessories = renderAccessoryCards();
   assert.deepEqual(Object.keys(gamingBundles), ['kit']);
