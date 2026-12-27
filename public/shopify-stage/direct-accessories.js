@@ -1,4 +1,4 @@
-import { imageURL, money } from '../catalogue.js?v=hardware-first-1';
+import { imageURL, money } from '../catalogue.js?v=free-shipping-1';
 import { directAccessories, directDelivery } from '../direct-accessories.js?v=1';
 
 const chosen = new Map();

@@ -1,5 +1,5 @@
-import { canadianFreeShippingCents } from './shipping-policy.js?v=two-player-1';
-import { colours, money } from './catalogue.js?v=hardware-first-1';
+import { freeShippingLabel } from './shipping-policy.js?v=free-shipping-1';
+import { colours, money } from './catalogue.js?v=free-shipping-1';
 
 export const accessoriesComingSoon = {
   'silicone-case': {
@@ -35,7 +35,7 @@ export const gamingBundles = {
   kit: {
     // The live store sells this product, with one variant per console colour.
     productId: 'gid://shopify/Product/16116396425461',
-    name: 'Protected Bundle', priceCents: 9999, blurb: 'Essential protection bundle for your R36S device.',
+    name: 'Protected Bundle', priceCents: 10999, blurb: 'Essential protection bundle for your R36S device.',
     colour: 'blue',
     components: ['Hard-shell carrying case', 'Black silicone protective cover', '3.5-inch tempered glass screen protector (1 piece)'],
     photos: [accessoriesComingSoon['hard-shell-case-only'], accessoriesComingSoon['silicone-case']],
@@ -81,7 +81,7 @@ export function renderGamingBundles(cards = '', actions = '') {
           <ul><li>Genuine R36S Original with Dual RAM, in your choice of colour</li>
             ${bundle.components.map(component => `<li>${component}</li>`).join('')}
           </ul>
-          ${bundle.priceCents >= canadianFreeShippingCents ? '<p class="pr-collection-offer">Eligible for free Canadian standard shipping</p>' : ''}
+          <p class="pr-collection-offer">${freeShippingLabel}</p>
           ${actions || comingSoon}
         </article>`;
       }).join('')}

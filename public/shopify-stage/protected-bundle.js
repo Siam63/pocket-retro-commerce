@@ -1,5 +1,5 @@
-import { colours, editions, money } from '../catalogue.js?v=hardware-first-1';
-import { gamingBundles, protectedConsolePhoto } from '../bundle-collection.js?v=glass-colours-1';
+import { colours, editions, money } from '../catalogue.js?v=free-shipping-1';
+import { gamingBundles, protectedConsolePhoto } from '../bundle-collection.js?v=free-shipping-1';
 
 const bundle = gamingBundles.kit;
 let chosen = bundle.colour;

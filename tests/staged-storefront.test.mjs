@@ -44,7 +44,7 @@ test("Shopify URLs cannot activate shopping when the independent storefront swit
 });
 
 test("all 12 variants map to exact-colour images and correctly labelled exterior references", () => {
-  assert.deepEqual(Object.values(editions).map(edition => [edition.price, edition.colours.length]), [[7500,12]]);
+  assert.deepEqual(Object.values(editions).map(edition => [edition.price, edition.colours.length]), [[8499,12]]);
 
   const shared = ["r36s-transparent-black.png", "r36s-solid-white.png", "r36s-transparent-purple.png"];
   const dual = [...shared, "r36s-transparent-blue.png", "r36s-transparent-green.png",
@@ -118,11 +118,11 @@ test("both storefronts present the same three tracked shipping rates in order", 
     const grid = source.match(/<div class="pr-shipping-grid">([\s\S]*?)<\/div>/)[1];
     const cards = [...grid.matchAll(/<span>([^<]+)<\/span><strong>([^<]+)<\/strong><p>([^<]+)<\/p>/g)];
     assert.deepEqual(cards.map(card => card.slice(1)), [
-      ["CANADA STANDARD", "$12 CAD", "Tracked Standard below $140 CAD"],
+      ["CANADA STANDARD", "FREE", "Free Shipping to Canada, no minimum"],
       ["CANADA EXPRESS", "$20 CAD", "Tracked Express"],
       ["OUTSIDE CANADA", "Not yet", "Online orders ship within Canada only"],
     ]);
-    assert.match(source, /Canadian standard shipping is free at \$140 CAD/);
+    assert.match(source, /Standard shipping is free on every Canadian order/);
   }
 });
 

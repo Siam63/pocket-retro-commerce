@@ -1,18 +1,18 @@
-import { freeShippingCents } from '../shipping-policy.js?v=two-player-1';
+import { freeShippingLabel } from '../shipping-policy.js?v=free-shipping-1';
 import { trackMeta } from "../meta-tracking.js?v=bundles-1";
-import { shopifyImageSources, showProductPhoto } from '../product-photo.js?v=faster-images-1';
-import { editions, imageURL, money } from '../catalogue.js?v=hardware-first-1';
-import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=glass-colours-1';
-import { renderDirectAccessories } from './direct-accessories.js?v=1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=glass-colours-1';
-import { installProtectedBundle, renderProtectedBundle } from './protected-bundle.js?v=glass-colours-1';
-import { installTwoPlayerBundle, renderTwoPlayerBundle } from './two-player-bundle.js?v=two-player-1';
+import { shopifyImageSources, showProductPhoto } from '../product-photo.js?v=free-shipping-1';
+import { editions, imageURL, money } from '../catalogue.js?v=free-shipping-1';
+import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=free-shipping-1';
+import { renderDirectAccessories } from './direct-accessories.js?v=free-shipping-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=free-shipping-1';
+import { installProtectedBundle, renderProtectedBundle } from './protected-bundle.js?v=free-shipping-1';
+import { installTwoPlayerBundle, renderTwoPlayerBundle } from './two-player-bundle.js?v=free-shipping-1';
 import { createCartRefresh } from './cart-refresh.js?v=1';
 import { catalogueAfterFailure } from './purchase-state.js?v=1';
-import { installGallery, renderGallery } from './showcase-gallery.js?v=faster-images-1';
-import { installPages } from './pages.js?v=faster-images-1';
+import { installGallery, renderGallery } from './showcase-gallery.js?v=free-shipping-1';
+import { installPages } from './pages.js?v=free-shipping-1';
 import { offer, offerClaimed, saveOfferChoice } from './offer.js?v=1';
-import { installOffer, installSnow, showFreeShippingMinimum } from './seasonal.js?v=two-player-1';
+import { installOffer, installSnow } from './seasonal.js?v=free-shipping-1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 function element(tag, className, text) {
@@ -301,20 +301,9 @@ function renderCart() {
       row('Estimated total', cart.total, 'pr-total-line');
       const hasConsole = cart.lines.some(line => line.edition || line.kit);
       if (hasConsole) totals.append(element('p', 'pr-cart-emulators', 'Games not included. Emulators included, so you can add games you have the right to use.'));
-      totals.append(element('p', 'muted', 'We ship within Canada only. Final shipping is calculated at checkout.'));
-      if (!hasConsole) totals.append(element('p', 'muted pr-cart-shipping-message', 'Accessories ship free in Canada. Allow 1 to 3 weeks.'));
-      if (hasConsole && cart.country === 'CA' && cart.currency === 'CAD' && Number.isFinite(cart.subtotal)) {
-        // Shopify's shipping rates use the discounted amount.
-        const qualifying = Math.min(cart.subtotal, cart.total ?? cart.subtotal);
-        const remaining = Math.max(0, freeShippingCents() - qualifying);
-        const progress = element('progress', 'pr-cart-shipping-progress');
-        progress.max = freeShippingCents();
-        progress.value = qualifying;
-        progress.setAttribute('aria-label', 'Canadian free standard shipping subtotal target');
-        const detail = remaining ? money(remaining) + ' to the Canadian free standard shipping subtotal target.'
-          : 'Canadian free standard shipping subtotal target reached.';
-        totals.append(element('p', 'muted pr-cart-shipping-message', detail), progress);
-      }
+      totals.append(element('p', 'muted', 'We ship within Canada only. Express shipping is available at checkout.'));
+      totals.append(element('p', 'muted pr-cart-shipping-message',
+        freeShippingLabel + '.' + (hasConsole ? '' : ' Allow 1 to 3 weeks.')));
     }
     const form = $('.pr-cart-discount', summary);
     form.hidden = !cart?.lines.length;
@@ -450,9 +439,8 @@ async function claimOffer() {
 
 function init() {
   installSnow();
-  showFreeShippingMinimum();
   installEditionShop(addToCart);
-  installTwoPlayerBundle(addPairToCart, freeShippingCents);
+  installTwoPlayerBundle(addPairToCart);
   installProtectedBundle(addToCart);
   installGallery();
   installDrawer();

@@ -1,6 +1,6 @@
 import { createFounderProfile } from "../founder-profile.js?v=hardware-first-1";
 import { installNavigation } from '../storefront-navigation.js?v=nav-2';
-import { createContactPage } from "../contact-form.js?v=hardware-first-1";
+import { createContactPage } from "../contact-form.js?v=free-shipping-1";
 
 const routes={ '/consoles':['shop','why-genuine','device-specs','pr-edition-shop'], '/gaming-bundles':['shop'], '/accessories':['pr-accessories'], '/gallery':['pr-gallery'], '/checkout':['checkout'], '/reviews':['reviews'], '/faq':['faq-page'], '/shipping-returns':['shipping'], '/contact':['contact-page'], '/about':['about-page']};
 const anchors={'#pr-accessory-collection':'/accessories','#pr-accessory-collection-title':'/accessories','#accessories':'/accessories','#shop':'/consoles','#colours':'/consoles','#pr-edition-shop':'/consoles','#pr-gallery':'/gallery','#pr-bundle-offer':'/consoles','#checkout':'/checkout','#reviews':'/reviews','#shipping':'/shipping-returns','#referrals':'/shipping-returns'};

@@ -1,9 +1,10 @@
-import { colours, editions, money } from '../catalogue.js?v=hardware-first-1';
-import { showProductPhoto } from '../product-photo.js?v=faster-images-1';
+import { colours, editions, money } from '../catalogue.js?v=free-shipping-1';
+import { freeShippingLabel } from '../shipping-policy.js?v=free-shipping-1';
+import { showProductPhoto } from '../product-photo.js?v=free-shipping-1';
 
 // Shopify applies the saving through the automatic discount "2-Player Bundle".
 // Change the amount there and here together.
-export const twoPlayerSavingCents = 1000;
+export const twoPlayerSavingCents = 2998;
 const players = [1, 2];
 const chosen = { 1: 'black', 2: 'purple' };
 
@@ -24,7 +25,7 @@ export function twoPlayerCard() {
     <div class="pr-two-options">${players.map(n => `<label>Player ${n} colour
       <select data-two-colour="${n}">${editions.dual.colours.map(key => `<option value="${key}">${colours[key][0]}</option>`).join('')}</select>
     </label>`).join('')}</div>
-    <p data-two-shipping hidden>Ships free with Canadian standard shipping</p>
+    <p class="pr-collection-offer">${freeShippingLabel}</p>
     <p>The bundle price shows in your cart. It cannot be combined with a discount code, so you get whichever saves more.</p>
     <p class="pr-two-message" role="status"></p>
     <div class="pr-two-actions"><button class="primary" type="button" data-two-add>Add to Cart</button>
@@ -34,10 +35,8 @@ export function twoPlayerCard() {
 
 let submitting = false;
 let catalogue = { products: [], status: 'loading' };
-let freeShipping = () => Infinity;
 
-export function installTwoPlayerBundle(add, freeShippingCents) {
-  freeShipping = freeShippingCents;
+export function installTwoPlayerBundle(add) {
   const card = document.querySelector('[data-bundle="two-player"]');
   for (const n of players) {
     const select = card.querySelector(`[data-two-colour="${n}"]`);
@@ -89,8 +88,7 @@ export function renderTwoPlayerBundle(data) {
   const price = twoPlayerPrice(...pair.map(product => product || { price_cents: editions.dual.price }));
   card.querySelector('[data-two-price]').textContent = money(price.bundle);
   card.querySelector('[data-two-separate]').textContent = money(price.separate);
-  card.querySelector('[data-two-saving]').textContent = 'Save $' + twoPlayerSavingCents / 100;
-  card.querySelector('[data-two-shipping]').hidden = price.bundle < freeShipping();
+  card.querySelector('[data-two-saving]').textContent = 'Save $' + (twoPlayerSavingCents / 100).toFixed(2);
   const available = pair.every(product => product?.available);
   const ready = available && catalogue.cartEnabled && !submitting;
   card.querySelector('[data-two-add]').disabled = !ready;

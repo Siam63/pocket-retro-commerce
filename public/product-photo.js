@@ -1,4 +1,4 @@
-import { colours, editions, imageURL, isConsolePhotoPending, isIllustrativeConsoleImage, localConsoleImage, localConsoleSources, prefersLocalConsoleImage } from './catalogue.js?v=hardware-first-1';
+import { colours, editions, imageURL, isConsolePhotoPending, isIllustrativeConsoleImage, localConsoleImage, localConsoleSources, prefersLocalConsoleImage } from './catalogue.js?v=free-shipping-1';
 
 // Shopify's CDN resizes on request, so never download its full-size originals.
 export function shopifyImageSources(url) {
