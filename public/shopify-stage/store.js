@@ -86,6 +86,18 @@ function renderProducts() {
   appendAccessoryCards(grid);
 }
 
+// Search listings show these beside the price. Keep them in step with the shipping and return policies.
+const freeCanadianShipping = {
+  "@type": "OfferShippingDetails",
+  shippingRate: { "@type": "MonetaryAmount", value: "0.00", currency: "CAD" },
+  shippingDestination: { "@type": "DefinedRegion", addressCountry: "CA" },
+};
+const consoleReturns = {
+  "@type": "MerchantReturnPolicy", applicableCountry: "CA",
+  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14,
+  returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+};
+
 function renderProductMetadata() {
   $('#pr-original-schema')?.remove();
   if (!['/', '/consoles'].includes(location.pathname.replace(/\/$/, '') || '/')) return;
@@ -107,6 +119,8 @@ function renderProductMetadata() {
         price: (item.price_cents / 100).toFixed(2),
         priceCurrency: "CAD",
         availability: "https://schema.org/" + (item.available ? "InStock" : "OutOfStock"),
+        shippingDetails: freeCanadianShipping,
+        hasMerchantReturnPolicy: consoleReturns,
       })),
     }),
   });

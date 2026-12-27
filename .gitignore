@@ -6,3 +6,6 @@ node_modules/
 .dev.vars
 .dev.vars.*
 .DS_Store
+uat/results.json
+uat/playwright-report/
+uat/test-results/
