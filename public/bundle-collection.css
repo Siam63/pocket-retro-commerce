@@ -37,3 +37,13 @@ html[data-pr-bundle-route] #shop > :not(#pr-edition-shop) { display: none; }
 @media (max-width: 950px) { .pr-collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .pr-collection-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .pr-collection-card { transition: none; } }
+.pr-collection-grid.pr-collection-bundles:has([data-bundle="two-player"]) { grid-template-columns: repeat(2, minmax(0, 560px)); }
+.pr-collection-card[data-bundle="two-player"] { border-color: #82c8f8; background: #15263d; }
+.pr-two-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pr-two-options label { display: grid; gap: 5px; color: #c5d9ef; font-size: .8rem; font-weight: 700; }
+.pr-two-options select { width: 100%; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid #5b7da3; border-radius: 10px; background: #0d1a2c; color: #ebf5ff; font: inherit; font-size: 1rem; }
+.pr-two-options select:focus-visible { outline: 2px solid #b5dcff; outline-offset: 2px; }
+.pr-two-actions { display: flex; gap: 10px; margin-top: auto; }
+.pr-two-actions button { flex: 1; min-height: 46px; }
+.pr-two-message:empty { display: none; }
+@media (max-width: 760px) { .pr-collection-grid.pr-collection-bundles:has([data-bundle="two-player"]) { grid-template-columns: 1fr; } }

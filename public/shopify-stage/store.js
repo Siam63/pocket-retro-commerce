@@ -1,16 +1,17 @@
-import { freeShippingCents } from '../shipping-policy.js?v=free-135-1';
+import { freeShippingCents } from '../shipping-policy.js?v=two-player-1';
 import { trackMeta } from "../meta-tracking.js?v=bundles-1";
 import { shopifyImageSources, showProductPhoto } from '../product-photo.js?v=faster-images-1';
 import { editions, imageURL, money } from '../catalogue.js?v=hardware-first-1';
-import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=faster-images-1';
+import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=two-player-1';
 import { renderDirectAccessories } from './direct-accessories.js?v=1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=faster-images-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=two-player-1';
+import { installTwoPlayerBundle, renderTwoPlayerBundle } from './two-player-bundle.js?v=two-player-1';
 import { createCartRefresh } from './cart-refresh.js?v=1';
 import { catalogueAfterFailure } from './purchase-state.js?v=1';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=faster-images-1';
 import { installPages } from './pages.js?v=faster-images-1';
 import { offer, offerClaimed, saveOfferChoice } from './offer.js?v=1';
-import { installOffer, installSnow, showFreeShippingMinimum } from './seasonal.js?v=cursor-1';
+import { installOffer, installSnow, showFreeShippingMinimum } from './seasonal.js?v=two-player-1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 function element(tag, className, text) {
@@ -122,6 +123,7 @@ async function refreshCatalogue() {
   } finally {
     loadingCatalogue = false;
     renderEditionShop(catalogue);
+    renderTwoPlayerBundle(catalogue);
     renderProducts();
     renderDirectAccessories(catalogue, addToCart);
     renderGallery(catalogue.products);
@@ -266,6 +268,8 @@ function renderLines(container) {
       showProductPhoto(photo, { ...line, sizes: '90px' });
       row.append(photo);
     }
+    for (const saving of line.savings || [])
+      body.append(element('span', 'pr-cart-saving', saving.title + ': −' + money(saving.amount)));
     if (!line.available) body.append(element('span', 'stock sold', 'Currently unavailable'));
     body.append(lineControls(line));
     row.append(body);
@@ -375,7 +379,7 @@ async function requestCart(body, buyNow = false) {
         .reduce((total, line) => total + line.quantity, 0);
       const item = cart.lines.find(line => line.variantId === body.variantId);
       if (item && quantityFor(cart.lines) > quantityFor(previous?.lines ?? [])) {
-        showCartToast('Added to cart', item.name, true);
+        showCartToast('Added to cart', body.pairId ? '2-Player Bundle' : item.name, true);
       }
     }
     if (data.checkoutUrl) {
@@ -415,11 +419,16 @@ function refreshCart() {
   return cartRefresh.refresh();
 }
 
-async function addToCart(product, bundle, buyNow = false) {
+function addPairToCart(first, second, buyNow) {
+  if (!second?.available) return 'This selection is currently unavailable.';
+  return addToCart(first, undefined, buyNow, second);
+}
+
+async function addToCart(product, bundle, buyNow = false, pair) {
   if (!product?.available || !catalogue.cartEnabled || (buyNow && !catalogue.purchasingEnabled)) return 'This selection is currently unavailable.';
   await cartRefresh.settled();
   if (busy) return 'Please wait for the current cart update.';
-  const error = await requestCart({ action: 'add', variantId: product.id, bundleId: bundle?.id,
+  const error = await requestCart({ action: 'add', variantId: product.id, bundleId: bundle?.id, pairId: pair?.id,
     ...(offerClaimed() ? { offer: true } : {}) }, buyNow);
   if (error) showCartToast('Cart update', error);
   return error;
@@ -441,6 +450,7 @@ function init() {
   installSnow();
   showFreeShippingMinimum();
   installEditionShop(addToCart);
+  installTwoPlayerBundle(addPairToCart, freeShippingCents);
   installGallery();
   installDrawer();
   installPages();

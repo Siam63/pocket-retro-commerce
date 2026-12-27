@@ -1,7 +1,7 @@
 import { offerActive } from './shopify-stage/offer.js?v=1';
 
-// Published shipping thresholds. Shopify determines final rates for Shopify carts.
-export const canadianFreeShippingCents = 15000;
+// Published shipping thresholds. The 2-Player Bundle costs $140, so it must qualify. Shopify determines final rates for Shopify carts.
+export const canadianFreeShippingCents = 14000;
 
 // During the 10% offer the minimum drops too, so two consoles still ship free.
 // Shopify's console rates must use the same minimum. See the revert note in README.md.

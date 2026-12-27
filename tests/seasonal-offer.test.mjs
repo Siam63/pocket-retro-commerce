@@ -20,9 +20,9 @@ test("a claim survives blocked storage for the visit and can be withdrawn", t =>
   saveOfferChoice("dismissed");
 });
 
-test("free shipping needs $135 during the offer and $150 afterwards", () => {
+test("free shipping needs $135 during the offer and $140 afterwards", () => {
   assert.equal(freeShippingCents(offer.endsAt - 1), 2 * 7500 * (100 - offer.percent) / 100);
-  assert.equal(freeShippingCents(offer.endsAt), 15000);
+  assert.equal(freeShippingCents(offer.endsAt), 14000);
 });
 
 test("snow stays behind content, ignores clicks and respects reduced motion", () => {

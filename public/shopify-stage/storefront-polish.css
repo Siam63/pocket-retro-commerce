@@ -182,3 +182,4 @@ body { min-height: 100vh; }
 #pr-checkout-summary.pr-cart-empty:has(> .pr-shopify-message:empty) { display: none; }
 #checkout:has(> .pr-cart-empty > .pr-shopify-message:empty) { grid-template-columns: minmax(0, 1fr); }
 footer [data-meta-preferences] { padding: 0; border: 0; background: none; color: #b4d7ff; font: inherit; text-decoration: underline; cursor: pointer; }
+.pr-cart-saving { display: block; margin-top: 3px; color: #9ff0c2; font-size: 13px; font-weight: 700; }

@@ -1,5 +1,5 @@
 import { editions, legacyConsoleVariant, supportsConsoleColour } from './catalogue.js?v=hardware-first-1';
-import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.js?v=faster-images-1';
+import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.js?v=two-player-1';
 
 /* Keep each supported edition and colour distinct when displaying legacy products. */
 (() => {
@@ -68,7 +68,7 @@ import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } fro
   function installBanner(){
     if(document.getElementById('pr-holiday-banner'))return;
     const banner=document.createElement('div');banner.id='pr-holiday-banner';
-    banner.innerHTML='<a href="#shipping" class="pr-highlight-free-ship">CANADIAN FREE-SHIPPING THRESHOLD: $150 CAD</a>';
+    banner.innerHTML='<a href="#shipping" class="pr-highlight-free-ship">CANADIAN FREE-SHIPPING THRESHOLD: $140 CAD</a>';
     const announcements=document.getElementById('pr-announcements');
     if(announcements)announcements.after(banner);else document.querySelector('header')?.before(banner);
   }

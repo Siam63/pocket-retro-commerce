@@ -54,8 +54,8 @@ test("No Box and a verified voucher adjust the subtotal without changing paid Ca
   }
 });
 
-test("free tracked shipping starts at exactly $150 after the voucher", async () => {
-  for (const [beforeVoucher, shipping] of [[15499, 1200], [15500, 0], [15501, 0]]) {
+test("free tracked shipping starts at exactly $140 after the voucher", async () => {
+  for (const [beforeVoucher, shipping] of [[14499, 1200], [14500, 0], [14501, 0]]) {
     const { quote } = await estimate({ noBox: false, prices: [5000, beforeVoucher - 5000], voucherCode: validCode });
     assert.equal(quote.subtotal_cents, beforeVoucher - 500);
     assert.equal(quote.shipping_cents, shipping);

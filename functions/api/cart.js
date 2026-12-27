@@ -25,6 +25,10 @@ const fields = `
         id
         quantity
         cost { totalAmount { amount currencyCode } }
+        discountAllocations {
+          discountedAmount { amount currencyCode }
+          ... on CartAutomaticDiscountAllocation { title }
+        }
         merchandise {
           ... on ProductVariant {
             id title availableForSale image { url altText }
@@ -99,6 +103,14 @@ async function loadCart(config, request, query, id) {
   return withoutEmptyLines(cart);
 }
 
+// Name automatic savings, such as the 2-Player Bundle, on the lines they reduce.
+function automaticSavings(line) {
+  return (line.discountAllocations || []).flatMap(({ title, discountedAmount }) => {
+    const amount = cadCents(discountedAmount);
+    return title && amount ? [{ title, amount }] : [];
+  });
+}
+
 function snapshot(cart, config) {
   if (!cart) return null;
   if (cart.lines.pageInfo.hasNextPage)
@@ -124,6 +136,7 @@ function snapshot(cart, config) {
         name: [retired ? 'Discontinued console' : photo.edition ? editions.dual.name : variant.product.title, variant.title === "Default Title" ? "" : variant.title].filter(Boolean).join(" · "),
         ...photo,
         total: cadCents(line.cost.totalAmount),
+        savings: automaticSavings(line),
       };
     }),
   };
@@ -210,10 +223,11 @@ export async function onRequestPost({ request, env }) {
     if (!config?.cartEnabled) return fail("The shopping cart is currently unavailable.", 503);
 
     const body = await request.json().catch(() => null);
-    const { action, variantId, bundleId, lineId, quantity, expectedQuantity, code } = body || {};
+    const { action, variantId, bundleId, pairId, lineId, quantity, expectedQuantity, code } = body || {};
     if (!["add", "update", "remove", "discount", "checkout"].includes(action) ||
         (action === "add" && (typeof variantId !== "string" || !variantIdPattern.test(variantId))) ||
         (bundleId !== undefined && (action !== "add" || typeof bundleId !== "string" || !variantIdPattern.test(bundleId))) ||
+        (pairId !== undefined && (action !== "add" || bundleId !== undefined || typeof pairId !== "string" || !variantIdPattern.test(pairId))) ||
         (["update", "remove"].includes(action) && (typeof lineId !== "string" || lineId.length > 500 || !Number.isInteger(expectedQuantity) || expectedQuantity < 1)) ||
         (action === "update" && (!Number.isInteger(quantity) || quantity < 1 || quantity > 99)) ||
         (action === "discount" && (typeof code !== "string" || code.trim().length > 64)))
@@ -268,10 +282,17 @@ export async function onRequestPost({ request, env }) {
           return reply(config, cart, { error: "The case and screen protector set is currently unavailable.", status: 409 });
         lines.push({ merchandiseId: bundleId, quantity: 1 });
       }
+      if (pairId) {
+        const second = products.find(item => item.id === pairId && item.available);
+        if (!product.edition || !second?.edition)
+          return reply(config, cart, { error: "One of these colours is currently unavailable. Choose another.", status: 409 });
+        if (pairId === variantId) lines[0].quantity = 2;
+        else lines.push({ merchandiseId: pairId, quantity: 1 });
+      }
       const existing = cart?.lines.nodes || [];
       const quantityFor = item => existing.filter(line => line.merchandise.id === item.merchandiseId)
         .reduce((total, line) => total + line.quantity, 0);
-      if (lines.some(item => quantityFor(item) >= 99) ||
+      if (lines.some(item => quantityFor(item) + item.quantity > 99) ||
           existing.length + lines.filter(item => quantityFor(item) === 0).length > limit)
         return reply(config, cart, { error: "This selection would exceed the cart limit.", status: 409 });
       operation = cart ? "cartLinesAdd" : "cartCreate";
@@ -301,11 +322,13 @@ export async function onRequestPost({ request, env }) {
         setCookie: Boolean(result.cart && (!cart || result.cart.id !== cart.id)),
       });
     result = { ...result, cart: withoutEmptyLines(result.cart) };
+    const pairBroken = pairId && [variantId, pairId].some(id => !result.cart.lines.nodes.some(line => line.merchandise.id === id));
     const soldOut = action === "add" && !result.cart.lines.nodes.some(line => line.merchandise.id === variantId);
     // The cart already says when a code does not apply, and an empty cart has nothing to review.
     const warnings = (result.warnings || []).filter(({ code }) =>
       action === "add" || (result.cart.lines.nodes.length && !code.startsWith("DISCOUNT_")));
-    const notice = !warnings.length ? undefined
+    const notice = pairBroken ? "One of these colours just sold out, so your bundle is incomplete. Review your cart."
+      : !warnings.length ? undefined
       : soldOut ? "This item just sold out, so it was not added to your cart."
       : "Shopify adjusted your cart. Review your items and quantities.";
     const setCookie = !cart || result.cart.id !== cart.id;
