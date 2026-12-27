@@ -1,6 +1,6 @@
 import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=free-shipping-1';
 import { protectedBundleActions } from './protected-bundle.js?v=free-shipping-1';
-import { twoPlayerCard } from './two-player-bundle.js?v=free-shipping-1';
+import { twoPlayerCard } from './two-player-bundle.js?v=two-player-149';
 import { hidesRestockSignup, purchaseMessage } from './purchase-state.js?v=1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
 import { showProductPhoto } from '../product-photo.js?v=free-shipping-1';

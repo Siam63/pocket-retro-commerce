@@ -360,7 +360,7 @@ export const groups = [
         "id": "bundles",
         "category": "accessories",
         "question": "Do you offer accessory bundle deals?",
-        "answer": "Yes. The 2-Player Bundle is two R36S Original consoles in any two colours for $140 CAD, a saving of $29.98. It cannot be combined with a discount code. The Protected Bundle is $109.99 CAD. It includes an R36S Original in your choice of colour, a hard-shell carrying case, a black silicone cover and one tempered glass screen protector.",
+        "answer": "Yes. The 2-Player Bundle is two R36S Original consoles in any two colours for $149.99 CAD, a saving of $19.99. It cannot be combined with a discount code. The Protected Bundle is $109.99 CAD. It includes an R36S Original in your choice of colour, a hard-shell carrying case, a black silicone cover and one tempered glass screen protector.",
         "href": "/gaming-bundles",
         "linkText": "See the bundles",
         "aliases": [],
