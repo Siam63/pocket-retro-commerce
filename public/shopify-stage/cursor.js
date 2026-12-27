@@ -211,7 +211,7 @@ function installCards() {
     lit = null;
   };
   addEventListener('pointermove', event => {
-    const card = event.target.closest?.('#products .product, .pr-direct-card, .pr-highlight');
+    const card = event.target.closest?.('#products .product, .pr-direct-card, .pr-highlight, .pr-dual-explainer__grid figure');
     if (card !== lit) clear();
     if (!card) return;
     lit = card;
