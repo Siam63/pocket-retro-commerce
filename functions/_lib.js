@@ -1,4 +1,4 @@
-import { canadianFreeShippingCents, canadianStandardCents, usStandardCents } from '../public/shipping-policy.js';
+import { usStandardCents } from '../public/shipping-policy.js';
 export const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -49,7 +49,7 @@ export async function cleanExpired(db) {
   }
 }
 export function shipping(country, env, discountedSubtotal = 0) {
-  if (country === "CA") return discountedSubtotal >= canadianFreeShippingCents ? 0 : canadianStandardCents;
+  if (country === "CA") return 0;
   if (country === "US") return usStandardCents;
   return discountedSubtotal >= 10000 ? 0 : 2200;
 }

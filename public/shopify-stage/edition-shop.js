@@ -1,10 +1,10 @@
-import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=glass-colours-1';
-import { protectedBundleActions } from './protected-bundle.js?v=glass-colours-1';
-import { twoPlayerCard } from './two-player-bundle.js?v=two-player-1';
+import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=free-shipping-1';
+import { protectedBundleActions } from './protected-bundle.js?v=free-shipping-1';
+import { twoPlayerCard } from './two-player-bundle.js?v=free-shipping-1';
 import { hidesRestockSignup, purchaseMessage } from './purchase-state.js?v=1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
-import { showProductPhoto } from '../product-photo.js?v=faster-images-1';
-import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, originalSubtitle, money } from '../catalogue.js?v=hardware-first-1';
+import { showProductPhoto } from '../product-photo.js?v=free-shipping-1';
+import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, originalSubtitle, money } from '../catalogue.js?v=free-shipping-1';
 
 const $ = selector => document.querySelector(selector);
 let current = 'dual';
@@ -41,7 +41,7 @@ export function installEditionShop(add) {
         <label class="pr-ed-bundle" hidden><input id="pr-ed-bundle" type="checkbox">
           <span><b>Add carrying case + 2 screen protectors</b><small id="pr-ed-bundle-price"></small></span>
         </label>
-        <div class="pr-ed-buy"><strong id="pr-ed-price">—</strong><button class="primary" id="pr-ed-add" type="button" disabled>Add to Cart</button>
+        <div class="pr-ed-buy"><strong id="pr-ed-price">—</strong><span class="pr-ed-shipping">Free Shipping to Canada</span><button class="primary" id="pr-ed-add" type="button" disabled>Add to Cart</button>
         <button class="primary" id="pr-ed-now" type="button" hidden disabled>Buy Now</button></div>
         <p class="pr-ed-disclaimer">Games not included. Emulators included, so you can add games you have the right to use.</p>
         ${restockNotify}<p id="pr-ed-message" role="status"></p>

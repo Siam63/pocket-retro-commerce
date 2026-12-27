@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { freeShippingCents } from "../public/shipping-policy.js";
 import { offer, offerActive, offerClaimed, saveOfferChoice } from "../public/shopify-stage/offer.js";
 
 test("the offer ends at midnight in Toronto as December 31 closes", () => {
@@ -18,11 +17,6 @@ test("a claim survives blocked storage for the visit and can be withdrawn", t =>
   t.mock.timers.setTime(offer.endsAt);
   assert.equal(offerClaimed(), false);
   saveOfferChoice("dismissed");
-});
-
-test("free shipping needs $135 during the offer and $140 afterwards", () => {
-  assert.equal(freeShippingCents(offer.endsAt - 1), 2 * 7500 * (100 - offer.percent) / 100);
-  assert.equal(freeShippingCents(offer.endsAt), 14000);
 });
 
 test("snow stays behind content, ignores clicks and respects reduced motion", () => {

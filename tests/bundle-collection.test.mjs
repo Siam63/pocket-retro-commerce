@@ -2,21 +2,19 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gamingBundles, renderAccessoryCards, renderGamingBundles } from '../public/bundle-collection.js';
-import { canadianFreeShippingCents } from '../public/shipping-policy.js';
 
 test('the Protected Bundle and accessories display planned prices and disable purchases', () => {
   const bundles = renderGamingBundles();
   const accessories = renderAccessoryCards();
   assert.deepEqual(Object.keys(gamingBundles), ['kit']);
-  assert.ok(bundles.includes('$99.99 CAD'));
+  assert.ok(bundles.includes('$109.99 CAD'));
   for (const part of ['Genuine R36S Original', 'Hard-shell carrying case', 'Black silicone protective cover', 'tempered glass screen protector (1 piece)'])
     assert.ok(bundles.includes(part), part);
   assert.match(bundles, /alt="[^"]*tempered glass screen protector"/);
   assert.doesNotMatch(bundles, /3-pack|card reader|Best Value/i);
   for (const price of ['10.00', '7.99'])
     assert.equal(accessories.split('$' + price + ' CAD').length - 1, 2);
-  const qualifying = Object.values(gamingBundles).filter(bundle => bundle.priceCents >= canadianFreeShippingCents);
-  assert.equal((bundles.match(/Eligible for free Canadian standard shipping/g) || []).length, qualifying.length);
+  assert.equal((bundles.match(/Free Shipping to Canada/g) || []).length, 1);
   assert.equal((bundles.match(/type="button" disabled>Coming Soon/g) || []).length, 1);
   assert.equal((accessories.match(/type="button" disabled>Coming Soon/g) || []).length, 4);
   assert.doesNotMatch(accessories, /Photo coming soon/);

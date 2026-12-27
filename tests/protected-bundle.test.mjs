@@ -15,7 +15,7 @@ const env = {
   SHOPIFY_PRODUCT_IDS: JSON.stringify({ dual }), SHOPIFY_STOREFRONT_ENABLED: "true",
   SHOPIFY_CART_ENABLED: "true", SHOPIFY_PURCHASING_ENABLED: "true", CF_PAGES_BRANCH: "main",
 };
-const cad = { amount: "99.99", currencyCode: "CAD" };
+const cad = { amount: "109.99", currencyCode: "CAD" };
 const variants = editions.dual.colours.map((key, i) => ({
   id: "gid://shopify/ProductVariant/" + (i + 1), title: colours[key][0], availableForSale: key !== "pink", price: cad,
   selectedOptions: [{ name: "Colour", value: colours[key][0] }], product: { id: kitId, title: "Protected Bundle" },
@@ -37,7 +37,7 @@ function mock(t) {
 test("the live card can be bought and carries the blurb", () => {
   const html = renderGamingBundles("", protectedBundleActions());
   assert.match(html, /Protected Bundle/);
-  assert.match(html, /\$99\.99 CAD<\/strong><\/div>\s*<p class="pr-collection-blurb">Essential protection bundle for your R36S device\.<\/p>/);
+  assert.match(html, /\$109\.99 CAD<\/strong><\/div>\s*<p class="pr-collection-blurb">Essential protection bundle for your R36S device\.<\/p>/);
   assert.doesNotMatch(html, /Coming Soon|Complete Kit/);
   assert.equal(html.match(/<option /g).length, 12);
 });
@@ -46,7 +46,7 @@ test("the live store sells the bundle in all 12 colours without mixing it into t
   mock(t);
   const { products } = await (await getProducts({ request: new Request(origin + "/api/products"), env })).json();
   assert.equal(products.length, 12);
-  assert.ok(products.every(item => item.kit === "protected" && !item.edition && item.price_cents === 9999 && item.image));
+  assert.ok(products.every(item => item.kit === "protected" && !item.edition && item.price_cents === 10999 && item.image));
   assert.deepEqual(products.filter(item => !item.available).map(item => item.colour), ["pink"]);
 });
 

@@ -148,7 +148,6 @@ body:has(dialog.pr-cart-drawer[open]){overflow:hidden}
   color: #ebf7ff;
   white-space: nowrap;
 }
-.pr-cart-shipping-progress { width: 100%; accent-color: #72c6ff; }
 @keyframes pr-cart-confirm-in {
   from { opacity: 0; transform: translateY(5px); }
 }

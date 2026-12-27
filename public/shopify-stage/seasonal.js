@@ -1,22 +1,9 @@
-import { canadianFreeShippingCents, freeShippingCents } from '../shipping-policy.js?v=two-player-1';
 import { offer, offerActive, offerChoice, saveOfferChoice } from './offer.js?v=1';
 
 const popupDelay = 7000;
 const retryDelay = 2000;
 const frameTime = 1000 / 30;
 const cursorReach = 120;
-
-// Page copy states the regular minimum. Swap it while the offer lowers it.
-export function showFreeShippingMinimum() {
-  if (freeShippingCents() === canadianFreeShippingCents) return;
-  for (const element of document.querySelectorAll('[data-free-shipping]')) {
-    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const node = walker.currentNode;
-      node.data = node.data.replaceAll('$' + canadianFreeShippingCents / 100, '$' + freeShippingCents() / 100);
-    }
-  }
-}
 
 // Snow falls on the page background only. Cards and panels cover it.
 export function installSnow() {

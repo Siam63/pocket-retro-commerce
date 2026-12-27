@@ -10,11 +10,11 @@
    wrap.innerHTML=`
      <div class="pr-policy-heading"><span>DELIVERY & PEACE OF MIND</span><h2>Shipping, returns & support</h2><p>Clear pricing, tracked shipping and straightforward hardware coverage.</p></div>
      <div class="pr-shipping-grid">
-       <article data-free-shipping><span>CANADA STANDARD</span><strong>$12 CAD</strong><p>Tracked Standard below $140 CAD</p></article>
+       <article><span>CANADA STANDARD</span><strong>FREE</strong><p>Free Shipping to Canada, no minimum</p></article>
        <article><span>CANADA EXPRESS</span><strong>$20 CAD</strong><p>Tracked Express</p></article>
        <article><span>OUTSIDE CANADA</span><strong>Not yet</strong><p>Online orders ship within Canada only</p></article>
      </div>
-     <p class="pr-free-ship" data-free-shipping>Canadian orders usually arrive in about 2 weeks (9 to 10 business days). Canadian standard shipping is free at $140 CAD or more. We do not ship online orders outside Canada right now. Shopify confirms tracked shipping methods, rates and discounts at checkout.</p>
+     <p class="pr-free-ship">Canadian orders usually arrive in about 2 weeks (9 to 10 business days). Standard shipping is free on every Canadian order. We do not ship online orders outside Canada right now. Shopify confirms tracked shipping methods, rates and discounts at checkout.</p>
      <p>Accessories ship free within Canada, directly from our fulfilment partner. Allow 1 to 3 weeks. They arrive separately from consoles.</p>
      <div class="pr-policy-grid"><article id="returns"></article>
      <article id="warranty"><h3>1-year hardware guarantee</h3><p>Every device includes a one-year guarantee against manufacturing-related hardware defects, including faulty buttons and display defects such as dead pixels. SD card and SD card-related issues are excluded.</p><p>Accidental damage, drops, liquid damage, and modified or altered devices are not covered by this voluntary hardware guarantee. This does not limit rights provided by applicable law.</p></article></div>

@@ -1,6 +1,6 @@
 const origin = "https://shoppocketretro.com";
 const pages = {
-  "/": ["Pocket Retro | Genuine R36S Original in Canada", "Shop the genuine R36S Original Dual RAM handheld in 12 colours, shipped across Canada."],
+  "/": ["Pocket Retro | Genuine R36S Original in Canada", "Shop the genuine R36S Original Dual RAM handheld in 12 colours. Free Shipping to Canada."],
   "/consoles": ["R36S Original | Pocket Retro", "Shop the genuine R36S Original Dual RAM handheld in 12 colours."],
   "/gaming-bundles": ["Gaming Bundles | Pocket Retro", "Get two genuine Dual RAM R36S consoles for $140 CAD in any two colours, or the Protected Bundle with a case, cover and tempered glass."],
   "/accessories": ["Gaming Accessories | Pocket Retro", "Shop R36S cases, controller and headset stands, a desk mat and Switch cases. Free tracked shipping in Canada."],
