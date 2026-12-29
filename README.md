@@ -257,7 +257,7 @@ The live storefront is `public/shopify-stage/index.html` with `redesign.css`, lo
 
 - **Colours.** `looks.js` holds the swatch, background and text hue for each console colour. Choosing a colour sets `--f`, `--ink` and `--sh`, and the whole page follows. Every other neutral is a shade of navy, hue 224.
 - **Console photos.** The large cut-outs live in `public/images/shell/` as `{colour}-1100.webp`, `{colour}-560.webp` and `{colour}-glass.webp`. They are separate from the photos in Shopify, so replace both when a console's look changes. Update the width in `looks.js` if the crop changes.
-- **Changing a photo or font.** Cloudflare can publish a page before its new files, and browsers keep files under `/images` for a day. Release new files first, then raise `photoVersion` in `looks.js` and the matching `?v=` values in a second release.
+- **Changing a photo or font.** Raise `photoVersion` in `looks.js` and the matching `?v=` values. Do not add a long cache rule for `/images` in `_headers`: right after a release Cloudflare can answer for a new photo with the homepage, and the rule would store that.
 - **Text written into the page.** The price ($84.99) and the offer line are in `index.html` so they appear at once. The price updates from Shopify. Tests check both against `catalogue.js` and `offer.js`.
 - **Real or fake.** The comparison follows R36S community guides. Check it against a current unit when a new batch arrives.
 - **Fonts.** Anybody, Hanken Grotesk and JetBrains Mono are served from `public/fonts/` under the SIL Open Font License.

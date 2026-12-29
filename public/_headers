@@ -1,6 +1,6 @@
-/images/*
-  Cache-Control: public, max-age=86400
-
+# Photos and fonts keep the Pages default, which rechecks each file and reuses it when unchanged.
+# A longer rule here also applies to the homepage Cloudflare sends for a file that has not
+# arrived yet after a release, and stores that page in place of the photo.
 /pixel/models-v1/*
   Cache-Control: public, max-age=31536000, immutable
 
@@ -9,6 +9,3 @@
 
 /pixel/faq-embeddings-v*.json
   Cache-Control: public, max-age=31536000, immutable
-
-/fonts/*
-  Cache-Control: public, max-age=604800

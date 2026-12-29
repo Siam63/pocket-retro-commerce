@@ -1,8 +1,8 @@
 import { colours, money } from '../catalogue.js?v=free-shipping-1';
 import { gamingBundles } from '../bundle-collection.js?v=free-shipping-1';
 import { freeShippingLabel } from '../shipping-policy.js?v=free-shipping-1';
-import { dress, glassPhoto, lookOrder, showPhoto } from './looks.js?v=redesign-2';
-import { colourOptions } from './two-player-bundle.js?v=redesign-2';
+import { dress, glassPhoto, lookOrder, showPhoto } from './looks.js?v=redesign-3';
+import { colourOptions } from './two-player-bundle.js?v=redesign-3';
 
 const bundle = gamingBundles.kit;
 let chosen = lookOrder[0];
@@ -15,8 +15,8 @@ const find = colour => catalogue.products.find(product => product.kit === 'prote
 export function protectedBundleCard() {
   return `<article class="nx-card nx-field" data-bundle="kit">
     <div class="nx-card-photo nx-kit">
-      <img src="/images/shell/hard-shell-case.webp?v=2" alt="Hard-shell carrying case" loading="lazy" decoding="async">
-      <img src="/images/shell/silicone-cover.webp?v=2" alt="Black silicone cover" loading="lazy" decoding="async">
+      <img src="/images/shell/hard-shell-case.webp?v=3" alt="Hard-shell carrying case" loading="lazy" decoding="async">
+      <img src="/images/shell/silicone-cover.webp?v=3" alt="Black silicone cover" loading="lazy" decoding="async">
       <img data-kit-photo loading="lazy" decoding="async"></div>
     <div class="nx-card-body">
       <h3 class="nx-display">${bundle.name}</h3>

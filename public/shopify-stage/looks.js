@@ -17,8 +17,8 @@ const looks = {
   'transparent-red': ['#a81c2c', '#ff8f9f', 351, 644],
 };
 
-// Browsers keep photos for a day, so raise this when a file changes.
-export const photoVersion = 2;
+// Raise this, and the matching ?v= values in index.html, when a photo changes.
+export const photoVersion = 3;
 export const lookOrder = Object.keys(looks);
 export const shellColour = colour => looks[colour][0];
 

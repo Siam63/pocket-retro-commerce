@@ -1,5 +1,5 @@
 import { createFounderProfile } from "./founder-profile.js?v=hardware-first-1";
-import { installNavigation } from './storefront-navigation.js?v=redesign-2';
+import { installNavigation } from './storefront-navigation.js?v=redesign-3';
 import { createContactPage } from "./contact-form.js?v=free-shipping-1";
 
 (()=>{
