@@ -157,6 +157,7 @@ html[data-scrolled] .pr-site-header .header-logo { width: 60px; height: 60px; }
 .nx-size-drawing { display: block; width: 100%; height: auto; }
 .nx-size-body { fill: color-mix(in srgb, var(--f) 16%, var(--panel)); stroke: var(--f); stroke-width: 3; }
 .nx-size-part { fill: hsl(224 47% 12%); stroke: var(--f); stroke-width: 2; }
+.nx-size-speaker { stroke-width: 4; stroke-linecap: round; }
 .nx-size-screen { fill: var(--f); opacity: .3; }
 .nx-size-line { fill: none; stroke: var(--text); stroke-width: 2; }
 .nx-size-label text { fill: var(--text); font: 800 31px/1 "Hanken Grotesk", system-ui, sans-serif; }
