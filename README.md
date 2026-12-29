@@ -265,6 +265,7 @@ The live storefront is `public/shopify-stage/index.html` with `redesign.css`, lo
 
 - **Colours.** `looks.js` holds the swatch, background and text hue for each console colour. Choosing a colour sets `--f`, `--ink` and `--sh`, and the whole page follows. Every other neutral is a shade of navy, hue 224.
 - **Console photos.** The large cut-outs live in `public/images/shell/` as `{colour}-1100.webp`, `{colour}-560.webp` and `{colour}-glass.webp`. They are separate from the photos in Shopify, so replace both when a console's look changes. Update the width in `looks.js` if the crop changes.
+- **Checking a new photo.** The genuine console has nine speaker slots under the screen and three round buttons: FN above SELECT and START. Do not use a photo that shows anything else.
 - **Changing a photo or font.** Raise `photoVersion` in `looks.js` and the matching `?v=` values. Do not add a long cache rule for `/images` in `_headers`: right after a release Cloudflare can answer for a new photo with the homepage, and the rule would store that.
 - **Text written into the page.** The price ($77) and the offer line are in `index.html` so they appear at once. The price updates from Shopify. Tests check both against `catalogue.js` and `offer.js`.
 - **Real or fake.** The comparison follows R36S community guides. Check it against a current unit when a new batch arrives.
