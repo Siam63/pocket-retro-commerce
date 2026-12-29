@@ -1,5 +1,5 @@
 import { env, pipeline } from './runtime-v1/transformers.min.js';
-import { matchSemantic } from './retrieval.js?v=1';
+import { matchSemantic } from './retrieval.js?v=8f4679c5ca57';
 
 env.allowLocalModels = true;
 env.allowRemoteModels = false;

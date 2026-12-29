@@ -1,4 +1,4 @@
-import { colours, editions } from '../catalogue.js?v=price-77b';
+import { colours, editions } from '../catalogue.js?v=c954f97288d3';
 
 // Each console colour dresses the page: shell is the swatch, field the background,
 // hue the family its dark text and shadows come from.

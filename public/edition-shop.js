@@ -1,7 +1,7 @@
-import { renderGamingBundles, scrollToGamingBundles } from './bundle-collection.js?v=price-77b';
-import { restockNotify, updateRestockNotify } from './restock-notify.js?v=2';
-import { showProductPhoto } from './product-photo.js?v=price-77b';
-import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, originalSubtitle, money } from "./catalogue.js?v=price-77b";
+import { renderGamingBundles, scrollToGamingBundles } from './bundle-collection.js?v=21f270f10fb5';
+import { restockNotify, updateRestockNotify } from './restock-notify.js?v=4cbbce8f3473';
+import { showProductPhoto } from './product-photo.js?v=fb7924c38695';
+import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, originalSubtitle, money } from "./catalogue.js?v=c954f97288d3";
 
 (() => {
   'use strict';

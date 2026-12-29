@@ -1,4 +1,4 @@
-import { offer, offerActive, offerChoice, saveOfferChoice } from './offer.js?v=1';
+import { offer, offerActive, offerChoice, saveOfferChoice } from './offer.js?v=235b2938e003';
 
 const popupDelay = 7000;
 const retryDelay = 2000;

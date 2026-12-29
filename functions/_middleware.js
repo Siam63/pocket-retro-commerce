@@ -6,16 +6,38 @@ const storefrontPages = new Set([
   "/reviews", "/faq", "/shipping-returns", "/contact", "/about"
 ]);
 
-// Right after a release, Cloudflare can answer for a new file with the homepage because the file
-// has not reached that location yet. Saved copies of that answer would break the page for a day.
-async function storefrontAsset({ env, request, next }, url) {
-  const missing = response => !response.ok || /text\/html/.test(response.headers.get("Content-Type") || "");
-  let asset = await next();
-  for (let attempt = 1; missing(asset) && env.ASSETS && attempt <= 4; attempt++) {
+// For a few minutes after a release, some locations still run the previous one. Asked for a new
+// file, they can answer with the old version of it or with the homepage, and a stored copy of
+// either leaves customers with a cart that never starts. Scripts and styles carry a fingerprint
+// of their contents in ?v= (scripts/stamp-assets.mjs), so a wrong answer is caught here and
+// never stored. The page then reloads itself (see "release recovery" in index.html).
+const fingerprint = /^[0-9a-f]{12}$/;
+const isPage = response => /text\/html/.test(response.headers.get("Content-Type") || "");
+const notReady = () => new Response("Not ready", { status: 404, headers: { "Cache-Control": "no-store" } });
+
+async function versionedAsset({ env, request, next }, url) {
+  const wanted = url.searchParams.get("v");
+  const code = /\.(js|css)$/.test(url.pathname);
+  // Ask for the whole file, because a "not modified" answer has no contents to check.
+  const headers = new Headers(request.headers);
+  if (code) for (const name of ["If-None-Match", "If-Modified-Since", "Range"]) headers.delete(name);
+  const clean = new Request(url, { headers });
+  let asset = await next(clean);
+  const missing = () => (!asset.ok && asset.status !== 304) || isPage(asset);
+  for (let attempt = 1; missing() && env.ASSETS && attempt <= 4; attempt++) {
     await new Promise(resolve => setTimeout(resolve, 250 * attempt));
-    asset = await env.ASSETS.fetch(new Request(url, request));
+    asset = await env.ASSETS.fetch(clean);
   }
-  return missing(asset) ? new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } }) : asset;
+  if (missing()) return notReady();
+  if (!code) return asset;
+  const body = await asset.arrayBuffer();
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", body));
+  const actual = [...digest.slice(0, 6)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  const exact = actual === wanted;
+  if (!exact && fingerprint.test(wanted)) return notReady();
+  const answer = new Headers(asset.headers);
+  answer.set("Cache-Control", exact ? "public, max-age=31536000, immutable" : "no-cache");
+  return new Response(body, { headers: answer });
 }
 
 export async function onRequest(context) {
@@ -42,13 +64,8 @@ export async function onRequest(context) {
   if (!enabled && (pathname === "/shopify-stage" || pathname.startsWith("/shopify-stage/"))) {
     return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
-  // Versioned scripts and styles change URL when they change, so browsers can keep them.
-  if (request.method === "GET" && pathname.startsWith("/shopify-stage/") && url.searchParams.has("v")) {
-    const asset = await storefrontAsset(context, url);
-    if (!asset.ok) return asset;
-    const headers = new Headers(asset.headers);
-    headers.set("Cache-Control", "public, max-age=86400");
-    return new Response(asset.body, { status: asset.status, headers });
+  if (request.method === "GET" && url.searchParams.has("v") && /\.(js|css|webp|png|jpg|svg|woff2)$/.test(pathname)) {
+    return versionedAsset(context, url);
   }
   if (!["GET", "HEAD"].includes(request.method) || !storefrontPages.has(pathname)) {
     return context.next();

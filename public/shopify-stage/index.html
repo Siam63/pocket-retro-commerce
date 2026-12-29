@@ -22,61 +22,82 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="The original. Not the imitation. Genuine Dual RAM R36S with free shipping in Canada.">
     <meta name="twitter:card" content="summary_large_image">
+    <script>
+    // Release recovery: right after an update a file can briefly be unavailable. If the store did
+    // not start, load the page again, at most three times, so nobody is left with dead buttons.
+    (function () {
+      var key = 'pr-recovery', styleMissing = false;
+      addEventListener('error', function (event) {
+        if (event.target.tagName === 'LINK' && event.target.rel === 'stylesheet' && event.target.href.indexOf(location.origin) === 0) styleMissing = true;
+      }, true);
+      addEventListener('load', function () {
+        setTimeout(function () {
+          try {
+            if (document.getElementById('pr-cart-open') && !styleMissing) return sessionStorage.removeItem(key);
+            var tries = Number(sessionStorage.getItem(key) || 0);
+            if (tries >= 3) return;
+            sessionStorage.setItem(key, tries + 1);
+            setTimeout(function () { location.reload(); }, [1000, 4000, 10000][tries]);
+          } catch (error) { /* Without storage there is no way to count, so never reload. */ }
+        }, 300);
+      });
+    })();
+    </script>
     <script>document.documentElement.dataset.prActiveRoute = location.pathname.replace(/^\/|\/$/g, '');</script>
     <link rel="preload" as="font" type="font/woff2" href="/fonts/anybody-display.woff2?v=3" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="/fonts/hanken-grotesk.woff2?v=3" crossorigin>
     <link href="/style.css" rel="stylesheet">
-  <link rel="stylesheet" href="/experience.css?v=guarantee-1">
+  <link rel="stylesheet" href="/experience.css?v=d066a5cc2f81">
 
-  <link rel="stylesheet" href="/showcase-gallery.css?v=2">
-  <link rel="stylesheet" href="/showcase-theme.css?v=2">
-  <link rel="stylesheet" href="/colour-refresh.css?v=1">
-  <link rel="stylesheet" href="/gallery-fit.css?v=1">
-  <link rel="stylesheet" href="/store2026.css?v=seamless-marquee-1">
-  <script defer src="/shopify-stage/store-enhancements.js?v=warranty-1"></script>
-  <script defer src="/reviews2026.js?v=redesign-3"></script>
-  <link rel="stylesheet" href="/holiday-shop.css?v=catalogue-ratings-2">
-  <link rel="stylesheet" href="/faq.css?v=2">
-  <script type="module" src="/faq.js?v=price-77b"></script>
-  <link rel="stylesheet" href="/pixel/pixel.css?v=scroll-focus-1">
-  <script type="module" src="/pixel/pixel.js?v=price-77b"></script>
-  <link rel="stylesheet" href="/shopify-stage/storefront-polish.css?v=neon-1">
-  <link rel="stylesheet" href="/shopify-stage/seasonal.css?v=2">
-  <link rel="stylesheet" href="/shopify-stage/cursor.css?v=redesign-3">
-  <script type="module" src="/shopify-stage/cursor.js?v=price-77b"></script>
+  <link rel="stylesheet" href="/showcase-gallery.css?v=1284647091ac">
+  <link rel="stylesheet" href="/showcase-theme.css?v=7933b4574b7b">
+  <link rel="stylesheet" href="/colour-refresh.css?v=6050645f7bb9">
+  <link rel="stylesheet" href="/gallery-fit.css?v=9bc86c12b1bb">
+  <link rel="stylesheet" href="/store2026.css?v=378e825c02b9">
+  <script defer src="/shopify-stage/store-enhancements.js?v=cb4a3d4cac29"></script>
+  <script defer src="/reviews2026.js?v=6409c35f4db8"></script>
+  <link rel="stylesheet" href="/holiday-shop.css?v=9d8f075f1d08">
+  <link rel="stylesheet" href="/faq.css?v=a955725e8fcf">
+  <script type="module" src="/faq.js?v=7836b3607e12"></script>
+  <link rel="stylesheet" href="/pixel/pixel.css?v=a1a81c95a938">
+  <script type="module" src="/pixel/pixel.js?v=fc702b499892"></script>
+  <link rel="stylesheet" href="/shopify-stage/storefront-polish.css?v=2b2c6e52dded">
+  <link rel="stylesheet" href="/shopify-stage/seasonal.css?v=a7aa1946f682">
+  <link rel="stylesheet" href="/shopify-stage/cursor.css?v=74c2efa309dd">
+  <script type="module" src="/shopify-stage/cursor.js?v=e531a533e2b8"></script>
   <!-- Everything store.js imports, so the browser fetches it all at once. -->
-  <link rel="modulepreload" href="/meta-tracking.js?v=bundles-1">
-  <link rel="modulepreload" href="/product-photo.js?v=price-77b">
-  <link rel="modulepreload" href="/catalogue.js?v=price-77b">
-  <link rel="modulepreload" href="/shopify-stage/home-sections.js?v=price-77b">
-  <link rel="modulepreload" href="/direct-accessories.js?v=price-77b">
-  <link rel="modulepreload" href="/device-specs-data.js?v=1">
-  <link rel="modulepreload" href="/bundle-collection.js?v=price-77b">
-  <link rel="modulepreload" href="/shipping-policy.js?v=free-shipping-1">
-  <link rel="modulepreload" href="/shopify-stage/protected-bundle.js?v=price-77b">
-  <link rel="modulepreload" href="/shopify-stage/looks.js?v=price-77b">
-  <link rel="modulepreload" href="/shopify-stage/two-player-bundle.js?v=price-77b">
-  <link rel="modulepreload" href="/shopify-stage/direct-accessories.js?v=price-77b">
-  <link rel="modulepreload" href="/shopify-stage/edition-shop.js?v=price-77b">
-  <link rel="modulepreload" href="/shopify-stage/purchase-state.js?v=1">
-  <link rel="modulepreload" href="/restock-notify.js?v=2">
-  <link rel="modulepreload" href="/shopify-stage/cart-refresh.js?v=1">
-  <link rel="modulepreload" href="/shopify-stage/showcase-gallery.js?v=price-77b">
-  <link rel="modulepreload" href="/shopify-stage/pages.js?v=price-77b">
-  <link rel="modulepreload" href="/founder-profile.js?v=hardware-first-1">
-  <link rel="modulepreload" href="/storefront-navigation.js?v=redesign-3">
-  <link rel="modulepreload" href="/contact-form.js?v=price-77b">
-  <link rel="modulepreload" href="/shopify-stage/offer.js?v=1">
-  <link rel="modulepreload" href="/shopify-stage/seasonal.js?v=free-shipping-1">
-  <script type="module" src="/shopify-stage/store.js?v=price-77b"></script>
-  <link rel="stylesheet" href="/shopify-stage/direct-accessories.css?v=1">
-  <link rel="stylesheet" href="/restock-notify.css?v=1">
-  <link rel="stylesheet" href="/meta-tracking.css?v=footer-1">
-  <script type="module" src="/meta-tracking.js?v=bundles-1"></script>
-  <link rel="stylesheet" href="/storefront-navigation.css?v=1">
-  <link rel="stylesheet" href="/founder-profile.css?v=1">
-  <script type="module" src="/return-policy.js?v=2"></script>
-  <link rel="stylesheet" href="/shopify-stage/redesign.css?v=redesign-3">
+  <link rel="modulepreload" href="/meta-tracking.js?v=be7745af8974">
+  <link rel="modulepreload" href="/product-photo.js?v=fb7924c38695">
+  <link rel="modulepreload" href="/catalogue.js?v=c954f97288d3">
+  <link rel="modulepreload" href="/shopify-stage/home-sections.js?v=36b81ff35c5c">
+  <link rel="modulepreload" href="/direct-accessories.js?v=b08ed8373196">
+  <link rel="modulepreload" href="/device-specs-data.js?v=f3ec73e95865">
+  <link rel="modulepreload" href="/bundle-collection.js?v=21f270f10fb5">
+  <link rel="modulepreload" href="/shipping-policy.js?v=5b8bbba56e31">
+  <link rel="modulepreload" href="/shopify-stage/protected-bundle.js?v=d44456c413d0">
+  <link rel="modulepreload" href="/shopify-stage/looks.js?v=c0a80dcb3d6d">
+  <link rel="modulepreload" href="/shopify-stage/two-player-bundle.js?v=a6ea5e30f41f">
+  <link rel="modulepreload" href="/shopify-stage/direct-accessories.js?v=fa8be34b3fcf">
+  <link rel="modulepreload" href="/shopify-stage/edition-shop.js?v=eae900a7ef6f">
+  <link rel="modulepreload" href="/shopify-stage/purchase-state.js?v=953ebb781c29">
+  <link rel="modulepreload" href="/restock-notify.js?v=4cbbce8f3473">
+  <link rel="modulepreload" href="/shopify-stage/cart-refresh.js?v=0dd8949782fd">
+  <link rel="modulepreload" href="/shopify-stage/showcase-gallery.js?v=f3c00247009b">
+  <link rel="modulepreload" href="/shopify-stage/pages.js?v=1c8f4ba585ab">
+  <link rel="modulepreload" href="/founder-profile.js?v=2ffc67debc18">
+  <link rel="modulepreload" href="/storefront-navigation.js?v=f3a818ab8763">
+  <link rel="modulepreload" href="/contact-form.js?v=ce5b455e1549">
+  <link rel="modulepreload" href="/shopify-stage/offer.js?v=235b2938e003">
+  <link rel="modulepreload" href="/shopify-stage/seasonal.js?v=33fa0585490b">
+  <script type="module" src="/shopify-stage/store.js?v=f9ea8768f3ee"></script>
+  <link rel="stylesheet" href="/shopify-stage/direct-accessories.css?v=02ea4cd720bb">
+  <link rel="stylesheet" href="/restock-notify.css?v=dcb0127d1ba4">
+  <link rel="stylesheet" href="/meta-tracking.css?v=4f80fbc08ec3">
+  <script type="module" src="/meta-tracking.js?v=be7745af8974"></script>
+  <link rel="stylesheet" href="/storefront-navigation.css?v=0399feedfa57">
+  <link rel="stylesheet" href="/founder-profile.css?v=67064c95ee0c">
+  <script type="module" src="/return-policy.js?v=7de9f27161cc"></script>
+  <link rel="stylesheet" href="/shopify-stage/redesign.css?v=d3a5dd48e7b7">
 </head>
 <body>
 <p id="pr-topline" class="nx-topline">10% off with code <code>NEWYEAR10</code>. Ends December 31 at midnight.</p>

@@ -1,11 +1,18 @@
 {
   "version": 1,
   "include": [
-    "/", "/index.html", "/consoles", "/consoles/", "/accessories", "/accessories/",
-    "/gaming-bundles", "/gaming-bundles/",
-    "/gallery", "/gallery/", "/checkout", "/checkout/", "/reviews", "/reviews/",
-    "/faq", "/faq/", "/shipping-returns", "/shipping-returns/", "/contact", "/contact/",
-    "/about", "/about/", "/shopify-stage", "/shopify-stage/*", "/api/*"
+    "/", "/index.html", "/consoles", "/consoles/", "/accessories", "/accessories/", "/gaming-bundles",
+    "/gaming-bundles/", "/gallery", "/gallery/", "/checkout", "/checkout/", "/reviews", "/reviews/", "/faq",
+    "/faq/", "/shipping-returns", "/shipping-returns/", "/contact", "/contact/", "/about", "/about/",
+    "/shopify-stage", "/shopify-stage/*", "/api/*", "/bundle-collection.js", "/catalogue.js",
+    "/colour-refresh.css", "/contact-form.js", "/device-specs-data.js", "/direct-accessories.js",
+    "/experience.css", "/faq.css", "/faq.js", "/founder-profile.css", "/founder-profile.js",
+    "/gallery-fit.css", "/holiday-shop.css", "/meta-tracking.css", "/meta-tracking.js", "/product-photo.js",
+    "/restock-notify.css", "/restock-notify.js", "/return-policy-data.js", "/return-policy.js",
+    "/reviews2026.js", "/shipping-policy.js", "/showcase-gallery.css", "/showcase-theme.css",
+    "/store2026.css", "/storefront-navigation.css", "/storefront-navigation.js", "/pixel/config.js",
+    "/pixel/faq-knowledge.js", "/pixel/panel.js", "/pixel/pixel.css", "/pixel/pixel.js",
+    "/pixel/retrieval.js", "/pixel/session.js", "/pixel/worker.js", "/images/shell/*", "/fonts/*"
   ],
   "exclude": []
 }
