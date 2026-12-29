@@ -1,4 +1,4 @@
-import { dress, lookOrder, photoVersion, shellColour, shellPhoto, showPhoto } from './looks.js?v=redesign-2';
+import { dress, lookOrder, photoVersion, shellColour, shellPhoto, showPhoto } from './looks.js?v=redesign-3';
 import { hidesRestockSignup, purchaseMessage } from './purchase-state.js?v=1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
 import { colours, editions, money } from '../catalogue.js?v=free-shipping-1';

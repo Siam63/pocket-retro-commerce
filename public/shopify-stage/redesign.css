@@ -1,8 +1,8 @@
 /* The storefront look. Every neutral is a shade of one navy (hue 224). --f, --ink and --sh
    follow the chosen console colour and are set by looks.js. */
-@font-face { font-family: Anybody; src: url(/fonts/anybody-display.woff2?v=2) format("woff2"); font-weight: 900; font-display: swap; }
-@font-face { font-family: "Hanken Grotesk"; src: url(/fonts/hanken-grotesk.woff2?v=2) format("woff2"); font-weight: 500 800; font-display: swap; }
-@font-face { font-family: "JetBrains Mono"; src: url(/fonts/jetbrains-mono.woff2?v=2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: Anybody; src: url(/fonts/anybody-display.woff2?v=3) format("woff2"); font-weight: 900; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url(/fonts/hanken-grotesk.woff2?v=3) format("woff2"); font-weight: 500 800; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(/fonts/jetbrains-mono.woff2?v=3) format("woff2"); font-weight: 600; font-display: swap; }
 :root {
   --f: #4cc3ff; --ink: hsl(200 62% 10%); --sh: 200 70% 18%;
   --navy: hsl(224 63% 7%); --panel: hsl(224 56% 13%); --raised: hsl(224 51% 20%); --line: hsl(224 38% 26%);

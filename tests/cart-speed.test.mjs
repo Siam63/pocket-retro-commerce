@@ -50,3 +50,7 @@ test('a file that has not reached Cloudflare yet is retried, and a page is never
   assert.equal(never.status, 404);
   assert.equal(never.headers.get('Cache-Control'), 'no-store');
 });
+
+test('photos and fonts are never given a long cache rule', () => {
+  assert.doesNotMatch(read('/_headers'), /^\/(images|fonts)/m);
+});
