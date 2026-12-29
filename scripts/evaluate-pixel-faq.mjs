@@ -8,7 +8,7 @@ env.allowRemoteModels = false;
 env.localModelPath = fileURLToPath(new URL('../public/pixel/models-v1/', import.meta.url));
 const extract = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype: 'q8' });
 const entries = faqGroups().flatMap(group => group.entries);
-const rows = JSON.parse(await readFile(new URL('../public/pixel/faq-embeddings-v4.json', import.meta.url), 'utf8'));
+const rows = JSON.parse(await readFile(new URL('../public/pixel/faq-embeddings-v5.json', import.meta.url), 'utf8'));
 const cases = [
   ['Is this a genuine R36S?', 'hardware'],
   ['Is this one of those cheap knockoffs?', 'hardware'],
@@ -22,6 +22,8 @@ const cases = [
   ['HOW LONG WILL DELIVERY TAKE?', 'delivery'],
   ['How many days does delivery usually take?', 'delivery'],
   ['Which colours can I choose?', 'colours'],
+  ['Does it come with games?', 'storage'],
+  ['What size memory card does it come with?', 'storage'],
   ['Is there a guarantee against manufacturing defects?', 'warranty'],
   ['Can I pick up the console near Ajax?', 'pickup'],
   ['Will I get a parcel tracking number?', 'tracking'],

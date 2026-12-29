@@ -1,4 +1,4 @@
-import { faqGroups } from './faq-knowledge.js?v=two-player-149';
+import { faqGroups } from './faq-knowledge.js?v=emulators-1';
 import { limits, matchText } from './retrieval.js?v=1';
 import { containsPrivateDetails, readHistory, saveHistory, supportLink } from './session.js?v=1';
 import { supportEmail } from './config.js?v=1';
@@ -112,7 +112,7 @@ export function mountPixel(root, launcher) {
     if (attempted || !window.Worker || navigator.connection?.saveData) return;
     attempted = true;
     try {
-      worker = new Worker(new URL('./worker.js?v=shipping-150', import.meta.url), { type: 'module' });
+      worker = new Worker(new URL('./worker.js?v=emulators-1', import.meta.url), { type: 'module' });
       idleTimer = setTimeout(stopWorker, 45000);
       worker.onmessage = ({ data }) => {
         if (data.unavailable) stopWorker();

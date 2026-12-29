@@ -42,15 +42,15 @@ test('the cart shows free shipping directly above the estimated total', () => {
 });
 
 test('the cart and FAQ say what software comes with a console', () => {
-  const line = 'Games not included. Emulators included, so you can add games you have the right to use.';
-  const emulators = 'Emulators included, so you can add games you have the right to use.';
+  const emulators = 'Emulators are included. Add games you have the rights to. Performance varies by game and system.';
   assert.ok(read('shopify-stage/store.js').includes('Emulators included. Add games you have the rights to.'));
-  assert.ok(read('shopify-stage/index.html').includes(line));
+  assert.ok(read('shopify-stage/index.html').includes(emulators));
+  for (const page of ['shopify-stage/index.html', 'index.html', 'catalogue.js']) assert.doesNotMatch(read(page), /games (are )?not included|are games included/i);
   for (const legacy of [false, true]) {
     const entries = faqGroups(legacy).flatMap(group => group.entries);
     const answer = entries.find(entry => entry.id === 'storage').answer;
     assert.ok(answer.includes(emulators));
-    assert.match(answer, /Games are not included/);
+    assert.ok(entries.every(entry => !/come with games|games are included|games (are )?not included/i.test(entry.question + entry.answer)));
     assert.ok(entries.every(entry => !/included game library|games already included/i.test(entry.answer)));
   }
 });

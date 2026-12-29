@@ -46,7 +46,7 @@ export function legacyConsoleVariant(id) {
   return Object.hasOwn(colours, colour) ? { edition: match[2] || 'standard', colour } : null;
 }
 
-export const exteriorReferenceDisclaimer = 'Images show exterior colour references. Games not included.';
+export const exteriorReferenceDisclaimer = 'Images show exterior colour references. Emulators included.';
 
 const sharedConsoleImages = {
   black: 'r36s-transparent-black.png',
