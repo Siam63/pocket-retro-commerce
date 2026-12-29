@@ -1,4 +1,4 @@
-import { damagedReturn, returnPolicy } from './return-policy-data.js?v=2';
+import { damagedReturn, returnPolicy } from './return-policy-data.js?v=0f7c326e48f2';
 
 function renderReturnPolicy() {
   const article = document.getElementById('returns');

@@ -1,4 +1,4 @@
-import { faqGroups } from './pixel/faq-knowledge.js?v=price-77b';
+import { faqGroups } from './pixel/faq-knowledge.js?v=af9ff406ed86';
 
 /* Pocket Retro FAQ | dedicated, accessible, searchable accordion page.
  * Everything is rendered client-side; no extra API requests or customer data storage.

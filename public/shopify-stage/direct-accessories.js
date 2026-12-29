@@ -1,5 +1,5 @@
-import { imageURL, money } from '../catalogue.js?v=price-77b';
-import { directAccessories, directDelivery } from '../direct-accessories.js?v=price-77b';
+import { imageURL, money } from '../catalogue.js?v=c954f97288d3';
+import { directAccessories, directDelivery } from '../direct-accessories.js?v=b08ed8373196';
 
 const chosen = new Map();
 let shown = '';

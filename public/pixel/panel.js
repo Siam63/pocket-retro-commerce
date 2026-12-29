@@ -1,7 +1,7 @@
-import { faqGroups } from './faq-knowledge.js?v=price-77b';
-import { limits, matchText } from './retrieval.js?v=1';
-import { containsPrivateDetails, readHistory, saveHistory, supportLink } from './session.js?v=1';
-import { supportEmail } from './config.js?v=1';
+import { faqGroups } from './faq-knowledge.js?v=af9ff406ed86';
+import { limits, matchText } from './retrieval.js?v=8f4679c5ca57';
+import { containsPrivateDetails, readHistory, saveHistory, supportLink } from './session.js?v=5e7fbb038c5c';
+import { supportEmail } from './config.js?v=1c9697295549';
 
 const welcome = "Hey! I'm Pixel, your Pocket Retro assistant. Got a question about the R36S Original? Ask me anything about our consoles, shipping or more!";
 const fallback = "I couldn't find a reliable answer to that question in our FAQs. Our Pocket Retro team would be happy to help you!";
@@ -112,7 +112,7 @@ export function mountPixel(root, launcher) {
     if (attempted || !window.Worker || navigator.connection?.saveData) return;
     attempted = true;
     try {
-      worker = new Worker(new URL('./worker.js?v=emulators-1', import.meta.url), { type: 'module' });
+      worker = new Worker(new URL('./worker.js?v=3b678081f9a3', import.meta.url), { type: 'module' });
       idleTimer = setTimeout(stopWorker, 45000);
       worker.onmessage = ({ data }) => {
         if (data.unavailable) stopWorker();

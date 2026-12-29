@@ -244,6 +244,14 @@ To add one, list it from CJ to Shopify with the "Pocket Retro Direct" delivery
 profile, publish it to the Pocket Retro Headless channel, then add its product ID.
 Set a price that covers CJ's shipping, because customers get free shipping.
 
+## Releasing safely
+
+Run `node scripts/stamp-assets.mjs` after changing any script or stylesheet. It sets each `?v=` to a
+fingerprint of the file, and the tests fail if one is out of date. For a few minutes after a release some
+Cloudflare locations still serve the previous one. `functions/_middleware.js` compares each file with its
+fingerprint and never lets a mismatch be stored, and the page reloads itself up to three times if the store
+did not start. Never edit a `?v=` on a script or stylesheet by hand.
+
 ## Live site UAT
 
 `uat/` holds Playwright tests that run against the live site on GitHub Actions ("Live site UAT") after

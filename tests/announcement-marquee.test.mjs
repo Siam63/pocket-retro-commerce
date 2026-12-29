@@ -8,5 +8,5 @@ test('the legacy announcement template exposes its original links before the mar
   assert.equal(bars.length, 1);
   assert.deepEqual([...bars[0][0].matchAll(/class="pr-announcement" href="([^"]+)"/g)].map(match => match[1]),
     ['/contact?inquiry=restock', '#pr-edition-shop', '#shipping']);
-  assert.match(html, /<script defer src="\/announcement-marquee\.js\?v=\d+"/);
+  assert.match(html, /<script defer src="\/announcement-marquee\.js\?v=[\w-]+"/);
 });

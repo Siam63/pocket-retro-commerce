@@ -1,7 +1,7 @@
-import { dress, lookOrder, photoVersion, shellColour, shellPhoto, showPhoto } from './looks.js?v=price-77b';
-import { hidesRestockSignup, purchaseMessage } from './purchase-state.js?v=1';
-import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
-import { colours, editions, priceTag } from '../catalogue.js?v=price-77b';
+import { dress, lookOrder, photoVersion, shellColour, shellPhoto, showPhoto } from './looks.js?v=c0a80dcb3d6d';
+import { hidesRestockSignup, purchaseMessage } from './purchase-state.js?v=953ebb781c29';
+import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=4cbbce8f3473';
+import { colours, editions, priceTag } from '../catalogue.js?v=c954f97288d3';
 
 const $ = selector => document.querySelector(selector);
 const edition = editions.dual;
