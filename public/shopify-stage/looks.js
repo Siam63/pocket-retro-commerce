@@ -17,6 +17,8 @@ const looks = {
   'transparent-red': ['#a81c2c', '#ff8f9f', 351, 644],
 };
 
+// Browsers keep photos for a day, so raise this when a file changes.
+export const photoVersion = 2;
 export const lookOrder = Object.keys(looks);
 export const shellColour = colour => looks[colour][0];
 
@@ -31,15 +33,16 @@ export function dress(element, colour) {
 export function shellPhoto(colour) {
   const width = looks[colour][3];
   const file = '/images/shell/' + colour;
+  const version = '?v=' + photoVersion;
   return {
-    src: file + '-1100.webp', width, height: 1100,
-    srcset: `${file}-560.webp ${Math.round(width * 560 / 1100)}w, ${file}-1100.webp ${width}w`,
+    src: file + '-1100.webp' + version, width, height: 1100,
+    srcset: `${file}-560.webp${version} ${Math.round(width * 560 / 1100)}w, ${file}-1100.webp${version} ${width}w`,
     alt: editions.dual.name + ' in ' + colours[colour][0],
   };
 }
 
 export function glassPhoto(colour) {
-  return { src: `/images/shell/${colour}-glass.webp`,
+  return { src: `/images/shell/${colour}-glass.webp?v=${photoVersion}`,
     alt: colours[colour][0] + ' console with a tempered glass screen protector' };
 }
 

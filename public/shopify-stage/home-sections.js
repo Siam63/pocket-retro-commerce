@@ -2,8 +2,8 @@ import { imageURL, money } from '../catalogue.js?v=free-shipping-1';
 import { directAccessories } from '../direct-accessories.js?v=1';
 import { performance, specGroups, specs } from '../device-specs-data.js?v=1';
 import { scrollToGamingBundles } from '../bundle-collection.js?v=free-shipping-1';
-import { protectedBundleCard } from './protected-bundle.js?v=redesign-1';
-import { twoPlayerCard } from './two-player-bundle.js?v=redesign-1';
+import { protectedBundleCard } from './protected-bundle.js?v=redesign-2';
+import { twoPlayerCard } from './two-player-bundle.js?v=redesign-2';
 
 const $ = selector => document.querySelector(selector);
 let shown = '';
