@@ -8,7 +8,7 @@ import { installProtectedBundle, renderProtectedBundle } from './protected-bundl
 import { installTwoPlayerBundle, renderTwoPlayerBundle } from './two-player-bundle.js?v=a6ea5e30f41f';
 import { createCartRefresh } from './cart-refresh.js?v=0dd8949782fd';
 import { catalogueAfterFailure } from './purchase-state.js?v=953ebb781c29';
-import { installGallery, renderGallery } from './showcase-gallery.js?v=7b96eecd3bf1';
+import { installGallery, renderGallery } from './showcase-gallery.js?v=49c97d56cc87';
 import { installPages } from './pages.js?v=1c8f4ba585ab';
 import { offer, offerClaimed, saveOfferChoice } from './offer.js?v=235b2938e003';
 import { installOffer, installSnow } from './seasonal.js?v=33fa0585490b';
