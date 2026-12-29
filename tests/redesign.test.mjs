@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { editions, money } from "../public/catalogue.js";
+import { editions, priceTag } from "../public/catalogue.js";
 import { dress, glassPhoto, lookOrder, shellPhoto } from "../public/shopify-stage/looks.js";
 import { offer } from "../public/shopify-stage/offer.js";
 
@@ -42,7 +42,7 @@ test("each page shows only sections that exist, and the homepage leads with buyi
 });
 
 test("prices and the offer line in the page match the catalogue and the live offer", () => {
-  const price = money(editions.dual.price).replace(" CAD", "");
+  const price = priceTag(editions.dual.price);
   for (const id of ["pr-ed-price", "pr-real-price", "pr-bar-price"]) assert.match(html, new RegExp(`id="${id}"[^>]*>\\${price}<`));
   assert.ok(html.includes(`${offer.percent}% off with code <code>${offer.code}</code>`));
   assert.equal(Date.parse(html.match(/Date\.parse\('([^']+)'\)/)[1]), offer.endsAt);

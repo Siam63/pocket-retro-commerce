@@ -1,5 +1,5 @@
-import { editions, legacyConsoleVariant, supportsConsoleColour } from './catalogue.js?v=free-shipping-1';
-import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.js?v=free-shipping-1';
+import { editions, legacyConsoleVariant, supportsConsoleColour } from './catalogue.js?v=price-77';
+import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from './catalogue-filter.js?v=price-77';
 
 /* Keep each supported edition and colour distinct when displaying legacy products. */
 (() => {

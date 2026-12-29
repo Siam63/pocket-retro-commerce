@@ -18,7 +18,7 @@ export const editions = {
     modelBadge: 'FLAGSHIP', subtitle: 'The premium Pocket Retro experience.',
     description: 'Our highest-tier R36S configuration pairs two RAM chips with ArkOS 2.0 and the widest selection of colours. In our own testing, gameplay felt smoother in some titles.',
     specs: { ram: 'Dual RAM (two chips)', chipset: 'RK3326', firmware: 'ArkOS 2.0', retro: 'Classic retro gaming', psp: 'Compatibility varies by title', customization: 'Advanced customization', audience: 'Dedicated retro gaming enthusiasts' },
-    name: 'R36S Original', price: 8499, colours: Object.keys(colours),
+    name: 'R36S Original', price: 7700, colours: Object.keys(colours),
     features: ['V30 motherboard', 'Two RAM chips', 'ArkOS 2.0'],
   },
 };
@@ -91,6 +91,8 @@ export const accessories = {
   bundle: ['Hard Shell Carrying Case + 2 Screen Protectors', 'Carrying case and two protectors for the R36S.', 'r36s-case-bundle.png'],
 };
 
+// Whole-dollar prices read better without the cents on buttons and headlines.
+export const priceTag = cents => money(cents).replace(/(\.00)? CAD$/, '');
 export const money = cents => cents == null ? '—' : '$' + (cents / 100).toFixed(2) + ' CAD';
 
 export function imageURL(value) {

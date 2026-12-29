@@ -1,5 +1,5 @@
 import { freeShippingLabel } from './shipping-policy.js?v=free-shipping-1';
-import { colours, money } from './catalogue.js?v=free-shipping-1';
+import { colours, money } from './catalogue.js?v=price-77';
 
 export const accessoriesComingSoon = {
   'silicone-case': {

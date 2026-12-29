@@ -1,5 +1,5 @@
-import { accessoriesComingSoon, listSeparateAccessories, renderAccessoryCards } from './bundle-collection.js?v=free-shipping-1';
-import { colours, editions, localConsoleImage, localConsoleSources } from './catalogue.js?v=free-shipping-1';
+import { accessoriesComingSoon, listSeparateAccessories, renderAccessoryCards } from './bundle-collection.js?v=price-77';
+import { colours, editions, localConsoleImage, localConsoleSources } from './catalogue.js?v=price-77';
 
 const options = [
   ['all', 'All'],

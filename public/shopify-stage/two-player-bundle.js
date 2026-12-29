@@ -1,10 +1,10 @@
-import { colours, editions, money } from '../catalogue.js?v=free-shipping-1';
+import { colours, editions, priceTag } from '../catalogue.js?v=price-77';
 import { freeShippingLabel } from '../shipping-policy.js?v=free-shipping-1';
-import { dress, lookOrder, shellPhoto, showPhoto } from './looks.js?v=redesign-3';
+import { dress, lookOrder, shellPhoto, showPhoto } from './looks.js?v=price-77';
 
 // Shopify applies the saving through the automatic discount "2-Player Bundle".
 // Change the amount there and here together.
-export const twoPlayerSavingCents = 1999;
+export const twoPlayerSavingCents = 1400;
 const players = [1, 2];
 const chosen = { 1: 'purple', 2: 'green' };
 
@@ -87,8 +87,8 @@ export function renderTwoPlayerBundle(data) {
     }
   }
   const price = twoPlayerPrice(...pair.map(product => product || { price_cents: editions.dual.price }));
-  card.querySelector('[data-two-price]').textContent = money(price.bundle).replace(' CAD', '');
-  card.querySelector('[data-two-separate]').textContent = money(price.separate).replace(' CAD', '');
+  card.querySelector('[data-two-price]').textContent = priceTag(price.bundle);
+  card.querySelector('[data-two-separate]').textContent = priceTag(price.separate);
   card.querySelector('[data-two-saving]').textContent = '$' + (twoPlayerSavingCents / 100).toFixed(2);
   const available = pair.every(product => product?.available);
   const ready = available && catalogue.cartEnabled && !submitting;
