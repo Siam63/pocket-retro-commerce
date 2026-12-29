@@ -13,7 +13,7 @@ test('the accessories page is linked and served while in-house accessories stay 
   assert.equal(listSeparateAccessories, false);
   assert.equal(isComingSoonAccessory('silicone-case'), true);
   for (const path of ['storefront-navigation.js', 'sitemap.xml', 'shopify-stage/index.html']) assert.match(read(path), /\/accessories/);
-  assert.match(read('shopify-stage/pages.js'), /'\/accessories':\['pr-accessories'\]/);
+  assert.match(read('shopify-stage/pages.js'), /'\/accessories':\['pr-accessories','buying-help'\]/);
   assert.match(read('shopify-stage/index.html'), /<section id="pr-accessories"/);
   const response = await onRequest({
     request: new Request('https://fixture.example/accessories'),
@@ -45,7 +45,7 @@ test('the cart and FAQ say what software comes with a console', () => {
   const line = 'Games not included. Emulators included, so you can add games you have the right to use.';
   const emulators = 'Emulators included, so you can add games you have the right to use.';
   assert.ok(read('shopify-stage/store.js').includes('Emulators included. Add games you have the rights to.'));
-  for (const path of ['edition-shop.js', 'index.html']) assert.ok(read('shopify-stage/' + path).includes(line), path);
+  assert.ok(read('shopify-stage/index.html').includes(line));
   for (const legacy of [false, true]) {
     const entries = faqGroups(legacy).flatMap(group => group.entries);
     const answer = entries.find(entry => entry.id === 'storage').answer;

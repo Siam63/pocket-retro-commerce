@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { renderGamingBundles } from "../public/bundle-collection.js";
 import { editions } from "../public/catalogue.js";
+import { protectedBundleCard } from "../public/shopify-stage/protected-bundle.js";
 import { twoPlayerCard, twoPlayerPrice } from "../public/shopify-stage/two-player-bundle.js";
 import { onRequestPost } from "../functions/api/cart.js";
 
@@ -45,10 +45,9 @@ test("the bundle is $149.99 for two consoles and always ships free", () => {
 });
 
 test("the live bundle section offers every colour to both players", () => {
-  const html = renderGamingBundles(twoPlayerCard());
-  assert.equal(html.match(/<option /g).length, editions.dual.colours.length * 2);
-  assert.ok(html.indexOf('data-bundle="two-player"') < html.indexOf('data-bundle="kit"'));
-  assert.doesNotMatch(renderGamingBundles(), /two-player/);
+  assert.equal(twoPlayerCard().match(/<option /g).length, editions.dual.colours.length * 2);
+  assert.match(twoPlayerCard(), /data-bundle="two-player"/);
+  assert.match(protectedBundleCard(), /data-bundle="kit"/);
 });
 
 test("both consoles are added in one request and automatic savings are named", async t => {
@@ -79,5 +78,5 @@ test("the shopper is told when a console sells out as the bundle is added", asyn
 });
 
 test("the saving is shown as a sticker that follows the bundle price", () => {
-  assert.match(twoPlayerCard(), /<span class="pr-save-sticker">Save <b data-two-saving><\/b><\/span>/);
+  assert.match(twoPlayerCard(), /nx-sticker[^>]*>Save <span data-two-saving><\/span>/);
 });

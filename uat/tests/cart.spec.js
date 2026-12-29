@@ -60,3 +60,18 @@ test('the Protected Bundle and an accessory can be bought together', async ({ pa
   await openCart(page);
   await expectTotal(page, kit + accessory);
 });
+
+test('a colour chosen on the homepage can be added from the quick-buy bar', async ({ page }) => {
+  await visit(page, '/');
+  await expect(page.locator('#pr-ed-add')).toBeEnabled();
+  const swatch = page.locator('#pr-ed-swatches button:not([data-sold])').nth(1);
+  const colour = await swatch.getAttribute('aria-label');
+  await swatch.click();
+  await expect(page.locator('#pr-ed-colour')).toHaveText(colour);
+  await page.locator('#why-genuine').scrollIntoViewIfNeeded();
+  await page.locator('#device-specs').scrollIntoViewIfNeeded();
+  await page.locator('#pr-bar-add').click();
+  await expect(count(page)).toHaveText('1');
+  await openCart(page);
+  await expect(lines(page).first()).toContainText(colour);
+});

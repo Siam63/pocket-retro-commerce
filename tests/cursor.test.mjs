@@ -1,21 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { controlState, ease } from "../public/shopify-stage/cursor.js";
+import { ease, lean } from "../public/shopify-stage/cursor.js";
 
-const css = readFileSync(new URL("../public/shopify-stage/cursor.css", import.meta.url), "utf8");
-
-test("thumbsticks lean toward the cursor by a limited amount", () => {
-  const stick = { kind: "stick", x: 100, y: 100, radius: 60 };
-  assert.deepEqual(controlState(stick, { x: 100, y: 100 }), { x: 0, y: 0 });
-  const far = controlState(stick, { x: 5000, y: 100 });
-  assert.ok(Math.abs(far.x - 15) < 1e-9 && far.y === 0);
-});
-
-test("buttons light up only near the cursor", () => {
-  const button = { kind: "button", x: 100, y: 100, radius: 30 };
-  assert.equal(controlState(button, { x: 110, y: 100 }).near, 1);
-  assert.equal(controlState(button, { x: 900, y: 100 }).near, 0);
+test("the console turns toward the cursor by a limited amount", () => {
+  const box = { left: 100, top: 100, width: 200, height: 400 };
+  const view = { width: 1000, height: 800 };
+  assert.deepEqual(lean(box, { x: 200, y: 300 }, view), { x: 0, y: 0 });
+  assert.deepEqual(lean(box, { x: 9000, y: -9000 }, view), { x: 1, y: -1 });
 });
 
 test("motion settles, so the page stops drawing", () => {
@@ -26,8 +18,7 @@ test("motion settles, so the page stops drawing", () => {
   assert.ok(frames < 120);
 });
 
-test("cursor layers never block clicks", () => {
-  for (const name of [".pr-rig-photo", ".pr-hero-dots"]) {
-    assert.match(css, new RegExp(name.replace(".", "\\.") + " \\{[^}]*pointer-events: none"));
-  }
+test("the cursor's light never blocks clicks", () => {
+  const css = readFileSync(new URL("../public/shopify-stage/cursor.css", import.meta.url), "utf8");
+  assert.match(css, /\.pr-direct-card::after \{[^}]*pointer-events: none/);
 });

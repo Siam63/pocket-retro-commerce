@@ -387,7 +387,6 @@ test("both storefronts load one shared copy of the tracking module and make no g
   const read = path => readFileSync(new URL("../public/" + path, import.meta.url), "utf8");
   const version = source => source.match(/meta-tracking\.js\?v=([\w-]+)/)[1];
   assert.equal(version(read("shopify-stage/index.html")), version(read("shopify-stage/store.js")));
-  for (const page of ["index.html", "shopify-stage/index.html"]) {
-    assert.doesNotMatch(read(page).match(/<div class="pr-hero-trust">([\s\S]*?)<\/div>/)[1], /games/i);
-  }
+  assert.doesNotMatch(read("index.html").match(/<div class="pr-hero-trust">([\s\S]*?)<\/div>/)[1], /games/i);
+  assert.doesNotMatch(read("shopify-stage/index.html").match(/<ul class="nx-facts">([\s\S]*?)<\/ul>/)[1], /games/i);
 });

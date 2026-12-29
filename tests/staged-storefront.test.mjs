@@ -158,13 +158,14 @@ test("catalogue release blocks new legacy orders in both modes without blocking 
   }
 });
 
-test("each storefront initializes catalogue controls only through its renderer", () => {
+test("each storefront starts from one entry script, and only the legacy one has a catalogue grid", () => {
   const readPublic = path => readFileSync(new URL("../public/" + path, import.meta.url), "utf8");
-  for (const [page, entry] of [["index.html", "holiday-shop.js"], ["shopify-stage/index.html", "shopify-stage/store.js"]]) {
-    const html = readPublic(page);
-    assert.equal((html.match(/id="pr-catalogue-editions"/g) ?? []).length, 1);
-    assert.doesNotMatch(html, /src="[^"]*catalogue-filter\.js/);
-    assert.ok(html.includes('src="/' + entry + '?'));
-    assert.match(readPublic(entry), /from ['"][^'"]*catalogue-filter\.js\?v=[^'"]+/);
-  }
+  const legacy = readPublic("index.html");
+  assert.equal((legacy.match(/id="pr-catalogue-editions"/g) ?? []).length, 1);
+  assert.doesNotMatch(legacy, /src="[^"]*catalogue-filter\.js/);
+  assert.ok(legacy.includes('src="/holiday-shop.js?'));
+  assert.match(readPublic("holiday-shop.js"), /from ['"][^'"]*catalogue-filter\.js\?v=[^'"]+/);
+  const live = readPublic("shopify-stage/index.html");
+  assert.ok(live.includes('src="/shopify-stage/store.js?'));
+  assert.doesNotMatch(live + readPublic("shopify-stage/store.js"), /pr-catalogue-editions|catalogue-filter/);
 });

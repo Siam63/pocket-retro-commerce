@@ -102,7 +102,7 @@ export function renderGallery(products) {
 }
 
 export function installGallery(){
-  if($('#pr-gallery') || !$('#shop'))return;
+  if($('#pr-gallery'))return;
   const section=$el('section','pr-gallery');section.id='pr-gallery';
   const head=$el('div','pr-gallery-heading');
   head.append($el('span','pr-gallery-eyebrow','THE POCKET RETRO SHOWCASE'));
@@ -130,9 +130,7 @@ export function installGallery(){
   const thumbsWrap=$el('div','pr-gallery-thumbs-wrap');thumbsWrap.append(thumbs);
   content.append(layout,thumbsWrap);
   section.append(head,content);
-  const highlight=$('.pr-highlights');
-  if(highlight)highlight.insertAdjacentElement('afterend',section);
-  else ($('#colours')||$('#shop')).insertAdjacentElement('beforebegin',section);
+  $('#checkout').before(section);
   gallery=section;
   const nav=$('header nav');if(nav&&!$('a[href="#pr-gallery"]',nav)){
     const anchor=$el('a','','Gallery');anchor.href='#pr-gallery';const shopLink=$('a[href="#shop"]',nav);

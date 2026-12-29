@@ -1,15 +1,15 @@
 import { trackMeta } from "../meta-tracking.js?v=bundles-1";
-import { shopifyImageSources, showProductPhoto } from '../product-photo.js?v=free-shipping-1';
-import { editions, imageURL, money } from '../catalogue.js?v=free-shipping-1';
-import { appendAccessoryCards, consoleCatalogueCard, consoleCatalogueCards } from '../catalogue-filter.js?v=free-shipping-1';
+import { showProductPhoto } from '../product-photo.js?v=free-shipping-1';
+import { editions, money } from '../catalogue.js?v=free-shipping-1';
+import { installSections, renderHomeAccessories } from './home-sections.js?v=redesign-1';
 import { renderDirectAccessories } from './direct-accessories.js?v=free-shipping-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=neon-1';
-import { installProtectedBundle, renderProtectedBundle } from './protected-bundle.js?v=free-shipping-1';
-import { installTwoPlayerBundle, renderTwoPlayerBundle } from './two-player-bundle.js?v=neon-1';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=redesign-1';
+import { installProtectedBundle, renderProtectedBundle } from './protected-bundle.js?v=redesign-1';
+import { installTwoPlayerBundle, renderTwoPlayerBundle } from './two-player-bundle.js?v=redesign-1';
 import { createCartRefresh } from './cart-refresh.js?v=1';
 import { catalogueAfterFailure } from './purchase-state.js?v=1';
-import { installGallery, renderGallery } from './showcase-gallery.js?v=free-shipping-1';
-import { installPages } from './pages.js?v=free-shipping-1';
+import { installGallery, renderGallery } from './showcase-gallery.js?v=redesign-1';
+import { installPages } from './pages.js?v=redesign-1';
 import { offer, offerClaimed, saveOfferChoice } from './offer.js?v=1';
 import { installOffer, installSnow } from './seasonal.js?v=free-shipping-1';
 
@@ -43,47 +43,6 @@ function button(text, action) {
   node.type = 'button';
   node.addEventListener('click', action);
   return node;
-}
-
-function productActions(product) {
-  const add = button('Add to Cart', () => addToCart(product));
-  add.className = 'primary';
-  add.disabled = !(product?.available && catalogue.cartEnabled);
-  if (!catalogue.purchasingEnabled || add.disabled) return [add];
-  const buy = button('Buy Now', () => addToCart(product, undefined, true));
-  buy.className = 'primary';
-  return [add, buy];
-}
-
-function renderProducts() {
-  const grid = $('#products');
-  grid.replaceChildren();
-  const variants = new Map(catalogue.products.filter(product => product.edition)
-    .map(product => [product.edition + ':' + product.colour, product]));
-  grid.append(...consoleCatalogueCards((key, colour) => {
-    const product = variants.get(key + ':' + colour);
-    const card = consoleCatalogueCard(key, colour);
-    const photo = imageURL(product?.image);
-    const sources = shopifyImageSources(photo);
-    if (sources) {
-      const image = card.querySelector('img');
-      const local = { srcset: image.srcset, src: image.src };
-      image.onerror = () => {
-        image.onerror = null;
-        Object.assign(image, local);
-      };
-      image.srcset = sources;
-      image.src = photo;
-    }
-    const price = element('div', 'price', money(product?.price_cents ?? editions[key].price));
-    const stock = element('span', product?.available ? 'stock' : 'stock sold',
-      product?.available ? 'Available' : product ? 'Sold out' :
-        catalogue.status === 'loading' ? 'Checking availability…' : 'Currently unavailable');
-    card.append(price, stock);
-    if (product?.available && catalogue.cartEnabled) card.append(...productActions(product));
-    return card;
-  }));
-  appendAccessoryCards(grid);
 }
 
 // Search listings show these beside the price. Keep them in step with the shipping and return policies.
@@ -143,7 +102,7 @@ async function refreshCatalogue() {
     renderEditionShop(catalogue);
     renderTwoPlayerBundle(catalogue);
     renderProtectedBundle(catalogue);
-    renderProducts();
+    renderHomeAccessories(catalogue, addToCart);
     renderDirectAccessories(catalogue, addToCart);
     renderGallery(catalogue.products);
     renderProductMetadata();
@@ -212,10 +171,7 @@ function installDrawer() {
   trigger.className = 'pr-cart-open';
   trigger.setAttribute('aria-label', 'Open shopping cart');
   trigger.setAttribute('aria-haspopup', 'dialog');
-  trigger.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l4 15h11l3-10H6"/></svg>
-    <span id="pr-cart-count" aria-hidden="true" hidden></span>`;
+  trigger.innerHTML = 'Cart<span id="pr-cart-count" aria-hidden="true" hidden></span>';
   $('body > header').append(trigger);
   drawer = element('dialog', 'pr-cart-drawer');
   drawer.id = 'pr-cart-drawer';
@@ -500,9 +456,10 @@ async function claimOffer() {
 
 function init() {
   installSnow();
-  installEditionShop(addToCart);
+  installSections();
   installTwoPlayerBundle(addPairToCart);
   installProtectedBundle(addToCart);
+  installEditionShop(addToCart);
   installGallery();
   installDrawer();
   installPages();
@@ -512,7 +469,6 @@ function init() {
   };
   window.addEventListener('pr:route', syncRoute);
   installOffer({ canOffer: () => catalogue.cartEnabled && catalogue.purchasingEnabled, onClaim: claimOffer });
-  renderProducts();
   refreshCatalogue();
   refreshCart();
   window.addEventListener('focus', refreshCart);

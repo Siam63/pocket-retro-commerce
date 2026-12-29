@@ -250,3 +250,13 @@ Set a price that covers CJ's shipping, because customers get free shipping.
 every deploy, on demand, and three times a day when the scheduled check starts them. They cover search
 metadata, cart, bundles, latency and checkout up to payment. Add a test there for each main feature you ship.
 Known and fixed bugs are in `uat/BUG-LOG.md`. The tests never enter contact or payment details.
+
+## Storefront design
+
+The live storefront is `public/shopify-stage/index.html` with `redesign.css`, loaded last so it settles every older style. The homepage, Consoles and Gaming Bundles pages share the same sections. `pages.js` lists which sections each page shows.
+
+- **Colours.** `looks.js` holds the swatch, background and text hue for each console colour. Choosing a colour sets `--f`, `--ink` and `--sh`, and the whole page follows. Every other neutral is a shade of navy, hue 224.
+- **Console photos.** The large cut-outs live in `public/images/shell/` as `{colour}-1100.webp`, `{colour}-560.webp` and `{colour}-glass.webp`. They are separate from the photos in Shopify, so replace both when a console's look changes. Update the width in `looks.js` if the crop changes.
+- **Text written into the page.** The price ($84.99) and the offer line are in `index.html` so they appear at once. The price updates from Shopify. Tests check both against `catalogue.js` and `offer.js`.
+- **Real or fake.** The comparison follows R36S community guides. Check it against a current unit when a new batch arrives.
+- **Fonts.** Anybody, Hanken Grotesk and JetBrains Mono are served from `public/fonts/` under the SIL Open Font License.

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { existsSync } from "node:fs";
-import { gamingBundles, protectedConsolePhoto, renderGamingBundles } from "../public/bundle-collection.js";
+import { gamingBundles, protectedConsolePhoto } from "../public/bundle-collection.js";
 import { colours, editions } from "../public/catalogue.js";
-import { protectedBundleActions } from "../public/shopify-stage/protected-bundle.js";
+import { protectedBundleCard } from "../public/shopify-stage/protected-bundle.js";
 import { onRequestGet as getProducts } from "../functions/api/products.js";
 import { onRequestPost as postCart } from "../functions/api/cart.js";
 
@@ -35,9 +35,10 @@ function mock(t) {
 }
 
 test("the live card can be bought and carries the blurb", () => {
-  const html = renderGamingBundles("", protectedBundleActions());
+  const html = protectedBundleCard();
   assert.match(html, /Protected Bundle/);
-  assert.match(html, /\$109\.99 CAD<\/strong><\/div>\s*<p class="pr-collection-blurb">Essential protection bundle for your R36S device\.<\/p>/);
+  assert.equal(gamingBundles.kit.priceCents, 10999);
+  assert.match(html, /<strong>Essential protection bundle for your R36S device\.<\/strong>/);
   assert.doesNotMatch(html, /Coming Soon|Complete Kit/);
   assert.equal(html.match(/<option /g).length, 12);
 });

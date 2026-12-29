@@ -1,30 +1,8 @@
-/* Cursor effects. cursor.js adds these layers after the hero photo loads. */
-.pr-rig { --height: 390px; position: relative; display: flex; align-items: center; justify-content: center; width: min(100%, 440px); height: var(--height); animation: pr-float 7s ease-in-out infinite; }
-.pr-hero-visual .pr-rig .pr-hero-main { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; animation: none; transform: none; filter: none; }
-.pr-rig-photo { position: relative; width: min(100%, var(--height) * 1.5); aspect-ratio: 3 / 2; filter: drop-shadow(0 24px 24px rgba(0, 0, 0, .28)); pointer-events: none; }
-.pr-rig-console { position: absolute; inset: 0; background-size: 100% 100%; will-change: transform; }
-.pr-rig-front { clip-path: inset(0 48.57% 0 0); transform-origin: 29.6% 48.5%; }
-.pr-rig-back { clip-path: inset(0 0 0 51.43%); transform-origin: 73.1% 48.4%; }
-.pr-rig-console > span { position: absolute; }
-.pr-rig-console i { position: absolute; inset: 0; }
-.pr-rig-screen { overflow: hidden; }
-.pr-rig-stick i, .pr-rig-button i { border-radius: 50%; }
-.pr-rig-stick { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .55)); }
-.pr-rig-button { --near: 0; border-radius: 50%; transition: transform .09s ease-out; box-shadow: 0 0 calc(var(--near) * 16px) calc(var(--near) * 4px) color-mix(in srgb, var(--glow) calc(var(--near) * 100%), transparent); }
-.pr-rig-button i { filter: brightness(calc(1 + var(--near) * 1.1)); }
-.pr-rig-light { position: absolute; inset: 0; opacity: 0; mask-size: 100% 100%; -webkit-mask-size: 100% 100%; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, .42), rgba(190, 160, 255, .16) 16%, transparent 38%); mix-blend-mode: screen; }
-.pr-hero-dots { position: absolute; inset: 0; z-index: 0; opacity: 0; pointer-events: none; background-image: radial-gradient(#a8d8ff 1.1px, transparent 1.1px); background-size: 23px 23px; mask-image: radial-gradient(circle 190px at var(--x, 50%) var(--y, 50%), #000, transparent); -webkit-mask-image: radial-gradient(circle 190px at var(--x, 50%) var(--y, 50%), #000, transparent); }
-
-/* Same heights as the hero photo in experience.css. */
-@media (max-width: 1000px) { .pr-rig { --height: 315px; } }
-@media (max-width: 760px) { .pr-rig { --height: 270px; } }
-
+/* Accessory cards catch the cursor's light. cursor.js moves it. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  #products .product, .pr-direct-card, .pr-highlight, .pr-dual-explainer__grid figure { position: relative; }
-  :is(#products .product, .pr-direct-card, .pr-highlight, .pr-dual-explainer__grid figure)::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s; background: radial-gradient(circle 240px at var(--x, 50%) var(--y, 50%), rgba(125, 190, 255, var(--card-light, .17)), transparent); box-shadow: inset 0 0 0 1px rgba(140, 200, 255, var(--card-edge, .5)); }
-  /* These photos are dark, so they need a brighter light. */
-  .pr-dual-explainer__grid figure { --card-light: .34; --card-edge: .95; }
-  .pr-lit:is(#products .product, .pr-direct-card, .pr-highlight, .pr-dual-explainer__grid figure)::after { opacity: 1; }
-  #products .pr-console-card-link img { transition: transform .2s ease-out; }
-  #products .pr-lit .pr-console-card-link img { transform: perspective(700px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.04); }
+  .pr-direct-card { position: relative; }
+  .pr-direct-card::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s; }
+  .pr-direct-card.pr-lit::after { opacity: 1; }
+  .pr-direct-card img { transition: transform .2s ease-out; }
+  .pr-direct-card.pr-lit img { transform: perspective(700px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); }
 }

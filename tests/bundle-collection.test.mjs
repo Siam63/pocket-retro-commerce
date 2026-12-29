@@ -35,14 +35,12 @@ test('the Protected Bundle and accessories display planned prices and disable pu
   assert.doesNotMatch(bundles + accessories, /<a |data-add|gid:\/\/|<form|\/checkout/);
 });
 
-test('both storefronts link to the single bundle section above the Dual RAM information', () => {
-  for (const directory of ['public', 'public/shopify-stage']) {
-    const html = readFileSync(directory + '/index.html', 'utf8');
-    const editionShop = readFileSync(directory + '/edition-shop.js', 'utf8');
-    assert.match(html, /href="\/gaming-bundles#pr-bundle-collection">Bundles/);
-    assert.doesNotMatch(html, /id="pr-bundle-collection"/);
-    assert.match(editionShop, /id="pr-bundle-collection"[^>]*>[^<]*<\/section>\s*<div[^>]+id="pr-ed-dual-feature"/);
-    assert.doesNotMatch(html, /id="pr-accessory-collection"|Browse R36S accessories and check Shopify availability/);
-    assert.match(html, /id="pr-catalogue-editions"/);
-  }
+test('both storefronts link to a single bundle section', () => {
+  const legacy = readFileSync('public/index.html', 'utf8');
+  assert.match(legacy, /href="\/gaming-bundles#pr-bundle-collection">Bundles/);
+  assert.doesNotMatch(legacy, /id="pr-bundle-collection"/);
+  assert.match(readFileSync('public/edition-shop.js', 'utf8'), /id="pr-bundle-collection"[^>]*>[^<]*<\/section>\s*<div[^>]+id="pr-ed-dual-feature"/);
+  const live = readFileSync('public/shopify-stage/index.html', 'utf8');
+  assert.match(live, /href="\/gaming-bundles">Bundles/);
+  assert.equal(live.match(/id="pr-bundle-collection"/g).length, 1);
 });

@@ -1,182 +1,124 @@
-import { renderGamingBundles, scrollToGamingBundles } from '../bundle-collection.js?v=free-shipping-1';
-import { protectedBundleActions } from './protected-bundle.js?v=free-shipping-1';
-import { twoPlayerCard } from './two-player-bundle.js?v=neon-1';
+import { dress, lookOrder, shellColour, shellPhoto, showPhoto } from './looks.js?v=redesign-1';
 import { hidesRestockSignup, purchaseMessage } from './purchase-state.js?v=1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
-import { showProductPhoto } from '../product-photo.js?v=free-shipping-1';
-import { colours, editions, editionHeadline, publicEdition, exteriorReferenceDisclaimer, originalSubtitle, money } from '../catalogue.js?v=free-shipping-1';
+import { colours, editions, money } from '../catalogue.js?v=free-shipping-1';
 
 const $ = selector => document.querySelector(selector);
-let current = 'dual';
-let colour = editions[current].colours[0];
+const edition = editions.dual;
+// Pages with their own buying decision, or none, do without the quick-buy bar.
+const barPages = ['/', '/consoles', '/reviews', '/faq', '/about'];
+let colour = lookOrder[0];
 let catalogue = { products: [], status: 'loading', cartEnabled: false };
 let addToCart;
 let submitting = false;
+let heroVisible = true;
+
+const priceText = product => money(product?.price_cents ?? edition.price).replace(' CAD', '');
+const find = key => catalogue.products.find(product => product.edition === 'dual' && product.colour === key);
+
+async function buy(buyNow) {
+  const product = find(colour);
+  if (submitting || !product?.available) return;
+  submitting = true;
+  updatePurchaseButtons(product);
+  let message = '';
+  try {
+    message = await addToCart(product, undefined, buyNow);
+  } finally {
+    submitting = false;
+    renderSelection();
+    if (message && find(colour)?.id === product.id) $('#pr-ed-message').textContent = message;
+  }
+}
+
+function choose(key) {
+  colour = key;
+  renderSelection();
+  window.dispatchEvent(new CustomEvent('pr:colour', { detail: { colour } }));
+}
 
 export function installEditionShop(add) {
   addToCart = add;
-  const params = new URLSearchParams(location.search);
-  const edition = publicEdition(params.get('edition')) || 'dual', requestedColour = params.get('colour');
-  if (Object.hasOwn(editions, edition)) {
-    current = edition;
-    colour = editions[edition].colours.includes(requestedColour) ? requestedColour : editions[edition].colours[0];
-  }
-  const section = document.createElement('section');
-  section.id = 'pr-edition-shop';
-  section.className = 'pr-edition-shop';
-  section.innerHTML = `
-    <div class="pr-ed-head"><span>ORIGINAL DUAL RAM</span><h2>${editionHeadline}</h2><p>${originalSubtitle}</p></div>
-      <div class="pr-ed-layout">
-      <div class="pr-ed-photo"><span id="pr-ed-tag"></span><img id="pr-ed-image" decoding="async" loading="lazy" hidden>
-      <div class="pr-ed-photo-empty" id="pr-ed-photo-empty" hidden>
-          <span class="pr-ed-photo-swatch" aria-hidden="true"></span>
-          <strong data-photo-colour></strong>
-          <p>Product image pending</p><small>Exact exterior pending supplier confirmation</small>
-        </div></div>
-      <div class="pr-ed-panel"><div id="pr-ed-kicker"></div><h3 id="pr-ed-title"></h3>
-        <p id="pr-ed-specs"></p>
-        <div class="pr-ed-select-label">Colour <strong id="pr-ed-colour"></strong></div>
-        <div id="pr-ed-swatches" class="pr-ed-swatches" role="group" aria-label="Console colour"></div>
-        <p id="pr-ed-stock" role="status"></p>
-        <label class="pr-ed-bundle" hidden><input id="pr-ed-bundle" type="checkbox">
-          <span><b>Add carrying case + 2 screen protectors</b><small id="pr-ed-bundle-price"></small></span>
-        </label>
-        <div class="pr-ed-buy"><strong id="pr-ed-price">—</strong><span class="pr-ed-shipping">Free Shipping to Canada</span><button class="primary" id="pr-ed-add" type="button" disabled>Add to Cart</button>
-        <button class="primary" id="pr-ed-now" type="button" hidden disabled>Buy Now</button></div>
-        <p class="pr-ed-disclaimer">Games not included. Emulators included, so you can add games you have the right to use.</p>
-        ${restockNotify}<p id="pr-ed-message" role="status"></p>
-      </div>
-    </div>
-      <p class="pr-ed-disclaimer pr-ed-exterior-reference">${exteriorReferenceDisclaimer}</p>
-      <section id="pr-bundle-collection" aria-labelledby="pr-bundle-collection-title">${renderGamingBundles(twoPlayerCard(), protectedBundleActions())}</section>
-      <div class="pr-ed-feature pr-dual-explainer" id="pr-ed-dual-feature" hidden>
-        <div class="pr-dual-explainer__head"><span>UNDER THE SHELL</span><h3>What does Dual RAM mean?</h3><p>Dual RAM refers to two RAM chips on the circuit board. The example below shows where the chips sit on an R36S board.</p></div>
-        <div class="pr-dual-explainer__grid">
-          <figure><img src="/images/dual-ram-board-reference.webp" alt="R36S circuit board with two RAM chips stacked on the left side of the processor" loading="lazy"><figcaption><strong>Two RAM chips</strong><span>Visible together next to the processor on this example board.</span></figcaption></figure>
-          <figure><img src="/images/dual-ram-chip-promo.webp" alt="R36S Original promotional illustration showing its dual-chip board design" loading="lazy"><figcaption><strong>ArkOS 2.0 · R36S Original</strong><span>Illustrative promotional image; internal components are shown for explanation.</span></figcaption></figure>
-        </div>
-        <p class="pr-dual-explainer__note">The R36S Original features a V30 motherboard with the latest production date for this edition. Images are for illustrative purposes only.</p>
-      </div>`;
-  $('#shop .sectionhead').before(section);
-  scrollToGamingBundles();
-
-  for (const [id, buyNow] of [['#pr-ed-add', false], ['#pr-ed-now', true]]) {
-    $(id).addEventListener('click', async () => {
-      const product = selected();
-      if (!product || submitting || $(id).disabled) return;
-      submitting = true;
-      $('#pr-ed-add').disabled = $('#pr-ed-now').disabled = true;
-      const bundle = $('#pr-ed-bundle').checked ? availableBundle() : undefined;
-      try {
-        const result = await addToCart(product, bundle, buyNow);
-        renderSelection();
-        if (result && selected()?.id === product.id) $('#pr-ed-message').textContent = result;
-      } finally {
-        submitting = false;
-        updatePurchaseButtons(selected());
-      }
-    });
-  }
-  window.addEventListener('pr:select-colour', event => {
-    const value = event.detail?.colour;
-    if (!Object.hasOwn(colours, value)) return;
-    colour = value;
-    const requested = publicEdition(event.detail?.edition);
-    if (Object.hasOwn(editions, requested) && editions[requested].colours.includes(value)) selectEdition(requested);
-    else selectEdition(editions[current].colours.includes(value) ? current : 'dual');
-  });
-  renderEditionShop(catalogue);
-}
-
-function availableBundle() {
-  return catalogue.products.find(product => product.accessory === 'bundle' && product.available);
-}
-
-function selected() {
-  return catalogue.products.find(product => product.edition === current && product.colour === colour);
-}
-
-function selectEdition(id) {
-  current = id;
-  if (!editions[id].colours.includes(colour)) colour = editions[id].colours[0];
-  const buttons = editions[id].colours.map(key => {
-    const [label, hex] = colours[key];
+  const requested = new URLSearchParams(location.search).get('colour');
+  if (lookOrder.includes(requested)) colour = requested;
+  $('#pr-ed-swatches').replaceChildren(...lookOrder.map(key => {
     const button = document.createElement('button');
-    button.className = 'pr-ed-chip';
     button.type = 'button';
+    button.className = 'nx-swatch';
     button.dataset.colour = key;
-    button.style.setProperty('--dot', hex);
-    const dot = document.createElement('i');
-    dot.setAttribute('aria-hidden', 'true');
-    const text = document.createElement('span');
-    text.textContent = label;
-    button.append(dot, text);
-    button.addEventListener('click', () => {
-      colour = key;
-      renderSelection();
-    });
+    button.style.backgroundColor = shellColour(key);
+    button.addEventListener('click', () => choose(key));
     return button;
+  }));
+  $('#pr-ed-restock').innerHTML = restockNotify;
+  for (const [id, buyNow] of [['#pr-ed-add', false], ['#pr-ed-now', true], ['#pr-bar-add', false]])
+    $(id).addEventListener('click', () => buy(buyNow));
+  window.addEventListener('pr:select-colour', event => {
+    if (lookOrder.includes(event.detail?.colour)) choose(event.detail.colour);
   });
-  $('#pr-ed-swatches').replaceChildren(...buttons);
-  renderSelection();
+  window.addEventListener('pr:route', renderBar);
+  new IntersectionObserver(([entry]) => {
+    heroVisible = entry.isIntersecting;
+    renderBar();
+  }).observe($('#pr-edition-shop'));
+  choose(colour);
+}
+
+function renderBar() {
+  const path = location.pathname.replace(/\/$/, '') || '/';
+  const shown = barPages.includes(path) && !(heroVisible && ['/', '/consoles'].includes(path));
+  $('#pr-buy-bar').dataset.shown = String(shown);
+  document.documentElement.toggleAttribute('data-buy-bar', shown);
 }
 
 function renderSelection() {
-  const edition = editions[current];
-  const product = selected();
+  const product = find(colour);
   const [label] = colours[colour];
-  document.querySelectorAll('#pr-edition-shop [data-edition]').forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.edition === current));
-  });
-  document.querySelectorAll('#pr-ed-swatches button').forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.colour === colour));
-  });
-  $('#pr-ed-colour').textContent = label;
-  $('#pr-ed-kicker').textContent = current === 'dual' ? edition.name : edition.position;
-  $('#pr-ed-tag').textContent = edition.name;
-  $('#pr-ed-title').textContent = edition.name + ' · ' + label;
-
-  updateRestockNotify($('[data-restock-signup]'), { edition: current, colour,
-    label: edition.name + ' · ' + label, source: 'shopify',
-    hidden: hidesRestockSignup(catalogue, product) });
-  $('#pr-ed-specs').textContent = edition.features.join(' · ');
-  const dual = current === 'dual';
-  $('#pr-ed-dual-feature').hidden = !dual;
-  showProductPhoto($('#pr-ed-image'), {
-    edition: current, colour, image: product?.image, sizes: '(max-width: 760px) 85vw, 43vw',
-    empty: $('#pr-ed-photo-empty'),
-  });
+  const name = edition.name + ' · ' + label;
+  dress(document.documentElement, colour);
+  for (const button of $('#pr-ed-swatches').children) {
+    const key = button.dataset.colour;
+    const soldOut = catalogue.status === 'ready' && !find(key)?.available;
+    button.setAttribute('aria-pressed', String(key === colour));
+    button.setAttribute('aria-label', colours[key][0] + (soldOut ? ', sold out' : ''));
+    button.title = button.getAttribute('aria-label');
+    button.toggleAttribute('data-sold', soldOut);
+  }
   const image = $('#pr-ed-image');
-  image.dataset.metaProduct = product?.id || current + ':' + colour;
+  showPhoto(image, shellPhoto(colour));
+  image.dataset.metaProduct = product?.id || 'dual:' + colour;
   image.dataset.metaPrice = product?.price_cents ?? edition.price;
-  image.dataset.metaName = edition.name + ' · ' + label;
+  image.dataset.metaName = name;
   window.dispatchEvent(new Event('pr:meta-product'));
+
+  $('#pr-ed-colour').textContent = label;
   const stock = $('#pr-ed-stock');
   stock.dataset.available = String(Boolean(product?.available));
-  stock.textContent = product ? (product.available ? 'Available' : 'Sold out')
-    : catalogue.status === 'loading' ? 'Checking availability…'
-    : catalogue.status === 'offline' ? 'Unable to check live availability' : 'Currently unavailable';
-  const bundle = availableBundle();
-  const option = $('#pr-ed-bundle');
-  option.closest('label').hidden = !(bundle && catalogue.cartEnabled);
-  if (!bundle) option.checked = false;
-  $('#pr-ed-bundle-price').textContent = bundle ? money(bundle.price_cents) : '';
-  $('#pr-ed-price').textContent = money(product?.price_cents ?? edition.price);
+  stock.textContent = product ? (product.available ? 'In stock' : 'Sold out')
+    : catalogue.status === 'loading' ? 'Checking stock…'
+    : catalogue.status === 'offline' ? 'Unable to check live stock' : 'Currently unavailable';
+  for (const id of ['#pr-ed-price', '#pr-real-price', '#pr-bar-price']) $(id).textContent = priceText(product);
+  $('#pr-bar-colour').textContent = label;
+  showPhoto($('#pr-bar-image'), { src: `/images/shell/${colour}-560.webp` });
+  updateRestockNotify($('[data-restock-signup]'), { edition: 'dual', colour, label: name, source: 'shopify',
+    hidden: hidesRestockSignup(catalogue, product) });
+  // Nothing to say while everything works. Paused and offline states are explained.
+  $('#pr-ed-message').textContent = catalogue.cartEnabled ? '' : purchaseMessage(catalogue);
   updatePurchaseButtons(product);
-  $('#pr-ed-message').textContent = purchaseMessage(catalogue);
 }
 
 function updatePurchaseButtons(product) {
-  const enabled = product?.available && catalogue.cartEnabled && !submitting;
-  $('#pr-ed-add').hidden = !catalogue.cartEnabled;
-  $('#pr-ed-add').disabled = !enabled;
-  $('#pr-ed-now').hidden = !(catalogue.cartEnabled && catalogue.purchasingEnabled);
+  const enabled = Boolean(product?.available && catalogue.cartEnabled && !submitting);
+  const paused = catalogue.status !== 'loading' && !catalogue.cartEnabled;
+  $('#pr-ed-add').disabled = $('#pr-bar-add').disabled = !enabled;
+  $('#pr-ed-add').hidden = paused;
+  $('#pr-ed-now').hidden = catalogue.status !== 'loading' && !(catalogue.cartEnabled && catalogue.purchasingEnabled);
   $('#pr-ed-now').disabled = !(enabled && catalogue.purchasingEnabled);
+  $('#pr-ed-add').textContent = $('#pr-bar-add').textContent =
+    product && !product.available ? 'Sold out' : submitting ? 'Adding…' : 'Add to cart';
 }
 
 export function renderEditionShop(data) {
   catalogue = data;
-
-  if (!$('#pr-ed-swatches').children.length) selectEdition(current);
-  else renderSelection();
+  renderSelection();
 }

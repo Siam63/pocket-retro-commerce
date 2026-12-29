@@ -18,7 +18,7 @@ function makeLink([href, label]) {
   return Object.assign(document.createElement('a'), { href, textContent: label });
 }
 
-export function installNavigation(nav) {
+export function installNavigation(nav, { primary = primaryLinks, more: extra = moreLinks } = {}) {
   const header = nav.parentElement;
   const compact = matchMedia('(max-width: 900px)');
   nav.id = 'pr-main-nav';
@@ -30,8 +30,9 @@ export function installNavigation(nav) {
     <div id="pr-nav-more-links" class="pr-nav-more-links" hidden></div>`;
   const moreToggle = more.querySelector('button');
   const morePanel = more.querySelector('.pr-nav-more-links');
-  morePanel.append(...moreLinks.map(makeLink));
-  nav.replaceChildren(...primaryLinks.map(makeLink), more, makeLink(['/checkout', 'Checkout']));
+  morePanel.append(...extra.map(makeLink));
+  nav.replaceChildren(...primary.map(makeLink), more);
+  if (!extra.some(([href]) => href === '/checkout')) nav.append(makeLink(['/checkout', 'Checkout']));
 
   const menu = document.createElement('button');
   menu.type = 'button';
