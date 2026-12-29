@@ -162,8 +162,15 @@ html[data-scrolled] .pr-site-header .header-logo { width: 60px; height: 60px; }
 .nx-size-line { fill: none; stroke: var(--text); stroke-width: 2; }
 .nx-size-label text { fill: var(--text); font: 800 31px/1 "Hanken Grotesk", system-ui, sans-serif; }
 .nx-size-label .nx-inches { fill: var(--soft); font-weight: 600; font-size: 27px; }
-.nx-all-specs { padding-block: 10px; border-top: 1px solid var(--line); }
-.nx .nx-all-specs > summary { margin: 0 auto; padding: 14px var(--gutter); }
+.nx-all-specs { padding: clamp(24px, 3vw, 40px) 0; border-top: 1px solid var(--line); }
+.nx .nx-all-specs > summary { display: flex; align-items: center; justify-content: center; gap: 16px; width: min(560px, 100% - 2 * var(--gutter)); min-height: 72px; margin: 0 auto; padding: 14px 24px; border-radius: 14px; background: var(--f); color: var(--ink); font-size: 24px; list-style: none; }
+.nx .nx-all-specs > summary:hover { background: color-mix(in srgb, var(--f) 82%, #fff); }
+.nx-all-specs > summary::-webkit-details-marker { display: none; }
+.nx-all-specs > summary::after { content: ""; width: 11px; height: 11px; border: solid currentColor; border-width: 0 4px 4px 0; transform: translateY(-3px) rotate(45deg); transition: transform .2s; }
+.nx-all-specs[open] > summary::after { transform: translateY(3px) rotate(225deg); }
+.nx-all-specs[open] > summary { margin-bottom: 28px; }
+.nx-all-specs .nx-when-open, .nx-all-specs[open] .nx-when-closed { display: none; }
+.nx-all-specs[open] .nx-when-open { display: inline; }
 #pr-spec-tables { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(24px, 4vw, 56px); padding-block: 12px 44px; }
 #pr-spec-tables h3 { font-size: 21px; font-weight: 800; }
 #pr-spec-tables dl { margin: 8px 0 0; }
