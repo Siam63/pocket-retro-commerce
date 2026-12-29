@@ -137,6 +137,11 @@ html[data-scrolled] .pr-site-header .header-logo { width: 60px; height: 60px; }
 .nx-specs { background: var(--panel); }
 .nx-photo { position: relative; min-height: 480px; }
 .nx-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 80% 40%; }
+/* On wide screens the half is wider than the photo, so show the photo whole and fade both sides. */
+@media (min-width: 1800px) {
+  .nx-photo img { inset: 0 0 0 auto; width: auto; max-width: none; mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / .1) 5%, rgb(0 0 0 / .5) 13%, rgb(0 0 0 / .9) 21%, #000 27%, #000 82%, rgb(0 0 0 / .9) 86%, rgb(0 0 0 / .5) 91%, rgb(0 0 0 / .1) 97%, transparent); }
+  .nx-photo::after { display: none; }
+}
 @media (min-width: 901px) and (max-width: 1240px) { .nx-photo img { object-position: 60% 100%; } }
 .nx-photo::after {
   content: ""; position: absolute; inset: 0 0 0 auto; width: 20%;
