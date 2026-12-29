@@ -1,14 +1,14 @@
 import { trackMeta } from "../meta-tracking.js?v=be7745af8974";
 import { showProductPhoto } from '../product-photo.js?v=fb7924c38695';
 import { editions, money } from '../catalogue.js?v=c954f97288d3';
-import { installSections, renderHomeAccessories } from './home-sections.js?v=36b81ff35c5c';
+import { installSections, renderHomeAccessories } from './home-sections.js?v=ba13d65d3fcf';
 import { renderDirectAccessories } from './direct-accessories.js?v=fa8be34b3fcf';
 import { installEditionShop, renderEditionShop } from './edition-shop.js?v=eae900a7ef6f';
 import { installProtectedBundle, renderProtectedBundle } from './protected-bundle.js?v=d44456c413d0';
 import { installTwoPlayerBundle, renderTwoPlayerBundle } from './two-player-bundle.js?v=a6ea5e30f41f';
 import { createCartRefresh } from './cart-refresh.js?v=0dd8949782fd';
 import { catalogueAfterFailure } from './purchase-state.js?v=953ebb781c29';
-import { installGallery, renderGallery } from './showcase-gallery.js?v=f3c00247009b';
+import { installGallery, renderGallery } from './showcase-gallery.js?v=7b96eecd3bf1';
 import { installPages } from './pages.js?v=1c8f4ba585ab';
 import { offer, offerClaimed, saveOfferChoice } from './offer.js?v=235b2938e003';
 import { installOffer, installSnow } from './seasonal.js?v=33fa0585490b';

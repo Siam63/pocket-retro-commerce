@@ -1,6 +1,6 @@
 import { canadianShippingSummary } from '../shipping-policy.js?v=5b8bbba56e31';
 import { damagedReturn, returnPolicy } from '../return-policy-data.js?v=0f7c326e48f2';
-import { hardwareFAQs } from '../device-specs-data.js?v=f3ec73e95865';
+import { hardwareFAQs } from '../device-specs-data.js?v=d6cb35f36c33';
 
 // Approved FAQ copy for the Shopify and legacy storefronts.
 export const groups = [

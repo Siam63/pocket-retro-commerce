@@ -27,7 +27,7 @@ function installPixel() {
     const requested = ++activation;
     launcher.setAttribute('aria-busy', 'true');
     try {
-      ({ openPanel, closePanel } = await import('./panel.js?v=0dec1d173bd2').then(module => module.mountPixel(root, launcher)));
+      ({ openPanel, closePanel } = await import('./panel.js?v=9fa215317563').then(module => module.mountPixel(root, launcher)));
       if (!root.hidden && requested === activation) openPanel(event.detail === 0);
     } catch {
       if (root.querySelector('.pixel-unavailable')) return;
