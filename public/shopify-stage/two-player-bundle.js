@@ -89,7 +89,7 @@ export function renderTwoPlayerBundle(data) {
   const price = twoPlayerPrice(...pair.map(product => product || { price_cents: editions.dual.price }));
   card.querySelector('[data-two-price]').textContent = priceTag(price.bundle);
   card.querySelector('[data-two-separate]').textContent = priceTag(price.separate);
-  card.querySelector('[data-two-saving]').textContent = '$' + (twoPlayerSavingCents / 100).toFixed(2);
+  card.querySelector('[data-two-saving]').textContent = priceTag(twoPlayerSavingCents);
   const available = pair.every(product => product?.available);
   const ready = available && catalogue.cartEnabled && !submitting;
   card.querySelector('[data-two-add]').disabled = !ready;
