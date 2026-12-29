@@ -3,8 +3,8 @@ import { installNavigation } from '../storefront-navigation.js?v=redesign-3';
 import { createContactPage } from "../contact-form.js?v=free-shipping-1";
 
 const routes={ '/':['pr-edition-shop','why-genuine','device-specs','pr-bundle-collection','home-reviews','home-accessories','buying-help'], '/consoles':['pr-edition-shop','why-genuine','device-specs','buying-help'], '/gaming-bundles':['pr-bundle-collection','buying-help'], '/accessories':['pr-accessories','buying-help'], '/gallery':['pr-gallery'], '/checkout':['checkout'], '/reviews':['reviews'], '/faq':['faq-page'], '/shipping-returns':['shipping'], '/contact':['contact-page'], '/about':['about-page']};
-// "Real or fake" and "Specs" scroll in place on the pages that show those sections.
-const primaryLinks=[['/consoles','Console'],['/consoles#why-genuine','Real or fake'],['/consoles#device-specs','Specs'],['/gaming-bundles','Bundles'],['/accessories','Accessories'],['/reviews','Reviews']];
+// "Real vs. Fake" and "Specs" scroll in place on the pages that show those sections.
+const primaryLinks=[['/consoles','Console'],['/consoles#why-genuine','Real vs. Fake'],['/consoles#device-specs','Specs'],['/gaming-bundles','Bundles'],['/accessories','Accessories'],['/reviews','Reviews']];
 const moreLinks=[['/gallery','Gallery'],['/faq','FAQ'],['/shipping-returns','Shipping & Returns'],['/contact','Contact Us'],['/about','About Us'],['/checkout','Checkout']];
 const anchors={'#pr-accessory-collection':'/accessories','#pr-accessory-collection-title':'/accessories','#accessories':'/accessories','#shop':'/consoles','#colours':'/consoles','#pr-edition-shop':'/consoles','#pr-gallery':'/gallery','#pr-bundle-offer':'/consoles','#checkout':'/checkout','#reviews':'/reviews','#shipping':'/shipping-returns','#referrals':'/shipping-returns'};
 export function installPages(){
