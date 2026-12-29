@@ -9,7 +9,7 @@ import { installTwoPlayerBundle, renderTwoPlayerBundle } from './two-player-bund
 import { createCartRefresh } from './cart-refresh.js?v=1';
 import { catalogueAfterFailure } from './purchase-state.js?v=1';
 import { installGallery, renderGallery } from './showcase-gallery.js?v=redesign-3';
-import { installPages } from './pages.js?v=redesign-3';
+import { installPages } from './pages.js?v=real-vs-fake-1';
 import { offer, offerClaimed, saveOfferChoice } from './offer.js?v=1';
 import { installOffer, installSnow } from './seasonal.js?v=free-shipping-1';
 
