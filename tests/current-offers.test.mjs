@@ -64,3 +64,12 @@ test('no page or product record advertises a game count or built-in library', ()
       /\b\d[\d,]*\s*(\+|k\+?)?\s*(retro |classic |pre-?installed |built-in )?games\b|pre-?(installed|loaded) (games|library)|game libraries can vary|games you grew up with/i, path);
   }
 });
+
+test('the guarantee covers a faulty supplied memory card but not problems customers cause', () => {
+  const answers = Object.fromEntries(faqGroups().flatMap(group => group.entries).map(entry => [entry.id, entry.answer]));
+  assert.match(answers.warranty, /memory card that comes with your console is also covered if it is faulty/);
+  assert.match(answers['warranty-exclusions'], /using your own card or adding games or files incorrectly/);
+  for (const page of ['store-enhancements.js', 'shopify-stage/store-enhancements.js']) assert.match(read(page), /covered too if it is faulty/);
+  for (const page of ['store-enhancements.js', 'shopify-stage/store-enhancements.js', 'shopify-stage/index.html', 'pixel/faq-knowledge.js'])
+    assert.doesNotMatch(read(page), /SD card-related issues|faulty buttons and dead pixels\. Memory cards/);
+});
