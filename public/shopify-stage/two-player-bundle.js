@@ -1,6 +1,6 @@
-import { colours, editions, priceTag } from '../catalogue.js?v=price-77';
+import { colours, editions, priceTag } from '../catalogue.js?v=price-77b';
 import { freeShippingLabel } from '../shipping-policy.js?v=free-shipping-1';
-import { dress, lookOrder, shellPhoto, showPhoto } from './looks.js?v=price-77';
+import { dress, lookOrder, shellPhoto, showPhoto } from './looks.js?v=price-77b';
 
 // Shopify applies the saving through the automatic discount "2-Player Bundle".
 // Change the amount there and here together.

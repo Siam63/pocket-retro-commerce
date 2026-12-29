@@ -1,9 +1,9 @@
-import { imageURL, priceTag } from '../catalogue.js?v=price-77';
-import { directAccessories } from '../direct-accessories.js?v=price-77';
+import { imageURL, priceTag } from '../catalogue.js?v=price-77b';
+import { directAccessories } from '../direct-accessories.js?v=price-77b';
 import { performance, specGroups, specs } from '../device-specs-data.js?v=1';
-import { scrollToGamingBundles } from '../bundle-collection.js?v=price-77';
-import { protectedBundleCard } from './protected-bundle.js?v=price-77';
-import { twoPlayerCard } from './two-player-bundle.js?v=price-77';
+import { scrollToGamingBundles } from '../bundle-collection.js?v=price-77b';
+import { protectedBundleCard } from './protected-bundle.js?v=price-77b';
+import { twoPlayerCard } from './two-player-bundle.js?v=price-77b';
 
 const $ = selector => document.querySelector(selector);
 let shown = '';
