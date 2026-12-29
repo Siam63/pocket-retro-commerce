@@ -144,7 +144,7 @@ export const groups = [
         "id": "own-card",
         "category": "consoles",
         "question": "Can I use my own microSD card?",
-        "answer": "You can use compatible cards, but setting up the operating system and game files requires care. Make a backup before changing cards, as incompatible or incorrectly prepared cards can prevent the console from booting.",
+        "answer": "You can use compatible cards, but setting up the operating system and game files requires care. Make a backup before changing cards, as incompatible or incorrectly prepared cards can prevent the console from booting. Problems caused by your own card are not covered by our hardware guarantee.",
         "aliases": [],
         "keywords": []
       }
@@ -275,7 +275,7 @@ export const groups = [
         "id": "warranty",
         "category": "returns",
         "question": "Do your consoles have a warranty?",
-        "answer": "Yes. Every R36S console includes a one-year voluntary hardware guarantee for manufacturing-related defects, including faulty buttons and display defects such as dead pixels.",
+        "answer": "Yes. Every R36S console includes a one-year voluntary hardware guarantee for manufacturing-related defects, including faulty buttons and display defects such as dead pixels. The memory card that comes with your console is also covered if it is faulty.",
         "href": "/shipping-returns",
         "linkText": "Read the policy",
         "aliases": [
@@ -288,7 +288,7 @@ export const groups = [
         "id": "warranty-exclusions",
         "category": "returns",
         "question": "What is not covered by the hardware guarantee?",
-        "answer": "SD card and SD card-related issues, accidental damage, drops, liquid damage, and modified or altered devices are excluded from the voluntary guarantee. This does not limit applicable consumer rights.",
+        "answer": "Accidental damage, drops, liquid damage, and modified or altered devices are not covered by the voluntary guarantee. Neither are memory card problems caused by changes you make, such as using your own card or adding games or files incorrectly. This does not limit applicable consumer rights.",
         "aliases": [],
         "keywords": []
       },
@@ -462,7 +462,7 @@ export const groups = [
         "id": "failed-card",
         "category": "help",
         "question": "What if my SD card stops working?",
-        "answer": "First, power the console off fully. A damaged or improperly configured card may prevent startup or hide games. Keep a backup of your original files where possible. SD card-related issues are excluded from our voluntary one-year hardware guarantee, but you can still contact us for guidance.",
+        "answer": "First, power the console off fully. A damaged or improperly configured card may prevent startup or hide games. Keep a backup of your original files where possible. If the card that came with your console is faulty, our one-year hardware guarantee covers it. Problems caused by using your own card, or by adding games or files incorrectly, are not covered. Contact us either way and we can help you work out the cause.",
         "href": "/contact",
         "linkText": "Ask for help",
         "aliases": [],
