@@ -35,3 +35,18 @@ test('only versioned storefront assets are cached by browsers', async () => {
   assert.equal((await load('/shopify-stage/store.js?v=1')).headers.get('Cache-Control'), 'public, max-age=86400');
   assert.match((await load('/shopify-stage/store.js')).headers.get('Cache-Control'), /max-age=0/);
 });
+
+test('a file that has not reached Cloudflare yet is retried, and a page is never stored in its place', async t => {
+  const html = () => new Response('<html>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  const css = () => new Response('body{}', { headers: { 'Content-Type': 'text/css' } });
+  t.mock.method(globalThis, 'setTimeout', run => { run(); });
+  const load = fetched => onRequest({ request: new Request('https://fixture.example/shopify-stage/redesign.css?v=1'),
+    env: { SHOPIFY_STOREFRONT_ENABLED: 'true', ASSETS: { fetch: fetched } }, next: async () => html() });
+  let calls = 0;
+  const arrived = await load(async () => ++calls < 2 ? html() : css());
+  assert.equal(await arrived.text(), 'body{}');
+  assert.equal(calls, 2);
+  const never = await load(async () => html());
+  assert.equal(never.status, 404);
+  assert.equal(never.headers.get('Cache-Control'), 'no-store');
+});

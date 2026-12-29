@@ -19,8 +19,10 @@ test("every console colour has its photos and readable text on its background", 
   assert.deepEqual([...lookOrder].sort(), [...editions.dual.colours].sort());
   for (const colour of lookOrder) {
     const { src, srcset } = shellPhoto(colour);
-    for (const file of [src, glassPhoto(colour).src, ...srcset.split(", ").map(item => item.split(" ")[0])])
-      assert.ok(existsSync("public" + file), file);
+    for (const file of [src, glassPhoto(colour).src, ...srcset.split(", ").map(item => item.split(" ")[0])]) {
+      assert.match(file, /\?v=\d+$/);
+      assert.ok(existsSync("public" + file.split("?")[0]), file);
+    }
     const set = {};
     dress({ style: { setProperty: (name, value) => { set[name] = value; } } }, colour);
     const field = luminance([1, 3, 5].map(i => parseInt(set["--f"].slice(i, i + 2), 16) / 255));

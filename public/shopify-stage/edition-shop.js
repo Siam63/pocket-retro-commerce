@@ -1,4 +1,4 @@
-import { dress, lookOrder, shellColour, shellPhoto, showPhoto } from './looks.js?v=redesign-1';
+import { dress, lookOrder, photoVersion, shellColour, shellPhoto, showPhoto } from './looks.js?v=redesign-2';
 import { hidesRestockSignup, purchaseMessage } from './purchase-state.js?v=1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
 import { colours, editions, money } from '../catalogue.js?v=free-shipping-1';
@@ -99,7 +99,7 @@ function renderSelection() {
     : catalogue.status === 'offline' ? 'Unable to check live stock' : 'Currently unavailable';
   for (const id of ['#pr-ed-price', '#pr-real-price', '#pr-bar-price']) $(id).textContent = priceText(product);
   $('#pr-bar-colour').textContent = label;
-  showPhoto($('#pr-bar-image'), { src: `/images/shell/${colour}-560.webp` });
+  showPhoto($('#pr-bar-image'), { src: `/images/shell/${colour}-560.webp?v=${photoVersion}` });
   updateRestockNotify($('[data-restock-signup]'), { edition: 'dual', colour, label: name, source: 'shopify',
     hidden: hidesRestockSignup(catalogue, product) });
   // Nothing to say while everything works. Paused and offline states are explained.

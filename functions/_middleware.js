@@ -6,6 +6,18 @@ const storefrontPages = new Set([
   "/reviews", "/faq", "/shipping-returns", "/contact", "/about"
 ]);
 
+// Right after a release, Cloudflare can answer for a new file with the homepage because the file
+// has not reached that location yet. Saved copies of that answer would break the page for a day.
+async function storefrontAsset({ env, request, next }, url) {
+  const missing = response => !response.ok || /text\/html/.test(response.headers.get("Content-Type") || "");
+  let asset = await next();
+  for (let attempt = 1; missing(asset) && env.ASSETS && attempt <= 4; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 250 * attempt));
+    asset = await env.ASSETS.fetch(new Request(url, request));
+  }
+  return missing(asset) ? new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } }) : asset;
+}
+
 export async function onRequest(context) {
   const { env, request } = context;
   const url = new URL(request.url);
@@ -32,7 +44,7 @@ export async function onRequest(context) {
   }
   // Versioned scripts and styles change URL when they change, so browsers can keep them.
   if (request.method === "GET" && pathname.startsWith("/shopify-stage/") && url.searchParams.has("v")) {
-    const asset = await context.next();
+    const asset = await storefrontAsset(context, url);
     if (!asset.ok) return asset;
     const headers = new Headers(asset.headers);
     headers.set("Cache-Control", "public, max-age=86400");
