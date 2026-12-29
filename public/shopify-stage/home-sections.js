@@ -1,9 +1,9 @@
-import { imageURL, money } from '../catalogue.js?v=free-shipping-1';
-import { directAccessories } from '../direct-accessories.js?v=1';
+import { imageURL, priceTag } from '../catalogue.js?v=price-77';
+import { directAccessories } from '../direct-accessories.js?v=price-77';
 import { performance, specGroups, specs } from '../device-specs-data.js?v=1';
-import { scrollToGamingBundles } from '../bundle-collection.js?v=free-shipping-1';
-import { protectedBundleCard } from './protected-bundle.js?v=redesign-3';
-import { twoPlayerCard } from './two-player-bundle.js?v=redesign-3';
+import { scrollToGamingBundles } from '../bundle-collection.js?v=price-77';
+import { protectedBundleCard } from './protected-bundle.js?v=price-77';
+import { twoPlayerCard } from './two-player-bundle.js?v=price-77';
 
 const $ = selector => document.querySelector(selector);
 let shown = '';
@@ -48,7 +48,7 @@ export function renderHomeAccessories(catalogue, addToCart) {
     const name = element('h3');
     name.append(link);
     const row = element('div', 'nx-item-row');
-    row.append(element('strong', '', money(variant.price_cents).replace(' CAD', '')));
+    row.append(element('strong', '', priceTag(variant.price_cents)));
     if (!variant.available) row.append(element('span', '', 'Sold out'));
     else if (variants.length > 1) {
       const choose = element('a', 'nx-button', 'Choose');

@@ -1,7 +1,7 @@
-import { dress, lookOrder, photoVersion, shellColour, shellPhoto, showPhoto } from './looks.js?v=redesign-3';
+import { dress, lookOrder, photoVersion, shellColour, shellPhoto, showPhoto } from './looks.js?v=price-77';
 import { hidesRestockSignup, purchaseMessage } from './purchase-state.js?v=1';
 import { restockNotify, updateRestockNotify } from '../restock-notify.js?v=2';
-import { colours, editions, money } from '../catalogue.js?v=free-shipping-1';
+import { colours, editions, priceTag } from '../catalogue.js?v=price-77';
 
 const $ = selector => document.querySelector(selector);
 const edition = editions.dual;
@@ -13,7 +13,7 @@ let addToCart;
 let submitting = false;
 let heroVisible = true;
 
-const priceText = product => money(product?.price_cents ?? edition.price).replace(' CAD', '');
+const priceText = product => priceTag(product?.price_cents ?? edition.price);
 const find = key => catalogue.products.find(product => product.edition === 'dual' && product.colour === key);
 
 async function buy(buyNow) {

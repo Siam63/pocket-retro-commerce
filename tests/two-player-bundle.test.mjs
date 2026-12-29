@@ -7,7 +7,7 @@ import { onRequestPost } from "../functions/api/cart.js";
 
 const variantId = n => "gid://shopify/ProductVariant/" + n;
 const cad = amount => ({ amount, currencyCode: "CAD" });
-const node = (n, title, availableForSale = true) => ({ id: variantId(n), title, availableForSale, price: cad("84.99"),
+const node = (n, title, availableForSale = true) => ({ id: variantId(n), title, availableForSale, price: cad("77.00"),
   selectedOptions: [{ name: "Colour", value: title }], product: { title: "R36S Original" } });
 const variants = [node(1, "Vanta Black"), node(2, "Frost White"), node(3, "Rose Pink", false)];
 const env = {
@@ -38,9 +38,9 @@ async function add(t, body, sold = () => true) {
   return { status: response.status, data: await response.json(), sent };
 }
 
-test("the bundle is $149.99 for two consoles and always ships free", () => {
+test("the bundle is $140 for two consoles and always ships free", () => {
   const { bundle, separate } = twoPlayerPrice(...Array(2).fill({ price_cents: editions.dual.price }));
-  assert.deepEqual([bundle, separate], [14999, 16998]);
+  assert.deepEqual([bundle, separate], [14000, 15400]);
   assert.match(twoPlayerCard(), /Free Shipping to Canada/);
 });
 

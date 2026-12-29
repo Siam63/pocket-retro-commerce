@@ -1,15 +1,15 @@
 import { trackMeta } from "../meta-tracking.js?v=bundles-1";
-import { showProductPhoto } from '../product-photo.js?v=free-shipping-1';
-import { editions, money } from '../catalogue.js?v=free-shipping-1';
-import { installSections, renderHomeAccessories } from './home-sections.js?v=redesign-3';
-import { renderDirectAccessories } from './direct-accessories.js?v=free-shipping-1';
-import { installEditionShop, renderEditionShop } from './edition-shop.js?v=redesign-3';
-import { installProtectedBundle, renderProtectedBundle } from './protected-bundle.js?v=redesign-3';
-import { installTwoPlayerBundle, renderTwoPlayerBundle } from './two-player-bundle.js?v=redesign-3';
+import { showProductPhoto } from '../product-photo.js?v=price-77';
+import { editions, money } from '../catalogue.js?v=price-77';
+import { installSections, renderHomeAccessories } from './home-sections.js?v=price-77';
+import { renderDirectAccessories } from './direct-accessories.js?v=price-77';
+import { installEditionShop, renderEditionShop } from './edition-shop.js?v=price-77';
+import { installProtectedBundle, renderProtectedBundle } from './protected-bundle.js?v=price-77';
+import { installTwoPlayerBundle, renderTwoPlayerBundle } from './two-player-bundle.js?v=price-77';
 import { createCartRefresh } from './cart-refresh.js?v=1';
 import { catalogueAfterFailure } from './purchase-state.js?v=1';
-import { installGallery, renderGallery } from './showcase-gallery.js?v=redesign-3';
-import { installPages } from './pages.js?v=real-vs-fake-1';
+import { installGallery, renderGallery } from './showcase-gallery.js?v=price-77';
+import { installPages } from './pages.js?v=price-77';
 import { offer, offerClaimed, saveOfferChoice } from './offer.js?v=1';
 import { installOffer, installSnow } from './seasonal.js?v=free-shipping-1';
 

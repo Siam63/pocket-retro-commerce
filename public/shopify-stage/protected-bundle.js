@@ -1,8 +1,8 @@
-import { colours, money } from '../catalogue.js?v=free-shipping-1';
-import { gamingBundles } from '../bundle-collection.js?v=free-shipping-1';
+import { colours, priceTag } from '../catalogue.js?v=price-77';
+import { gamingBundles } from '../bundle-collection.js?v=price-77';
 import { freeShippingLabel } from '../shipping-policy.js?v=free-shipping-1';
-import { dress, glassPhoto, lookOrder, showPhoto } from './looks.js?v=redesign-3';
-import { colourOptions } from './two-player-bundle.js?v=redesign-3';
+import { dress, glassPhoto, lookOrder, showPhoto } from './looks.js?v=price-77';
+import { colourOptions } from './two-player-bundle.js?v=price-77';
 
 const bundle = gamingBundles.kit;
 let chosen = lookOrder[0];
@@ -73,7 +73,7 @@ export function renderProtectedBundle(data) {
     option.textContent = colours[option.value][0] + (soldOut ? ' (sold out)' : '');
   }
   const product = find(chosen);
-  root.querySelector('.pr-collection-price strong').textContent = money(product?.price_cents ?? bundle.priceCents).replace(' CAD', '');
+  root.querySelector('.pr-collection-price strong').textContent = priceTag(product?.price_cents ?? bundle.priceCents);
   const ready = product?.available && catalogue.cartEnabled && !submitting;
   root.querySelector('[data-kit-add]').disabled = !ready;
   const buy = root.querySelector('[data-kit-buy]');
