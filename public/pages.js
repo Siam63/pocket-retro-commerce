@@ -1,6 +1,6 @@
 import { createFounderProfile } from "./founder-profile.js?v=hardware-first-1";
 import { installNavigation } from './storefront-navigation.js?v=redesign-3';
-import { createContactPage } from "./contact-form.js?v=price-77";
+import { createContactPage } from "./contact-form.js?v=price-77b";
 
 (()=>{
 const routes={ '/consoles':['shop','why-genuine','device-specs','pr-edition-shop','colours'], '/accessories':['shop'], '/gaming-bundles':['shop'], '/gallery':['pr-gallery'], '/checkout':['checkout'], '/reviews':['reviews'], '/faq':['faq-page'], '/shipping-returns':['shipping'], '/contact':['contact-page'], '/about':['about-page']};

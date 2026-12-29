@@ -1,8 +1,8 @@
-import { colours, priceTag } from '../catalogue.js?v=price-77';
-import { gamingBundles } from '../bundle-collection.js?v=price-77';
+import { colours, priceTag } from '../catalogue.js?v=price-77b';
+import { gamingBundles } from '../bundle-collection.js?v=price-77b';
 import { freeShippingLabel } from '../shipping-policy.js?v=free-shipping-1';
-import { dress, glassPhoto, lookOrder, showPhoto } from './looks.js?v=price-77';
-import { colourOptions } from './two-player-bundle.js?v=price-77';
+import { dress, glassPhoto, lookOrder, showPhoto } from './looks.js?v=price-77b';
+import { colourOptions } from './two-player-bundle.js?v=price-77b';
 
 const bundle = gamingBundles.kit;
 let chosen = lookOrder[0];

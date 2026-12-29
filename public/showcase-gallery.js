@@ -1,4 +1,4 @@
-import { legacyConsoleVariant, localConsoleImage } from './catalogue.js?v=price-77';
+import { legacyConsoleVariant, localConsoleImage } from './catalogue.js?v=price-77b';
 
 /* Pocket Retro: storefront carousel (no frameworks, no extra API or DB schema).
  * Console images, price, stock and availability come from /api/products.
