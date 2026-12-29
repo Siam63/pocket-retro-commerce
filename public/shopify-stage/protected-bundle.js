@@ -1,32 +1,47 @@
-import { colours, editions, money } from '../catalogue.js?v=free-shipping-1';
-import { gamingBundles, protectedConsolePhoto } from '../bundle-collection.js?v=free-shipping-1';
+import { colours, money } from '../catalogue.js?v=free-shipping-1';
+import { gamingBundles } from '../bundle-collection.js?v=free-shipping-1';
+import { freeShippingLabel } from '../shipping-policy.js?v=free-shipping-1';
+import { dress, glassPhoto, lookOrder, showPhoto } from './looks.js?v=redesign-1';
+import { colourOptions } from './two-player-bundle.js?v=redesign-1';
 
 const bundle = gamingBundles.kit;
-let chosen = bundle.colour;
+let chosen = lookOrder[0];
 let submitting = false;
 let catalogue = { products: [], status: 'loading' };
 
 const card = () => document.querySelector('[data-bundle="kit"]');
 const find = colour => catalogue.products.find(product => product.kit === 'protected' && product.colour === colour);
 
-export function protectedBundleActions() {
-  return `<div class="pr-two-options pr-kit-options"><label>Console colour
-      <select data-kit-colour>${editions.dual.colours.map(key => `<option value="${key}">${colours[key][0]}</option>`).join('')}</select>
-    </label></div>
-    <p>The silicone cover is black with every console colour.</p>
-    <p class="pr-two-message" role="status"></p>
-    <div class="pr-two-actions"><button class="primary" type="button" data-kit-add>Add to Cart</button>
-      <button class="primary" type="button" data-kit-buy>Buy Now</button></div>`;
+export function protectedBundleCard() {
+  return `<article class="nx-card nx-field" data-bundle="kit">
+    <div class="nx-card-photo nx-kit">
+      <img src="/images/shell/hard-shell-case.webp" alt="Hard-shell carrying case" loading="lazy" decoding="async">
+      <img src="/images/shell/silicone-cover.webp" alt="Black silicone cover" loading="lazy" decoding="async">
+      <img data-kit-photo loading="lazy" decoding="async"></div>
+    <div class="nx-card-body">
+      <h3 class="nx-display">${bundle.name}</h3>
+      <p><strong>${bundle.blurb}</strong> A genuine Dual RAM console, hard-shell carrying case, silicone cover and one tempered glass screen protector.</p>
+      <div class="nx-options"><label>Console colour
+        <select data-kit-colour>${colourOptions()}</select></label></div>
+      <div class="nx-card-price pr-collection-price"><strong class="nx-display"></strong><p>${freeShippingLabel}.</p></div>
+      <div class="nx-actions"><button class="nx-button" type="button" data-kit-add>Add to cart</button>
+        <button class="nx-button nx-outline" type="button" data-kit-buy>Buy now</button></div>
+      <p class="nx-message" role="status"></p>
+      <p class="nx-small">The silicone cover is black with every console colour.</p>
+    </div>
+  </article>`;
+}
+
+function choose(colour) {
+  chosen = colour;
+  card().querySelector('[data-kit-colour]').value = colour;
+  renderProtectedBundle(catalogue);
 }
 
 export function installProtectedBundle(add) {
-  const select = card().querySelector('[data-kit-colour]');
-  select.value = chosen;
-  select.addEventListener('change', () => {
-    chosen = select.value;
-    Object.assign(card().querySelector('[data-kit-photo]'), protectedConsolePhoto(chosen));
-    renderProtectedBundle(catalogue);
-  });
+  card().querySelector('[data-kit-colour]').addEventListener('change', event => choose(event.target.value));
+  // Start from the colour the shopper is already looking at.
+  window.addEventListener('pr:colour', event => choose(event.detail.colour));
   for (const [name, buyNow] of [['add', false], ['buy', true]]) {
     card().querySelector(`[data-kit-${name}]`).addEventListener('click', async () => {
       const product = find(chosen);
@@ -39,30 +54,31 @@ export function installProtectedBundle(add) {
       } finally {
         submitting = false;
         renderProtectedBundle(catalogue);
-        if (message) card().querySelector('.pr-two-message').textContent = message;
+        if (message) card().querySelector('.nx-message').textContent = message;
       }
     });
   }
-  renderProtectedBundle(catalogue);
+  choose(chosen);
 }
 
 export function renderProtectedBundle(data) {
   catalogue = data;
   const root = card();
-  if (!root?.querySelector('[data-kit-colour]')) return;
+  if (!root) return;
+  dress(root, chosen);
+  showPhoto(root.querySelector('[data-kit-photo]'), glassPhoto(chosen));
   for (const option of root.querySelector('[data-kit-colour]').options) {
     const soldOut = catalogue.status === 'ready' && !find(option.value)?.available;
     option.disabled = soldOut;
     option.textContent = colours[option.value][0] + (soldOut ? ' (sold out)' : '');
   }
   const product = find(chosen);
-  root.querySelector('.pr-collection-price strong').textContent = money(product?.price_cents ?? bundle.priceCents);
+  root.querySelector('.pr-collection-price strong').textContent = money(product?.price_cents ?? bundle.priceCents).replace(' CAD', '');
   const ready = product?.available && catalogue.cartEnabled && !submitting;
   root.querySelector('[data-kit-add]').disabled = !ready;
   const buy = root.querySelector('[data-kit-buy]');
-  buy.hidden = !(catalogue.cartEnabled && catalogue.purchasingEnabled);
+  buy.hidden = catalogue.status !== 'loading' && !(catalogue.cartEnabled && catalogue.purchasingEnabled);
   buy.disabled = !ready;
-  root.querySelector('.pr-two-message').textContent = product?.available ? ''
-    : catalogue.status === 'loading' ? 'Checking availability…'
-    : catalogue.status === 'offline' ? 'Unable to check live availability.' : 'Choose a colour that is in stock.';
+  root.querySelector('.nx-message').textContent = product?.available || catalogue.status === 'loading' ? ''
+    : catalogue.status === 'offline' ? 'Unable to check live stock. Refresh the page to try again.' : 'Choose a colour that is in stock.';
 }

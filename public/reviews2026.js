@@ -28,12 +28,40 @@
   const E=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;};
   const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let page=0,timer=0;
+  function reviewCard(r){
+    const card=E('article','pr-review-card pr-review-slide');
+    if(r.photo && PHOTOS[r.photo]){
+      const figure=E('figure','pr-review-image-wrap');
+      const photo=E('img','pr-review-customer-photo');
+      photo.src=PHOTOS[r.photo];photo.alt=r.photoAlt;
+      photo.loading='lazy';photo.decoding='async';
+      figure.append(photo,E('figcaption','pr-review-photo-caption','Pocket Retro gallery'));
+      card.append(figure);
+    }
+    const stars=E('div','pr-review-card__stars','★★★★★');
+    stars.setAttribute('aria-label','5 out of 5 stars');
+    card.append(stars,E('p','pr-review-card__quote','“'+r.quote+'”'));
+    const footer=E('div','pr-review-card__footer');
+    const avatar=E('div','pr-review-card__avatar',r.name.slice(0,1));
+    const info=E('div','pr-review-person');
+    info.append(E('strong','',r.name));
+    if(r.country)info.append(E('span','',r.country));
+    footer.append(avatar,info);card.append(footer);
+    return card;
+  }
   function init(){
     const root=document.getElementById('reviews');
     if(!root||root.dataset.pr2026==='2')return;
     const previous=root.querySelector('.pr-reviews__grid');
     if(!previous)return;
     root.dataset.pr2026='2';
+    // The live storefront shows every review at once.
+    if(root.dataset.layout==='wall'){
+      const wall=E('div','pr-review-wall');
+      wall.append(...REVIEWS.map(reviewCard));
+      previous.replaceWith(wall);
+      return;
+    }
     const viewport=E('div','pr-review-viewport');
     viewport.setAttribute('aria-label',`Customer reviews, ${PAGE_COUNT} pages of up to ${PER_PAGE} reviews`);
     viewport.setAttribute('aria-roledescription','carousel');
@@ -43,26 +71,7 @@
       const section=E('div','pr-review-page');
       section.setAttribute('role','group');
       section.setAttribute('aria-label','Reviews page '+(i+1)+' of '+PAGE_COUNT);
-      for(const r of REVIEWS.slice(i*PER_PAGE,(i+1)*PER_PAGE)){
-        const card=E('article','pr-review-card pr-review-slide');
-        if(r.photo && PHOTOS[r.photo]){
-          const figure=E('figure','pr-review-image-wrap');
-          const photo=E('img','pr-review-customer-photo');
-          photo.src=PHOTOS[r.photo];photo.alt=r.photoAlt;
-          photo.loading='lazy';photo.decoding='async';
-          figure.append(photo,E('figcaption','pr-review-photo-caption','Pocket Retro gallery'));
-          card.append(figure);
-        }
-        const stars=E('div','pr-review-card__stars','★★★★★');
-        stars.setAttribute('aria-label','5 out of 5 stars');
-        card.append(stars,E('p','pr-review-card__quote','“'+r.quote+'”'));
-        const footer=E('div','pr-review-card__footer');
-        const avatar=E('div','pr-review-card__avatar',r.name.slice(0,1));
-        const info=E('div','pr-review-person');
-        info.append(E('strong','',r.name));
-        if(r.country)info.append(E('span','',r.country));
-        footer.append(avatar,info);card.append(footer);section.append(card);
-      }
+      for(const r of REVIEWS.slice(i*PER_PAGE,(i+1)*PER_PAGE))section.append(reviewCard(r));
       track.append(section);pages.push(section);
     }
     viewport.append(track);
