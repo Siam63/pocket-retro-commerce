@@ -1,7 +1,7 @@
 import { trackMeta } from "../meta-tracking.js?v=be7745af8974";
 import { showProductPhoto } from '../product-photo.js?v=fb7924c38695';
 import { editions, money } from '../catalogue.js?v=c954f97288d3';
-import { installSections, renderHomeAccessories } from './home-sections.js?v=36b81ff35c5c';
+import { installSections, renderHomeAccessories } from './home-sections.js?v=ba13d65d3fcf';
 import { renderDirectAccessories } from './direct-accessories.js?v=fa8be34b3fcf';
 import { installEditionShop, renderEditionShop } from './edition-shop.js?v=eae900a7ef6f';
 import { installProtectedBundle, renderProtectedBundle } from './protected-bundle.js?v=d44456c413d0';

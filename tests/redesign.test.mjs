@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { editions, priceTag } from "../public/catalogue.js";
+import { specs } from "../public/device-specs-data.js";
 import { dress, glassPhoto, lookOrder, shellPhoto } from "../public/shopify-stage/looks.js";
 import { offer } from "../public/shopify-stage/offer.js";
 
@@ -53,4 +54,13 @@ test("nothing scrolls sideways and the focus ring is never removed", () => {
   assert.doesNotMatch(css, /overflow-x:\s*(auto|scroll)/);
   assert.doesNotMatch(css, /outline:\s*(none|0)/);
   assert.match(css, /:focus-visible \{ outline: 3px solid/);
+});
+
+test("the size diagram is drawn to the scale of its labels and matches the spec table", () => {
+  const drawing = html.match(/<svg class="nx-size-drawing"[\s\S]*?<\/svg>/)[0];
+  const [, width, height] = drawing.match(/class="nx-size-body" width="(\d+)" height="(\d+)"/).map(Number);
+  const [tall, wide, deep] = [...drawing.matchAll(/>([\d.]+) cm</g)].map(match => Number(match[1]));
+  assert.deepEqual([height / 30, width / 30, 105 / 30], [tall, wide, deep]);
+  assert.match(specs.size[1], new RegExp(`${tall} × ${wide} × ${deep} cm`));
+  assert.ok(html.includes("187 g") && specs.weight[1].includes("187 g"));
 });

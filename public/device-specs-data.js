@@ -7,6 +7,8 @@ export const specs = {
   screen: ['Display', '3.5-inch IPS LCD'],
   resolution: ['Resolution', '640 × 480 pixels'],
   aspect: ['Aspect ratio', '4:3'],
+  size: ['Size', 'About 13 × 8.3 × 3.5 cm (5.1 × 3.3 × 1.4 in)'],
+  weight: ['Weight', 'About 187 g (6.6 oz)'],
   battery: ['Battery', 'Rechargeable lithium-ion. R36S units typically use 3,000–3,200 mAh packs; capacity can vary by batch.'],
   playtime: ['Battery life', 'Estimated 4–8 hours, depending on game load, brightness and usage.'],
   charging: ['Charging', 'USB-C. Charge time varies by power source and battery condition.'],
@@ -31,7 +33,7 @@ export const specs = {
 };
 
 export const specGroups = [
-  ['Core Hardware', ['processor', 'graphics', 'ram', 'screen', 'resolution', 'aspect', 'battery', 'playtime', 'charging']],
+  ['Core Hardware', ['processor', 'graphics', 'ram', 'screen', 'resolution', 'aspect', 'size', 'weight', 'battery', 'playtime', 'charging']],
   ['Storage, Ports & Connectivity', ['slots', 'supportedStorage', 'replaceableStorage', 'chargingPort', 'accessoryPort', 'headphones', 'wifi', 'bluetooth', 'audio']],
   ['Controls, Software & Emulation', ['directional', 'actions', 'shoulders', 'controls', 'software', 'firmware', 'strengths', 'advanced', 'limits']],
 ];

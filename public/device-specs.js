@@ -1,4 +1,4 @@
-import { highlights, performance, specGroups, specs } from './device-specs-data.js?v=f3ec73e95865';
+import { highlights, performance, specGroups, specs } from './device-specs-data.js?v=d6cb35f36c33';
 
 // Lucide BatteryCharging (ISC), matching the icons in r36s-features-v1.svg.
 const icon = name => name === 'battery-charging' ?

@@ -150,6 +150,17 @@ html[data-scrolled] .pr-site-header .header-logo { width: 60px; height: 60px; }
 .nx-games { display: grid; gap: 10px; margin: 28px 0 0; }
 .nx-games dt { font-weight: 800; }
 .nx-games dd { margin: 0; color: var(--soft); }
+.nx-size { border-top: 1px solid var(--line); padding-block: clamp(48px, 5vw, 80px); }
+.nx-size > .nx-wrap { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: clamp(28px, 6vw, 96px); align-items: center; }
+.nx-size h3 { font-size: clamp(28px, 3.4vw, 50px); }
+.nx-size .nx-small { margin: 24px 0 0; }
+.nx-size-drawing { display: block; width: 100%; height: auto; }
+.nx-size-body { fill: color-mix(in srgb, var(--f) 16%, transparent); stroke: var(--f); stroke-width: 3; }
+.nx-size-part { fill: hsl(224 47% 12%); stroke: var(--f); stroke-width: 2; }
+.nx-size-screen { fill: var(--f); opacity: .3; }
+.nx-size-line { fill: none; stroke: var(--text); stroke-width: 2; }
+.nx-size-label text { fill: var(--text); font: 800 31px/1 "Hanken Grotesk", system-ui, sans-serif; }
+.nx-size-label .nx-inches { fill: var(--soft); font-weight: 600; font-size: 27px; }
 .nx-all-specs { padding-block: 10px; border-top: 1px solid var(--line); }
 .nx .nx-all-specs > summary { margin: 0 auto; padding: 14px var(--gutter); }
 #pr-spec-tables { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(24px, 4vw, 56px); padding-block: 12px 44px; }
@@ -262,7 +273,7 @@ body > .nx-buy-bar .nx-button { background: var(--f); color: var(--ink); }
   .pr-site-header #pr-main-nav :is(a, .pr-nav-more-toggle) { min-height: 48px; padding: 12px; color: var(--text) !important; font-size: 18px; text-align: left; }
   .pr-site-header #pr-main-nav :is(a, .pr-nav-more-toggle):is(:hover, [aria-expanded="true"]) { background: var(--raised) !important; }
   .pr-nav-more-links { box-shadow: none; }
-  .nx-halves, .nx-cards, .nx-praise, #pr-spec-tables { grid-template-columns: minmax(0, 1fr); }
+  .nx-halves, .nx-cards, .nx-praise, #pr-spec-tables, .nx-size > .nx-wrap { grid-template-columns: minmax(0, 1fr); }
   .nx-hero { min-height: 0; }
   .nx-hero > .nx-wrap { display: flex; flex-direction: column; gap: 0; }
   .nx-copy { display: contents; }

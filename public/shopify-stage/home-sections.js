@@ -1,6 +1,6 @@
 import { imageURL, priceTag } from '../catalogue.js?v=c954f97288d3';
 import { directAccessories } from '../direct-accessories.js?v=b08ed8373196';
-import { performance, specGroups, specs } from '../device-specs-data.js?v=f3ec73e95865';
+import { performance, specGroups, specs } from '../device-specs-data.js?v=d6cb35f36c33';
 import { scrollToGamingBundles } from '../bundle-collection.js?v=21f270f10fb5';
 import { protectedBundleCard } from './protected-bundle.js?v=d44456c413d0';
 import { twoPlayerCard } from './two-player-bundle.js?v=a6ea5e30f41f';
