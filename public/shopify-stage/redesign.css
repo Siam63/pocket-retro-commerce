@@ -137,6 +137,7 @@ html[data-scrolled] .pr-site-header .header-logo { width: 60px; height: 60px; }
 .nx-specs { background: var(--panel); }
 .nx-photo { position: relative; min-height: 480px; }
 .nx-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 80% 40%; }
+@media (min-width: 901px) and (max-width: 1240px) { .nx-photo img { object-position: 60% 100%; } }
 .nx-photo::after {
   content: ""; position: absolute; inset: 0 0 0 auto; width: 20%;
   background: linear-gradient(to left, hsl(224 56% 13%) 0%, hsl(224 56% 13% / .92) 14%, hsl(224 56% 13% / .74) 30%, hsl(224 56% 13% / .5) 47%, hsl(224 56% 13% / .26) 64%, hsl(224 56% 13% / .09) 82%, hsl(224 56% 13% / 0) 100%);
@@ -293,7 +294,7 @@ body > .nx-buy-bar .nx-button { background: var(--f); color: var(--ink); }
   .nx-hero > .nx-wrap::after { content: ""; order: 4; height: 34px; }
   .nx-hero .nx-actions > :first-child { flex: 1; }
   .nx-real { padding-top: 64px; }
-  .nx-photo { height: 420px; min-height: 0; }
+  .nx-photo { height: max(420px, 92vw); min-height: 0; }
   .nx-photo::after, .nx-praise > img:last-child { display: none; }
   .nx-card-photo { flex: none; height: 400px; }
   .nx-praise > img { height: 420px; }
