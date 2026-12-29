@@ -41,14 +41,17 @@ export const groups = [
       {
         "id": "storage",
         "category": "consoles",
-        "question": "What storage and games are included?",
-        "answer": "Games are not included. Emulators included, so you can add games you have the right to use. Contact us to confirm the storage size for the current batch.",
-        "aliases": [],
-        "keywords": [],
-        "legacy": {
-          "question": "Do the consoles come with games pre-installed?",
-          "answer": "No. Games are not included. Emulators included, so you can add games you have the right to use. Contact us to confirm the storage size for the current batch."
-        }
+        "question": "What storage is included?",
+        "answer": "Every console comes with a 64GB microSD card. Emulators are included. Add games you have the rights to. Performance varies by game and system.",
+        "aliases": [
+          "what storage and games are included",
+          "do the consoles come with games pre-installed",
+          "does it come with games",
+          "are games included",
+          "what size memory card does it come with",
+          "how big is the memory card"
+        ],
+        "keywords": []
       },
       {
         "id": "setup",
@@ -59,7 +62,7 @@ export const groups = [
         "keywords": [],
         "legacy": {
           "question": "Are the R36S consoles ready to play out of the box?",
-          "answer": "Emulators included, so you can add games you have the right to use. Charge the device as directed, then add your games to the microSD card."
+          "answer": "Emulators are included. Add games you have the rights to. Performance varies by game and system. Charge the device as directed, then add your games to the microSD card."
         }
       },
       {
